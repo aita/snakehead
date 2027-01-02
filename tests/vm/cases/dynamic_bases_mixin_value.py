@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A mixin by a value: what only a class below it has is an AttributeError of an object of its own."""
 class Named:
     def name(self): return type(self).__name__

@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# differs: typed
 # generic objects of the library in one dict: an error
 import queue
 qs = {"f": queue.Queue(), "l": queue.LifoQueue()}

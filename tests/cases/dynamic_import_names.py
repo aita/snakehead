@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # singledispatch, total_ordering and the Enum mixins by the names that imports give them, and classes of one name.
 import enum
 from dataclasses import dataclass, field

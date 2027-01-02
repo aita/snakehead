@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Frozensets of small ints: &, -, the order tests, min() and max(), and the order of the elements, which a copy keeps."""
 
 

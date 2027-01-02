@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Fields of an object set and read by names computed when they run, from several threads."""
 
 from threading import Thread

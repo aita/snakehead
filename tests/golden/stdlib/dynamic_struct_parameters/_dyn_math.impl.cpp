@@ -5,7 +5,70 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// math for dynamic code: prod, of numbers of any types (compiler/ocaml/src/syntax/twins.ml).
+// math for dynamic code: prod and sumprod, of numbers of any types
+//         (compiler/ocaml/src/syntax/twins.ml).
+//
+// sumprod is CPython 3.14's Modules/mathmodule.c in Python. Copyright (c) 2001 Python Software
+//         Foundation; All Rights Reserved. Used under the PSF
+// License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this
+//         repository).
+module;
+
+#include <tuple>
+#include "snakehead/check.hpp"
+
 module _dyn_math;
 
 import snakehead;
+import math;
+
+namespace snk::_dyn_math {
+
+namespace py = snakehead;
+using py::Any, py::str;
+
+// ../../stdlib/_dyn_math.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    SNK_LIB_FRAME(void);
+
+    ::snk::math::snk_h_init();  SNK_CHECK(9);
+    _dyn_math::_end = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_math::_numbers = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    // L32: _end = object()
+
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(32);
+    _dyn_math::_end = py::stored_global<Any>(tmp_1);  SNK_CHECK(32);
+
+    // L94: _numbers = (float, int, bool)
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
+            SNK_KEEP(tmp_2); SNK_CHECK(94);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+            SNK_KEEP(tmp_3); SNK_CHECK(94);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});  SNK_CHECK(94);
+    _dyn_math::_numbers = py::stored_global<Any>(
+            py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_3, tmp_4}));
+}
+
+// The module's initialisation (../../stdlib/_dyn_math.py's top): it runs once, at the first import
+//         of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
+}
+
+}  // namespace snk::_dyn_math

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An error of dynamic code that nothing catches: CPython's traceback and exit status.
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A field of a base class that a class below it gives another type: the next round reads the type for the class that has the
 # field, or each finds the same again (tests/check_counts_test.py)
 class State:

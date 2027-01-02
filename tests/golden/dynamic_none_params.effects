@@ -1,11 +1,15 @@
 P.__init__: noraise; noalloc
 Vec.__init__: may raise MemoryError; may allocate: line 14 allocates a list
 Vec.put: may raise IndexError; noalloc
-Vec.each: may raise IndexError, BaseException, TypeError; may allocate: line 21 calls a function value, which may do anything
+Vec.each: may raise IndexError, TypeError; may allocate: line 21 calls a function value, which may do anything
 Vec.first: may raise IndexError; noalloc
+Vec$901.__init__: may raise MemoryError; may allocate: line 14 allocates a list
+Vec$901.put: may raise IndexError; noalloc
+Vec$901.each: may raise IndexError; may allocate: line 21 calls a function value, which may do anything
+Vec$901.first: may raise IndexError; noalloc
 show: noraise; may allocate: line 29 makes the text it prints, which allocates
 showp: noraise; may allocate: line 33 makes the text it prints, which allocates
 anything: noraise; may allocate: line 47 makes the text it prints, which allocates
 more: may raise TypeError; may allocate: line 58 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
-$init: may raise MemoryError, IndexError, BaseException, TypeError; may allocate: line 36 allocates a Vec object (it escapes: stored in a module variable at line 36)
-$start: may raise MemoryError, IndexError, BaseException, TypeError; may allocate: line 36 calls $init, which allocates a Vec object (it escapes: stored in a module variable at line 36) (line 36)
+$init: may raise MemoryError, IndexError, TypeError; may allocate: line 36 allocates a Vec object (it escapes: stored in a module variable at line 36)
+$start: may raise MemoryError, IndexError, TypeError; may allocate: line 36 calls $init, which allocates a Vec object (it escapes: stored in a module variable at line 36) (line 36)

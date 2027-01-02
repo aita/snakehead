@@ -84,13 +84,13 @@ inline constexpr py::TypeTable P_table_{reflect_pool_, P_members_, P_by_name_, 4
 struct F : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    Any x{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x);
-    inline void init_fresh_(Int x)
+    void init_(Any x);
+    inline void init_fresh_(Any x)
     {
-        this->x = py::stored_fresh<Int>(this, x);
+        this->x = py::stored_fresh<Any>(this, x);
     }
 
     void trace_fields(py::Tracer& t) const;
@@ -100,7 +100,7 @@ struct F : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType F_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType F_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member F_members_[] =
         {{0, py::MemberKind::Field, 1103, &F_types_[0],
         static_cast<std::uint32_t>(offsetof(F, x) - py::object_offset_of<F>), 0, 0, 0, 0, nullptr}};

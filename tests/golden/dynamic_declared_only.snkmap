@@ -1,38 +1,37 @@
 snakehead-sourcemap 1
 file dynamic_declared_only.cppm dynamic_declared_only.py
-43 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+41 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
 file dynamic_declared_only.impl.cpp dynamic_declared_only.py
 26 7 def declared():
 31 8 y: range
-33 9 return y
-f 27 35 7 declared
-38 12 def on_one_path(n):
-43 13 y: range
-44 14 if n:
-45 15 y = range(n)
-48 16 return list(y)
-f 39 52 12 on_one_path
-55 19 def in_a_block(n):
-60 20 if n:
-64 22 return y
-f 56 66 19 in_a_block
-68 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-f 69 76 25 <lambda>
-f 79 86 25 <lambda>
-89 0 
-99 4 y: range = range(2)
-108 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 113
-114 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 118
-119 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 123
-124 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-138 26 try:
-140 27 print("no error", f())
-l 139 143
-145 29 print(e)
-l 144 147
-151 30 print(on_one_path(3), y)
-f 90 154 1 <module>
-158 0 
+36 9 return y
+f 27 38 7 declared
+41 12 def on_one_path(n):
+46 14 if n:
+48 15 y = range(n)
+51 16 return list(y)
+f 42 55 12 on_one_path
+58 19 def in_a_block(n):
+63 20 if n:
+65 21 y: range
+70 22 return y
+f 59 72 19 in_a_block
+74 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+f 75 82 25 <lambda>
+f 85 92 25 <lambda>
+95 4 y: range = range(2)
+112 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 117
+118 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 122
+123 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 127
+128 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+137 26 try:
+139 27 print("no error", f())
+l 138 142
+144 29 print(e)
+l 143 146
+150 30 print(on_one_path(3), y)
+f 96 153 1 <module>
+157 4 y: range = range(2)

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists that start as None: [None] * n, [None, None], [None for _ in range(n)], in a field that is None first too;
 the first store of another value says what they hold."""
 class D:

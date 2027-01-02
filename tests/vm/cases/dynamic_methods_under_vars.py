@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # what is stored through vars(o) or o.__dict__ hides a method of o's class
 import json
 

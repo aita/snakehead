@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # statistics of any numbers: ints give an int where the result is one, of any size, and Fractions and Decimals keep their type.
 import statistics
 from decimal import Decimal

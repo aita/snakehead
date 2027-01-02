@@ -74,14 +74,19 @@ bool Box::eq_(const Box* other) const
 }
 
 // L22: @lru_cache(maxsize=2) def half(x: float) -> float:
-SNK_SMALL double _decorated_half(double x)
+SNK_SMALL Any _decorated_half(Any x)
 {
-    nan_containers_dynamic::calls.append("half");
-    return x / 2.0;
+    SNK_DEF("half", 22, Any);
+
+    const py::call_level level_;
+    nan_containers_dynamic::calls.append("half");  SNK_ROOTS(x);
+    // L25: return x / 2.0
+    Any tmp_1 = py::dyn::truediv(x, py::box(2.0));  SNK_DROP(x); SNK_CHECK(25); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 // L28: @cache def pair(x: float, n: int) -> int:
-SNK_SMALL Int _decorated_pair(double x, Int n)
+SNK_SMALL Any _decorated_pair(Any x, Any n)
 {
     nan_containers_dynamic::calls.append("pair");
     return n;
@@ -236,9 +241,9 @@ void lists(Any n)
     bool tmp_20 = py::dyn::eq_pair(py::box(std::tuple<Any>{n}), py::box(Int(1)),
             py::box(std::pair<Any, Any>{py::box(std::tuple<Any>{n}), py::box(Int(1))}));
             SNK_CHECK_GC(73);
-    double tmp_21 = py::dyn::to_float(n);  SNK_CHECK(73); SNK_KEEP(vec_obj);
+    double tmp_21 = py::unbox_float(n, nullptr);  SNK_CHECK_GC(73); SNK_KEEP(vec_obj);
     Vec* vec_1 = py::init_fresh(vec_obj.make(), tmp_21, 1);  SNK_KEEP(vec_1); SNK_GC();
-    double tmp_22 = py::dyn::to_float(n);  SNK_CHECK(73); SNK_KEEP(vec_obj_1);
+    double tmp_22 = py::unbox_float(n, nullptr);  SNK_CHECK_GC(73); SNK_KEEP(vec_obj_1);
     py::print(tmp_18, tmp_19, tmp_20, vec_1->eq_(py::init_fresh(vec_obj_1.make(), tmp_22, 1)));
             SNK_GC();
     v = py::box(std::pair<Any, Any>{n, py::box(1.0)});  SNK_KEEP(v); SNK_GC();
@@ -294,9 +299,10 @@ void lists(Any n)
     // L80: print(n == n, n != n, Box(n) == Box(n))
     bool tmp_35 = py::dyn::eq(n, n);  SNK_CHECK(80);
     bool tmp_36 = py::dyn::ne(n, n);  SNK_CHECK(80);
-    double tmp_37 = py::dyn::to_float(n);  SNK_CHECK(80); SNK_KEEP(box_obj);
+    double tmp_37 = py::unbox_float(n, nullptr);  SNK_CHECK_GC(80); SNK_KEEP(box_obj);
     Box* box_1 = py::init_fresh(box_obj.make(), tmp_37);  SNK_KEEP(box_1); SNK_GC();
-    double tmp_38 = py::dyn::to_float(n);  SNK_DROP(n); SNK_CHECK(80); SNK_KEEP(box_obj_1);
+    double tmp_38 = py::unbox_float(n, nullptr);
+            SNK_DROP(n); SNK_CHECK_GC(80); SNK_KEEP(box_obj_1);
     py::print(tmp_35, tmp_36, box_1->eq_(py::init_fresh(box_obj_1.make(), tmp_38)));
             SNK_DROP(box_1); SNK_GC();
 }
@@ -388,13 +394,12 @@ void snk_h_top()
             SNK_KEEP(lru_cache_1); SNK_CHECK_GC(22);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&nan_containers_dynamic::_decorated_half>,
-            fn<double(double)>>(nan_containers_dynamic::_decorated_half,
+            fn<Any(Any)>>(nan_containers_dynamic::_decorated_half,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"half", ps, 1}; return &info; }(),
-            [](const fn<double(double)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     Any tmp_2 = py::dyn::call(lru_cache_1, {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK(22);
     nan_containers_dynamic::half = py::stored_global<Any>(tmp_2);  SNK_CHECK(22);
 
@@ -403,13 +408,12 @@ void snk_h_top()
     // L28: cache
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&nan_containers_dynamic::_decorated_pair>,
-            fn<Int(double, Int)>>(nan_containers_dynamic::_decorated_pair,
+            fn<Any(Any, Any)>>(nan_containers_dynamic::_decorated_pair,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"pair", ps, 2}; return &info; }(),
-            [](const fn<Int(double, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1]); });
             SNK_DROP(lru_cache_1, tmp_1, tmp_2); SNK_CHECK(28); SNK_GC_WITH(tmp_3);
     Any cache_1 = ::snk::_dyn_functools::cache(tmp_3);  SNK_CHECK(28);
     nan_containers_dynamic::pair = py::stored_global<Any>(cache_1);  SNK_CHECK(28);

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # functools.singledispatchmethod and partialmethod
 import functools
 from functools import singledispatchmethod, partialmethod

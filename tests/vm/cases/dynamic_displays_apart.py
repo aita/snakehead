@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Expressions with no name to blame are made of Anys where they stand, and the other names keep their types."""
 
 

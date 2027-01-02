@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes of collections.abc among several bases."""
 from collections.abc import MutableMapping, Mapping
 from collections.abc import Sequence, Set, Mapping, Iterable

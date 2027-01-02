@@ -2,7 +2,7 @@
 # Jobs in a list, each with a state above it and a step below it: a scheduler runs the first that is not waiting,
 # and a step gives the job to run next. No hints.
 #
-# Also a program that showed a fault: with `# snakehead: dynamic` as its first line and the one right hint
+# Also a program that showed a fault: with `# snakehead: mode=python` as its first line and the one right hint
 # `def run_job(self) -> 'Job | None':`, 24 of its 72 names were left an Any, where 6 of 73 are without the hint:
 # the hint in quotes was not read, and the result was anything. shape_quoted_hints holds that.
 

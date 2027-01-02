@@ -12,10 +12,10 @@ class K(M): heap
   def __init__() -> None: may raise RecursionError; may allocate
   def shown() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate; escapes self
 class P: heap dataclass
-  field x: int
-  field y: str
-  dataclass eq repr; init(x: int, y: str = "y")
+  field x: Any
+  field y: Any
+  dataclass eq repr; init(x: Any, y: Any = call("y"))
 def pairs(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate; escapes o
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
-cpp-interface cf2181fe02ab97b050030e2ea3a916e3
+cpp-interface c029f5438e16a1c0257d4f7a31431268

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Float arithmetic on locals: x = x * 1.0000001 + 0.25 / (i + 1), n times."""
 import sys
 import time

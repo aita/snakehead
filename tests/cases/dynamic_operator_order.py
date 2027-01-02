@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Which operand's method a binary operator of dynamic code asks first: the right one's __radd__ where its
 # class derives from the left's and has another one; never where both are of one class.
 class A:

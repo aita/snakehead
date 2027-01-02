@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Objects of the program that do come to argparse and copy: as a type, a default, a file; through lists and
 what functions give back. What the module's code does with them by names is as in CPython, whatever types the rest of the program has."""
 import argparse

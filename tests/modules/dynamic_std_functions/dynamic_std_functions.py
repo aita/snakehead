@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A standard module's functions of an Iterable[T] parameter, and overloaded ones, as values: called
 # as by name, with any iterable
 # (in a directory of its own: CPython's statistics imports numbers, which tests/cases/numbers.py shadows)

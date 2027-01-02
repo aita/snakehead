@@ -108,8 +108,7 @@ f 366 379 94 show
 397 96 return show()
 f 383 399 90 cl
 402 99 def bare(i):
-407 100 t: int
-408 101 if i:
+407 101 if i:
 409 102 t = 5
 413 103 return t
 f 403 421 99 bare

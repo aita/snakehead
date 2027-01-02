@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code compiled to C++ (docs/design/microcontroller.md 9.8): numbers, str, lists, dicts
 # of str keys and loops over them through the shared runtime's snakehead::dyn::eval.
 

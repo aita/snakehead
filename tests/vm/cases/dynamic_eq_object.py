@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An __eq__ of `other: object` in dynamic code is called with every value, whatever its type."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A NamedTuple with an __eq__ of its own is a tuple all the same, and so is a class below it
 from typing import NamedTuple
 

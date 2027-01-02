@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """print(), str(), repr() and an f-string of a dataclass with a field of any type, alone in a program whose types are known."""
 from dataclasses import dataclass
 @dataclass

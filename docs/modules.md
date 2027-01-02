@@ -97,7 +97,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 - In a module's top-level `try: import m ... except ImportError: ...`, such a test may follow the import:
   `if not hasattr(m, "x"): raise ImportError(...)`. Which way it goes is decided when compiling, and the except clause then
   stands for the `try`; `m` has run all the same, as in CPython (`tests/modules/importraise`).
-- **Dynamic code** (`# snakehead: dynamic`) that reads a name which its module does not have, in CPython either, gets
+- **Dynamic code** (`# snakehead: mode=python`) that reads a name which its module does not have, in CPython either, gets
   CPython's AttributeError where that runs (`module 'pkg.m' has no attribute 'x'`), with a warning when compiling; a
   name that Snakehead lacks, `from m import x` of a missing `x`, and typed code stay errors. What a dynamic module
   imports, others may take from it (`from .host import board`), without `as` or `__all__`.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What parse_args() gives has the types that add_argument() says: type, default, action, const, nargs; subcommands and set_defaults() beside them
 (docs/design/flow-types.md, 22). What is stored into the result counts too."""
 import argparse

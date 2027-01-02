@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Python bindings to the Zstandard (zstd) compression library (RFC-8878).
 
 Snakehead: the file class and open(), over _zstd, which has the rest. A file is named by a str or a PathLike, or is

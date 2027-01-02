@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Classes with __slots__ that are constants: the flow of types follows their objects. And names that are a built-in's too, as locals.
 from math import sqrt
 

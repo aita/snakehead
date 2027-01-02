@@ -19,6 +19,15 @@ let add ~m ?as_ name (body : A.stmt list) =
   | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: future rest
   | _ -> future body
 
+(* The place of what a pass puts first in [body], and [stmts] there: after the docstring and the imports of __future__ *)
+let rec first_loc = function
+  | { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } :: (_ :: _ as rest) -> first_loc rest
+  | (s : A.stmt) :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col }
+  | [] -> A.no_loc
+let rec first stmts = function
+  | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ } | A.ImportFrom (Some "__future__", _, _); _ } as s) :: rest -> s :: first stmts rest
+  | rest -> stmts @ rest
+
 (* Whether [body] reads the name [n] anywhere *)
 let reads n (body : A.stmt list) =
   let found = ref false in

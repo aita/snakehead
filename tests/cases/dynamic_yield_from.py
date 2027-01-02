@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`yield from` a value of dynamic code: what is sent, thrown and closed reaches the inner one, and its result comes back."""
 
 

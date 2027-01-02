@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A `break` or a `continue` in the `else` of an inner loop is the outer loop's, and leaves the inner one with its names as they are,
 where the inner loop is written a second time with typed locals (docs/design/dynamic-speed.md, 5)."""
 

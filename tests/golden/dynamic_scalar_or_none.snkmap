@@ -6,66 +6,62 @@ file dynamic_scalar_or_none.impl.cpp dynamic_scalar_or_none.py
 32 6 self.v = v
 33 7 self.xs = v
 37 9 def an_int(self) -> int | None:
-43 10 return self.v
-f 38 46 9 an_int
-49 12 def a_float(self) -> float | None:
-55 13 return self.v
-f 50 61 12 a_float
-64 15 def a_bool(self) -> bool | None:
-70 16 return self.v
-f 65 73 15 a_bool
-76 18 def a_str(self) -> str | None:
-82 19 return self.v
-f 77 85 18 a_str
-88 21 def at(self, i: int) -> int | None:
-115 22 return self.xs[i]
-f 89 120 21 at
-123 25 def main():
-131 26 i, f, b, s, n = Held(3), Held(0.5), Held(True), Held("ab"), Held(None)
-144 27 xs = Held([1, None, 2])
-146 28 total = 0
-148 29 found = 0
-150 30 for k in range(3000):
-155 31 total += i.an_int() + f.a_float() * 2
-173 32 if b.a_bool():
-176 33 found += 1
-180 34 if s.a_str() == "ab" and n.a_str() is None:
-184 35 found += 1
-187 36 if n.an_int() is None and n.a_float() is None and n.a_bool() is None:
-217 37 found += 1
-219 38 x = xs.at(k % 3)
-220 39 if x is not None:
-222 40 total += x
-229 41 print(total, found)
-230 42 for v in (7, None, 10**30, -(10**15)):
-242 43 print(Held(v).an_int(), end=" ")
-248 44 print()
-257 45 for v in ([10**20, None], (4, 5), {0: 1, 1: None}):
-274 46 h = Held(v)
-275 47 for k in (0, 1, -1, 5):
-279 48 try:
-281 49 print(h.at(k), end=" ")
-l 280 284
-286 51 print(type(e).__name__, e, end=" ")
-l 285 289
-292 52 print()
-295 53 try:
-297 54 print(1 + n.an_int())
-l 296 301
-303 56 print(e)
-l 302 305
-f 124 306 25 main
-309 59 main()
-f 310 314 1 <module>
-g 357
-358 59 main()
-g 360
-361 59 main()
-g 363
-364 59 main()
-g 366
-367 59 main()
-g 369
-370 59 main()
-g 372
-373 59 main()
+39 10 return self.v
+43 12 def a_float(self) -> float | None:
+45 13 return self.v
+49 15 def a_bool(self) -> bool | None:
+51 16 return self.v
+55 18 def a_str(self) -> str | None:
+57 19 return self.v
+61 21 def at(self, i: int) -> int | None:
+88 22 return self.xs[i]
+f 62 93 21 at
+96 25 def main():
+104 26 i, f, b, s, n = Held(3), Held(0.5), Held(True), Held("ab"), Held(None)
+116 27 xs = Held([1, None, 2])
+118 28 total = 0
+120 29 found = 0
+122 30 for k in range(3000):
+127 31 total += i.an_int() + f.a_float() * 2
+136 32 if b.a_bool():
+138 33 found += 1
+140 34 if s.a_str() == "ab" and n.a_str() is None:
+167 35 found += 1
+169 36 if n.an_int() is None and n.a_float() is None and n.a_bool() is None:
+186 37 found += 1
+188 38 x = xs.at(k % 3)
+189 39 if x is not None:
+190 40 total += x
+195 41 print(total, found)
+196 42 for v in (7, None, 10**30, -(10**15)):
+207 43 print(Held(v).an_int(), end=" ")
+210 44 print()
+219 45 for v in ([10**20, None], (4, 5), {0: 1, 1: None}):
+236 46 h = Held(v)
+237 47 for k in (0, 1, -1, 5):
+241 48 try:
+243 49 print(h.at(k), end=" ")
+l 242 246
+248 51 print(type(e).__name__, e, end=" ")
+l 247 251
+254 52 print()
+258 53 try:
+260 54 print(1 + n.an_int())
+l 259 262
+264 56 print(e)
+l 263 266
+f 97 267 25 main
+270 59 main()
+f 271 275 1 <module>
+g 318
+319 59 main()
+g 321
+322 59 main()
+g 324
+325 59 main()
+g 327
+328 59 main()
+g 330
+331 59 main()
+g 333
+334 59 main()

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Objects a __repr__, a __hash__ or an __eq__ keeps, given to functions that take an Any.
 KEPT = []
 

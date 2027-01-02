@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # a class below argparse's Action, which argparse makes and calls
 import argparse
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """str % of plain values and of those beside them: strs, ints, floats and bools for %s and %d, too many and too few, long ones."""
 
 

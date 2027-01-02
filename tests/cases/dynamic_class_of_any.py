@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An object made by the class of an object that may be anything: its __init__ takes what the call gives.
 class Num:
     def __init__(self, n):

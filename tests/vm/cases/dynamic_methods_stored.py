@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Methods whose name the program stores: on an object, as a field, as a class attribute of the class or of one below. A
 call and a read go by CPython's whole look-up, done before the arguments run."""
 

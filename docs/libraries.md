@@ -16,7 +16,7 @@ refuses.
 `mimetypes`, `mmap`, `ntpath`, `operator`, `os`, `pathlib`, `pickle` (built-in types and plain classes so far), `posixpath`, `pprint`, `queue`¹, `quopri`,
 `random`, `re`, `shlex`, `shutil`, `socket`², `socketserver`², `sqlite3`, `ssl`², `stat`, `statistics`, `string`, `struct`, `subprocess`
 (not on Windows or WebAssembly), `sys`, `tempfile`, `textwrap`, `threading`¹, `time`, `tomllib`,
-`traceback`, `typing`, `types`, `urllib.parse`, `urllib.request`², `wsgiref`², `xml.etree.ElementTree`, `zlib`
+`traceback`, `typing`, `types`, `unicodedata`, `urllib.parse`, `urllib.request`², `wsgiref`², `xml.etree.ElementTree`, `zlib`
 
 ¹ Compiled programs only, not the register VM.
 ² Not on WebAssembly or the consoles. `ssl`, `urllib.request` and the HTTPS classes of `http.client` and `http.server` need OpenSSL 3
@@ -35,7 +35,7 @@ and otherwise downloads the sources and compiles them.
 | `ctypes` | [`snakehead.ffi`](ffi.md) |
 | `unittest`, `doctest` | run the tests under CPython |
 | `weakref`, `inspect`, `warnings`, `signal`, `ast`, `dis` | nothing in their place |
-| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `unicodedata`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
+| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
 
 ## Packages from PyPI
 
@@ -50,9 +50,9 @@ Snakehead does not use what `pip` installed. It compiles source, so:
   paths = ["../venv/lib/python3.14/site-packages"]
   ```
 
-  or in the variable `SNAKEHEADPATH`. `snakehead check` then says what in it is refused. You may also try
-  [`--dynamic`](no-hints.md#dynamic-code) for your own modules, but packages found in `site-packages` keep
-  their typed rules unless they say otherwise.
+  or in the variable `SNAKEHEADPATH`. `snakehead check` then says what in it is refused. A package found in `site-packages` is taken as
+  [dynamic code](no-hints.md#dynamic-code), which does what CPython does. To have one checked as typed code instead, name it in an
+  [`[[overrides]]`](options.md#some-modules-alone) with `mode = "snakehead"`.
 
 ## C and C++ libraries
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Values whose class nothing tells: what is read after the text of one that stores
 g = None
 seen = []

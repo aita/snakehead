@@ -738,7 +738,7 @@ main()
 
 
 ANYS = '''
-# snakehead: dynamic
+# snakehead: mode=python
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -1896,7 +1896,7 @@ class Program:
 
     def text(self) -> str:
         if self.dynamic:
-            self.line(0, "# snakehead: dynamic")
+            self.line(0, "# snakehead: mode=python")
             self.line(0, "def show(v):")
             self.line(1, "if isinstance(v, float):")
             self.line(2, "return repr(v)")
@@ -4914,30 +4914,30 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries"]:
-            bad = one_program(t, d, "mixed_anys", MIXED_ANYS, "--dynamic") if a.what == "mixed" else one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS, "cases": CASES, "entries": ENTRIES}[a.what])
+            bad = one_program(t, d, "mixed_anys", MIXED_ANYS, "--mode=python") if a.what == "mixed" else one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS, "cases": CASES, "entries": ENTRIES}[a.what])
             if a.what == "makes":
-                bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
+                bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--mode=python")
             if a.what == "slices":
-                bad += one_program(t, d, "slices_bounds", SLICES_BOUNDS) + one_program(t, d, "slices_bounds_anys", SLICES_BOUNDS, "--dynamic")
-                bad += one_program(t, d, "slices_anys", SLICES_ANYS, "--dynamic")
+                bad += one_program(t, d, "slices_bounds", SLICES_BOUNDS) + one_program(t, d, "slices_bounds_anys", SLICES_BOUNDS, "--mode=python")
+                bad += one_program(t, d, "slices_anys", SLICES_ANYS, "--mode=python")
             if a.what == "generators":
-                bad += one_program(t, d, "generators_anys", GENERATORS_ANYS, "--dynamic")
+                bad += one_program(t, d, "generators_anys", GENERATORS_ANYS, "--mode=python")
             if a.what == "entries":
-                bad += one_program(t, d, "entries_anys", ENTRIES_ANYS, "--dynamic")
+                bad += one_program(t, d, "entries_anys", ENTRIES_ANYS, "--mode=python")
             if a.what == "cases":
-                bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic") + one_program(t, d, "cases_named", CASES_NAMED, "--dynamic")
+                bad += one_program(t, d, "cases_anys", CASES_ANYS, "--mode=python") + one_program(t, d, "cases_named", CASES_NAMED, "--mode=python")
         elif a.what == "apart":
-            bad = one_program(t, d, "apart_anys", APART, "--dynamic")
+            bad = one_program(t, d, "apart_anys", APART, "--mode=python")
         elif a.what == "operators":
-            bad = one_program(t, d, "operators_anys", OPERATED, "--dynamic")
+            bad = one_program(t, d, "operators_anys", OPERATED, "--mode=python")
         elif a.what == "truths":
             bad = one_program(t, d, "truths", truths())
         elif a.what == "divided":
-            bad = one_program(t, d, "divided", divided()) + one_program(t, d, "divided_anys", divided(8), "--dynamic")
+            bad = one_program(t, d, "divided", divided()) + one_program(t, d, "divided_anys", divided(8), "--mode=python")
         elif a.what == "threads":
-            bad = one_program(t, d, "threads", THREADED, "--dynamic")
+            bad = one_program(t, d, "threads", THREADED, "--mode=python")
         elif a.what == "dropped":
-            bad = one_program(t, d, "dropped", DROPPED, "--dynamic")
+            bad = one_program(t, d, "dropped", DROPPED, "--mode=python")
         elif a.what == "memory":
             bad = memory(t, d)
         elif a.what == "corpus":

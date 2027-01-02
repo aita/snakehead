@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Value classes in their boxes shared by threads: an attribute stored by all, a dict keyed by them
 import threading
 

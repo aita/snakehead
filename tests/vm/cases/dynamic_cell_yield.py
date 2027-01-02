@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class TestPEP380Operation:
 
     def test_custom_iterator_return(self):

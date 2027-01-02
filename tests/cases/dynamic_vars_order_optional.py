@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # vars() of an object whose class may lack fields, one of them an `int | None`: in the order in which they were first set.
 from dataclasses import dataclass, field
 from typing import Any

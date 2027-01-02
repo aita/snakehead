@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A table of functions that nothing reads leaves the types of what it names alone (Unreached.tables); one that is read does not."""
 
 

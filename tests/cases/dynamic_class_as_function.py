@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A class as the function of map(), or as a key: its __init__ allocates while the caller holds what no variable does.
 
 

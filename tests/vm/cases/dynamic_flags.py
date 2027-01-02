@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Flag and IntFlag in dynamic code (stdlib/_flags.py): the values of their members, combined ones, and the boundaries
 import enum
 from enum import Flag, IntFlag, auto, STRICT, CONFORM, EJECT, KEEP, FlagBoundary

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class Up:
     def twice(self, n: int = 1, *, by: int = 2) -> int:
         return n * by

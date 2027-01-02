@@ -15,7 +15,7 @@ writes a program of its own:
     where it does not hold (`assertEqual(a, b)` is `if not (a == b): print("CHECK ...")`), and
     assertRaises a try statement that prints the exception's class and text;
   - it is checked as a typed module first and, if it does not type, as dynamic code
-    (`# snakehead: dynamic`, SPEC.md 3.2).
+    (`# snakehead: mode=python`, SPEC.md 3.2).
 
 CPython 3.14 runs the same program: a method whose program does not pass there (it needs unittest,
 a file, a CPython module the rewriting leaves out) is not counted against Snakehead. The rest run on
@@ -464,7 +464,7 @@ class Unit:
         self.body: list[ast.stmt] = []
 
     def text(self, dynamic: bool, body: list[ast.stmt] | None = None) -> str:
-        head = "# snakehead: dynamic\n" if dynamic else ""
+        head = "# snakehead: mode=python\n" if dynamic else ""
         if self.invalid:
             return head + self.invalid.rstrip("\n") + "\n"
         m = ast.Module(self.body if body is None else body, [])

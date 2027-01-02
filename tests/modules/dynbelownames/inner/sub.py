@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 from . import other
 class Bag(dict): pass
 class Deep(other.Root):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A store into an object that takes none, in a function that ran often (a JIT keeps the class's field there).
 from dataclasses import FrozenInstanceError, dataclass
 from typing import Any, NamedTuple

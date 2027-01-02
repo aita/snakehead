@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # async for over objects with __aiter__ and __anext__, in comprehensions too
 class It:
     def __init__(self, n): self.n = n

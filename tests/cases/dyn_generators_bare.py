@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Generators of dynamic code that yield nothing but None: as values, sent to and thrown into."""
 
 

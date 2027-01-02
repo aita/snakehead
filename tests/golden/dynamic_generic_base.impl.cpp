@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -19,6 +20,32 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object;
 
 constexpr const char* snk_file_ = "dynamic_generic_base.py";
+
+// L6: def v(self) -> int:
+Int A::v()
+{
+    return 5;
+}
+
+// L9: def w(self):
+SNK_SMALL Int A::w()
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const py::Descriptor* type_1 = py::type_of(this);
+        if (type_1 == &A::descriptor) {
+            return Int(5);
+        }
+        if (type_1 == &B::descriptor) {
+            return Int(5);
+        }
+        if (type_1 == &C::descriptor) {
+            return Int(6);
+        }
+        break;
+    }
+    return v();
+}
 
 // L18: def v(self) -> int:
 SNK_SMALL Int C::v()
@@ -87,38 +114,50 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
+void A::trace_fields(py::Tracer&) const {}
+
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
+
 void B::trace_fields(py::Tracer& t) const
 {
-    A<Int>::trace_fields(t);
+    A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A<Int>::gc_type.finalize, false, 0,
-        &B::descriptor};
-const py::Descriptor B::descriptor{"B", &A<Int>::descriptor, &B::gc_type, "__main__",
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<B>, 1, py::ancestors<A<Int>>};
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void C::trace_fields(py::Tracer& t) const
 {
     B::trace_fields(t);
 }
 
-const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
-        &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<C>, 2, py::ancestors<A<Int>, B>};
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Method snk_dyn_B_methods_[] = {
+        py::object_offset_of<C>, 2, py::ancestors<A, B>};
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_A_methods_[] = {
     {"v", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<B*>(o)->B::v()); }},
+         return py::box(static_cast<A*>(o)->A::v()); }},
     {"w", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<B*>(o)->w()); }},
+         return py::box(static_cast<A*>(o)->w()); }},
 };
-static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 2,
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 2,
         nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class B for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
         &py::dyn::clone_object<B>};

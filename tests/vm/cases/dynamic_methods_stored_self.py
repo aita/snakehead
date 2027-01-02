@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method stored over through a `self` that is no object of the class whose code it is: a static or class method's parameter, a lambda's, a comprehension's or a loop's."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Attributes set on a dataclass's object after __init__, new ones and those its class has, and what leaves them out."""
 
 import copy

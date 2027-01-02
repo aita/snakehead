@@ -86,7 +86,6 @@ KNOWN_MODULES = [
     "contextlib",
     "functools",
     "enum",
-    "warnings",
 ]
 # those modules' decorators, which stay known where the module does not import them (the checker asks for the import)
 KNOWN_NAMES = [

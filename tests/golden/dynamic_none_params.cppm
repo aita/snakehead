@@ -19,17 +19,7 @@ import snakehead;
 namespace snk::dynamic_none_params {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list;
-
-}  // namespace snk::dynamic_none_params
-
-export namespace snk::dynamic_none_params {
-
-inline constexpr const char* snk_file_ = "dynamic_none_params.py";
-
-}  // namespace snk::dynamic_none_params
-
-namespace snk::dynamic_none_params {
+using py::Int, py::Object, py::Optional, py::fn, py::list;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -63,101 +53,60 @@ export namespace snk::dynamic_none_params {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L12: class Vec[T]:
-template <class T>
 struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Optional<T>> s = snakehead::unfilled<snakehead::list<snakehead::Optional<T>>>();
+    list<Optional<Int>> s = py::unfilled<list<Optional<Int>>>();
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L16: def put(self, i: int, x: T) -> None:
-    SNK_SMALL void put(Int i, T x);
+    SNK_SMALL void put(std::int64_t i, std::int64_t x);
 
     // L19: def each(self, f: Callable[[T], None]) -> None:
-    void each(fn<void(Optional<T>)> f);
+    void each(fn<void(Optional<Int>)> f);
 
     // L23: def first(self) -> T:
-    SNK_SMALL Optional<T> first();
+    SNK_SMALL Optional<Int> first();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L13: def __init__(self, n: int) -> None:
-template <class T> SNK_SMALL void Vec<T>::init_(Int n)
-{
-    SNK_DEF("__init__", 13, void);
+// L12: class Vec[T]:
+struct snk_u_VecZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<P*> s = py::unfilled<list<P*>>();
 
-    // L14: self.s: list[T | None] = [None] * n
-    list<Optional<T>> value_1 = list<Optional<T>>::filled(n, py::none_of<T>());
-            SNK_CHECK(14); SNK_GC_WITH(this, value_1);
-    this->s = py::stored<list<Optional<T>>>(this, value_1);
-}
+    // L13: def __init__(self, n: int) -> None:
+    SNK_SMALL void init_(std::int64_t n);
 
-// L16: def put(self, i: int, x: T) -> None:
-template <class T> SNK_SMALL void Vec<T>::put(Int i, T x)
-{
-    SNK_DEF_LEAF("put", 16, void);
+    // L16: def put(self, i: int, x: T) -> None:
+    SNK_SMALL void put(std::int64_t i, P* x);
 
-    SNK_REQUIRE(this->s.put(i, py::some_of<T>(x)), 17);
-}
+    // L19: def each(self, f: Callable[[T], None]) -> None:
+    void each(fn<void(P*)> f);
 
-// L19: def each(self, f: Callable[[T], None]) -> None:
-template <class T> void Vec<T>::each(fn<void(Optional<T>)> f)
-{
-    SNK_DEF("each", 19, void);
+    // L23: def first(self) -> T:
+    SNK_SMALL P* first();
 
-    // L20: for i in range(len(self.s)):
-    //          f(self.s[i])
-    std::int64_t i_stop_1 = py::len(this->s).value();  SNK_ROOTS(this, f);
-    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(20);
-        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            // L21: f(self.s[i])
-            Optional<T> item_1 = py::unfilled<Optional<T>>();
-            SNK_REQUIRE(this->s.item(i, item_1), 21);
-            f(item_1);  SNK_CHECK(21);
-        }
-    }
-}
+    void trace_fields(py::Tracer& t) const;
+};
 
-// L23: def first(self) -> T:
-template <class T> SNK_SMALL Optional<T> Vec<T>::first()
-{
-    SNK_DEF_LEAF("first", 23, Optional<T>);
-
-    // L24: x = self.s[0]
-    Optional<T> item_1 = py::unfilled<Optional<T>>();
-    SNK_REQUIRE(this->s.item(0, item_1), 24);
-    Optional<T> x = item_1;
-    return x;
-}
-
-template <class T> void Vec<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->s);
-}
-
-template <class T> const py::GcType Vec<T>::gc_type{sizeof(Vec<T>), &py::trace_object<Vec<T>>,
-        nullptr, false, 0, &Vec<T>::descriptor};
-template <class T> const py::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
-        "__main__", py::type_id("__main__", "Vec"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Vec<T>>};
-
-inline Vec<Optional<Int>>* a{};
-inline Vec<P*>* b{};
-inline Vec<Any>* c{};
-inline Vec<Int>* d{};
+inline Vec* a{};
+inline snk_u_VecZd901* b{};
+inline Vec* c{};
+inline Vec* d{};
 
 // L28: def show(x: int | None) -> None:
 SNK_SMALL void show(Optional<Int> x);
@@ -166,7 +115,7 @@ SNK_SMALL void show(Optional<Int> x);
 SNK_SMALL void showp(P* x);
 
 // L46: def anything(x: Any) -> None:
-SNK_SMALL void anything(Any x);
+SNK_SMALL void anything(Optional<Int> x);
 
 // L57: def more(x: int) -> None:
 SNK_SMALL void more(Optional<Int> x);

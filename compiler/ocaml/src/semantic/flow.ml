@@ -6290,7 +6290,14 @@ let field_hint c x : string option =
   let k = s.classes.(c) in
   let tuple = k.tuple_of <> None in
   let named b = not tuple && Hashtbl.mem (cls_of b).binds x in
-  if k.opaque || k.cu.std || not k.top || List.exists named k.mro
+  (* (`self.x = x` of an `x: T`: the field is a T, whatever this program's T's are) *)
+  let of_parameter () = match List.assoc_opt x (field_sites k) with
+    | Some { s = A.Assign (_, { desc = A.Name n; _ }); _ } ->
+      List.exists (fun m -> List.exists (fun (p : A.arg) ->
+          p.name = n && (match p.annotation with Some h -> W.exists_expr (fun e -> match e.desc with A.Name t -> type_parameter k.cu t | _ -> false) h | None -> false))
+          (own_params m)) (Hashtbl.find_all k.methods "__init__")
+    | _ -> false in
+  if k.opaque || k.cu.std || not k.top || List.exists named k.mro || of_parameter ()
      || List.exists (fun b -> b <> c && List.mem_assoc x (field_sites (cls_of b))) k.mro then None
   else begin
     let v = ref (if tuple then none else (place (Wild x)).v) and lost = ref false in

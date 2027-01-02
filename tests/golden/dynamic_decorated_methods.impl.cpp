@@ -316,8 +316,8 @@ Any log(Any f)
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> _decorated_w = _decorated_w_closure_0{f};
             SNK_ROOTS(f, w, _decorated_w, (Any) wraps_1);
     // L7: functools.wraps(f)
-    Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
-            SNK_KEEP(wraps_1); SNK_CHECK_GC(7);
+    Any wraps_1 = ::snk::_dyn_functools::wraps(f, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(7);
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(_decorated_w),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =

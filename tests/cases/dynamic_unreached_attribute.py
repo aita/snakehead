@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class attribute that a method nothing calls reads: a read that never runs is of no type, and what it is passed to takes it."""
 import os
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """str(), repr() and ascii() of dynamic code whose __str__ and __repr__ may give an object of a class below str
 (compiler/ocaml/src/syntax/str_results.ml): _snk_text_str, _snk_text_repr and _snk_text_format are those methods as the program wrote them.
 """

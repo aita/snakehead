@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Classes of the program with the names of the standard library's, whose attributes the program assigns: the others keep theirs.
 import csv
 

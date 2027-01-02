@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An if and its else with a function each of one name and one signature, which calls itself, goes on as a value or is made in a loop.
 import sys
 

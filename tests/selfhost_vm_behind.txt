@@ -17,14 +17,11 @@ dict_popitem_in_eq
 dict_tables
 display_tables
 dunder_raises
-dyn_callable_given
 dyn_compressed_files
 dyn_exception_attributes
 dyn_init_calls_method
 dyn_operator
-dyn_typed_dict_reads
 dyn_typed_dict_taken
-dyn_typed_none_sets
 dyn_typed_sets
 dyn_vars_order_by_path
 dyn_zlib_bytearray
@@ -65,10 +62,12 @@ dynamic_decorated_attributes
 dynamic_decorated_methods
 dynamic_decorated_names
 dynamic_decorated_qualnames
+dynamic_def_in_branches
 dynamic_del_name
 dynamic_early_calls
 dynamic_enum_flow
 dynamic_enum_mixed_values
+dynamic_equal_raises
 dynamic_except_as_closures
 dynamic_except_computed
 dynamic_except_name_bound
@@ -93,7 +92,6 @@ dynamic_hasattr_iterators
 dynamic_heapq_kinds
 dynamic_held_ranges
 dynamic_hints_functions
-dynamic_hints_param_flow
 dynamic_hints_params
 dynamic_hook_in_function
 dynamic_idle_methods
@@ -135,14 +133,10 @@ dynamic_next_genexp
 dynamic_none
 dynamic_none_classes
 dynamic_none_hints
-dynamic_none_kinds
-dynamic_none_params
 dynamic_none_places
-dynamic_none_returned
 dynamic_none_set
 dynamic_none_used
 dynamic_none_uses
-dynamic_none_written
 dynamic_not_iterable
 dynamic_number_unions_quick
 dynamic_object_dict_kinds
@@ -229,8 +223,8 @@ dynconstargs
 dynconstvalue
 dynhanded
 dynhost
-dynlists
 dynmodname
+dynnone
 dynowncalls
 dynsigs
 enum_as_iterable
@@ -297,6 +291,7 @@ maybe_none
 maybe_none_locals
 maybe_none_rewrites
 methods_collect
+modeborder
 module_forms
 nan_containers
 nan_containers_dynamic
@@ -315,6 +310,7 @@ ordered_listed
 ordered_objects
 ordered_sorting
 ordered_value_classes
+os_putenv
 own_private_names_dynamic
 own_private_places
 own_private_places_dynamic
@@ -345,6 +341,7 @@ repos
 rtti
 runtime_calls_ordered
 samenames
+some_systems
 special_methods_generic
 special_methods_truth
 std_argparse
@@ -392,6 +389,10 @@ std_sqlite3_many
 std_ssl_typed
 std_statistics
 std_statistics_counted
+std_subprocess
+std_subprocess_failed
+std_subprocess_timeout
+std_subprocess_types
 std_tomllib
 std_tomllib_typed
 std_traceback
@@ -410,6 +411,7 @@ total_ordering
 totalmain
 tryimport
 type_as_function
+type_is_dynamic
 types_closable
 types_closable_files
 typevar_generics
@@ -440,7 +442,6 @@ vm_dynamic_below_str
 vm_dynamic_below_values
 vm_dynamic_bigint
 vm_dynamic_bound_builtin_methods
-vm_dynamic_builtin_default
 vm_dynamic_builtins
 vm_dynamic_bytes_maketrans
 vm_dynamic_bytes_of_str_below
@@ -476,6 +477,7 @@ vm_dynamic_coroutines_await
 vm_dynamic_csv_dictwriter
 vm_dynamic_cycles
 vm_dynamic_dataclass
+vm_dynamic_decorated_abstract
 vm_dynamic_decorators
 vm_dynamic_def_and_assigned
 vm_dynamic_defaults
@@ -513,7 +515,10 @@ vm_dynamic_generators
 vm_dynamic_generators_share
 vm_dynamic_generic_methods
 vm_dynamic_getattribute
+vm_dynamic_html_parser_names
 vm_dynamic_huge_ints
+vm_dynamic_imports_in_ifs
+vm_dynamic_inherited_method_twice
 vm_dynamic_inner_copies
 vm_dynamic_int_enum
 vm_dynamic_iterator_names
@@ -523,7 +528,6 @@ vm_dynamic_live
 vm_dynamic_locals
 vm_dynamic_loop_instructions
 vm_dynamic_made_names
-vm_dynamic_many_parameters
 vm_dynamic_math_objects
 vm_dynamic_method_attrs
 vm_dynamic_methods
@@ -563,6 +567,7 @@ vm_dynamic_str_results
 vm_dynamic_str_results_functions
 vm_dynamic_str_subclass_formats
 vm_dynamic_str_subclass_inferred
+vm_dynamic_sumprod
 vm_dynamic_sys_values
 vm_dynamic_top_functions
 vm_dynamic_traceback_values

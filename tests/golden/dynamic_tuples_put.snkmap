@@ -10,23 +10,23 @@ file dynamic_tuples_put.impl.cpp dynamic_tuples_put.py
 42 15 xs.reverse()
 f 29 43 9 put
 46 18 def main():
-51 19 pairs: list[tuple[int, str]] = [(1, "a"), (2, "b")]
-59 20 put(pairs, (3, "c"))
-64 21 print(pairs, [n + 1 for n, s in pairs])
-70 22 floats: list[tuple[float, float]] = [(0.5, 1.5)]
-72 23 put(floats, (2.0, 4.0))
-77 24 print(floats, sum([a / b for a, b in floats]))
-87 25 nested: list[tuple[int, tuple[str, bool]]] = []
-89 26 nested.append((1, ("x", True)))
-91 27 put(nested, (2, ("y", False)))
-97 28 print(nested, [t[1][0] for t in nested])
-102 29 rows: list[tuple[int, ...]] = [(1, 2, 3)]
-104 30 put(rows, ())
-108 31 put(rows, (4, 5))
-113 32 print(rows, [sum(r) for r in rows])
-118 33 held: list[tuple[str, list[int]]] = [("k", [1])]
-121 34 put(held, ("l", [2, 3]))
-128 35 print(held)
-f 47 129 18 main
-132 38 main()
-f 133 137 1 <module>
+52 19 pairs: list[tuple[int, str]] = [(1, "a"), (2, "b")]
+68 20 put(pairs, (3, "c"))
+71 21 print(pairs, [n + 1 for n, s in pairs])
+84 22 floats: list[tuple[float, float]] = [(0.5, 1.5)]
+86 23 put(floats, (2.0, 4.0))
+89 24 print(floats, sum([a / b for a, b in floats]))
+103 25 nested: list[tuple[int, tuple[str, bool]]] = []
+104 26 nested.append((1, ("x", True)))
+108 27 put(nested, (2, ("y", False)))
+112 28 print(nested, [t[1][0] for t in nested])
+124 29 rows: list[tuple[int, ...]] = [(1, 2, 3)]
+129 30 put(rows, ())
+130 31 put(rows, (4, 5))
+133 32 print(rows, [sum(r) for r in rows])
+146 33 held: list[tuple[str, list[int]]] = [("k", [1])]
+151 34 put(held, ("l", [2, 3]))
+154 35 print(held)
+f 47 155 18 main
+158 38 main()
+f 159 163 1 <module>

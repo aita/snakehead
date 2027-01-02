@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Changes of a list whose element type is written, by an iterator that raises."""
 
 

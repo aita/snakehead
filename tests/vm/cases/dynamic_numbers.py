@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What fractions asked for: NotImplemented and the reflected methods, the dunder methods behind
 # int(), float(), round(), divmod(), pow(), format() and math's floor, ceil and trunc, and the
 # methods of numbers.

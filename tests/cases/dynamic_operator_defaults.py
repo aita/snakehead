@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Operators' methods that take more than the other operand
 from dataclasses import dataclass
 

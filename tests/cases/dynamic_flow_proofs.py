@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
 digits of round(), an Enum's member. A value that goes through a field of several types to a name of one type is read as that
 type where that is proved (docs/design/flow-types.md, 10), and keeps its own type and value."""

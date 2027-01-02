@@ -1,5 +1,5 @@
 # error: 8:27: Fraction is both imported (line 3) and assigned at the module's top: not supported
-# snakehead: dynamic
+# snakehead: mode=python
 from fractions import Fraction
 
 

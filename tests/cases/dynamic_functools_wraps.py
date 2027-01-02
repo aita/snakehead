@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # functools.wraps in dynamic code: a wrapper takes the name of what it wraps, and __wrapped__.
 import functools
 def log(f):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # super().__init__() with arguments that a *args, a **kwargs or nothing takes
 class A:
     def __init__(self, a, *r, k=1, **kw): print(a, r, k, kw)

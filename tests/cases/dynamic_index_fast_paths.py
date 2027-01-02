@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What dynamic code reads and stores by an index, and asks of a tuple, by its shortest ways: a class's own
 # __getitem__ that takes an int or a tuple, arrays of each kind, and what each gives beside its common case.
 from array import array

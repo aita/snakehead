@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A bool as an index is the int it is.
 print("ab"[True], [1, 2][1 > 0], (3, 4)["x" == "y"], b"ab"[True])
 def f(c): return "no yes".split()[c], ".#"[c], ("f", "t")[c]

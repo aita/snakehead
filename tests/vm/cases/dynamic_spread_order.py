@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What `*x` or `**x` spreads is read before a later item runs, which may change it."""
 
 

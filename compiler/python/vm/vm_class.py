@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from hir.hir import (
     BoolTag,
+    Call,
+    CBuiltin,
     Cls,
     EnumTag,
     Expr,
@@ -149,6 +151,8 @@ def constant(g: Gen, x: Expr) -> tuple[int, Ty] | None:
     im = g.image
     match x.e:
         case Test("to_union", y) | Widen(y):
+            return constant(g, y)
+        case Call(CBuiltin(built), [y]) if built.op == "any_box":
             return constant(g, y)
         case ToFloat(Expr(e=IntLit(n))) if INT_MIN <= n <= INT_MAX:
             return (1 + im.float_const(float_bits(n)), FLOAT)
@@ -412,16 +416,21 @@ def class_value_of(g: Gen, c: Cls, f: FieldRec) -> tuple[int, Ty | None] | None:
     return None
 
 
-def default_constant(g: Gen, c: Cls, f: FieldRec) -> int:
+def default_constant(g: Gen, c: Cls, f: FieldRec) -> tuple[int, Ty | None]:
+    """The constant, and its type where the field holds an Any, whose box is made of it."""
     d = f.default
     if d is not None:
         match d.e:
             case IntLit(n) | ToFloat(Expr(e=IntLit(n))) if base_ty(f.ty) == FLOAT:
-                return 1 + g.image.float_const(float_bits(n))
+                return (1 + g.image.float_const(float_bits(n)), None)
             case IntLit() | FloatLit() | StrLit(_, _, False) | Leaf("bool" | "none"):
                 k = constant(g, d)
                 if k is not None:
-                    return k[0]
+                    return (k[0], None)
+            case Call(CBuiltin(built), [Expr(e=IntLit() | FloatLit() | StrLit(_, _, False) | Leaf("bool"))]) if built.op == "any_box":
+                k = constant(g, d)
+                if k is not None:
+                    return (k[0], k[1])
             case _:
                 pass
     raise Unsupported(f"the class default of {c.name}.{f.name} (not a constant) in the VM", c.loc[0])
@@ -533,17 +542,18 @@ def emit_class(g: Gen, c: Cls) -> None:
                 of = value[1]
                 u32(b, NO_TYPE if of is None else type_index(g, of, line))
     # the class defaults a read of a field not set finds
-    defaults: list[tuple[int, int]] = []
+    defaults: list[tuple[int, int, Ty | None]] = []
     if tracked(c):
         for name, _ in fields:
             f = None if name.startswith("<") else class_default_of(c, name)
             if f is not None:
-                k = default_constant(g, c, f)
-                defaults.append((index_of(name), k))
+                const, typed = default_constant(g, c, f)
+                defaults.append((index_of(name), const, typed))
     u32(b, len(defaults))
-    for i, k in defaults:
+    for i, k, of in defaults:
         u32(b, i)
         u32(b, k)
+        u32(b, NO_TYPE if of is None else type_index(g, of, line))
     slots = vtable_names(c)
     u32(b, len(slots))
     for name in slots + ["__repr__", "__str__"]:

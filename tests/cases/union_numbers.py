@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Arithmetic on an int | float that a hint writes in dynamic code: an int stays an int, as in CPython (SPEC.md 8.1, item 23).
 from dataclasses import dataclass
 

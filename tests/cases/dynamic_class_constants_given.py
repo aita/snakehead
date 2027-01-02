@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Class attributes given after the class: C.ZERO = C(0), a class below with its own, in a loop that has read them."""
 class V:
     def __init__(self, x): self.x = x

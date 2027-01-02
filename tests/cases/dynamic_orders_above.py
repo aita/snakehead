@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # functools.total_ordering below an abstract class, under a class with one more order, and of a dataclass.
 import functools, dataclasses
 from abc import ABC

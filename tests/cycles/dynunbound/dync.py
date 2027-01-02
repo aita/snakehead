@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Imports dync_reads, which reads X before it is bound."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class of the program below one of argparse's, whose code computes names of its attributes and calls its methods by theirs."""
 import argparse
 

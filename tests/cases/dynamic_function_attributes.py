@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Attributes of a module's functions."""
 
 

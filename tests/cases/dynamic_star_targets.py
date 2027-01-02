@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What a starred target takes, spread into calls and used as the list it is (Semantic.Flow.only_spread)."""
 
 

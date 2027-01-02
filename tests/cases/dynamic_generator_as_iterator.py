@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 from itertools import islice
 def gen():
     z = 1

@@ -49,7 +49,7 @@ Options you are likely to use with `build`, and with `run --native`:
 | `--target=wasm`, `--vm`, `--standalone`, `--pack` | another form ([Packaging and platforms](packaging.md)) |
 | `--pgo` | builds, runs the program once and builds it again by what that run did (`build` alone; [below](#a-build-by-a-profile-of-the-program)) |
 | `--bolt` | `--pgo`, and the code laid out by one more run (Linux) |
-| `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
+| `--mode=python`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
 
 How each build is made is written in [`snakehead.toml`](options.md#the-project-file); `--config KEY=VALUE` gives one of its settings for once:
 
@@ -133,6 +133,8 @@ a.pgo b.pgo -o app.pgo` joins the files of several runs. `build --pgo` is anothe
 - Ctrl-C stops what runs; `exit()`, `quit()` and Ctrl-D leave.
 - The keys are those of CPython's prompt, with history and Tab completion.
 - `import` finds the modules of the current directory; `%reload mod` loads one again.
+- The prompt is in python mode: a hint says nothing there. So is a module that the prompt imports itself and that does not say its mode, nor the project file for it; a module has the mode
+  it was first imported in until the session ends. `%mode` shows the prompt's mode, `%mode mod` a module's. `snakehead repl --mode=snakehead` checks what is typed as it does a program.
 - `snakehead repl FILE -- ARGS` runs the program first and keeps its names, as `python -i` does.
 
 What differs from CPython's prompt is in [Differences](differences.md#the-repl). Running on a board (a
@@ -213,7 +215,7 @@ can check: like CPython's extension modules, they may do whatever the program ma
     of theirs is not found (`random.Random(1).choice(xs)`, an `AttributeError`; `random.choice(xs)` is there); a tuple that one of their functions gives back is a copy (`copy.deepcopy(t) is t` is False);
     a dict with values of one type that they give (`urllib.parse.parse_qs()`) and `pickle` of an object of a class of the module's are a `TypeError`; and `json.dumps()` asks the `__len__` of an object whose class derives from `dict` or `list`.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
-  `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
+  `importlib` is taken as with `--mode=python`. Its functions, classes and variables are the module's own; an exception
   of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.
 - **Its classes derive from the program's** (`class Star(api.Shape):`), those of the modules that `modules` in `[exports]` names, and from classes of the standard library that
   programs derive from: `json.JSONEncoder` and `JSONDecoder`, `html.parser.HTMLParser`, `logging`'s handlers, `Formatter` and `Filter`, `argparse.Action` and the formatters,
@@ -232,7 +234,7 @@ can check: like CPython's extension modules, they may do whatever the program ma
 
   A `__len__` or `__bool__` that the program's class has not is not asked by the program's `if x:`. A program that loads modules calls the methods of its exported classes as those of a
   class with subclasses, which is slower than a direct call. On the VM its dicts with typed values (`dict[str, int]`) are those of dynamic code, about half as fast.
-- **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
+- **What a loaded module is**: dynamic code, in python mode whatever the project file says (`# snakehead: mode=snakehead` in it is a warning that it says nothing yet). Its hints are not read, as CPython does not either, so an argument
   of another type than a hint says is no error of the call; the functions of the program that it calls check theirs.
 - **The standard library** is there for it, `open()` too. What the program imports itself it shares, so that a `datetime.date` of the program's is one to the loaded
   module; the rest is a part of the program that is loaded when a module first asks for it, about 2.5 MB. (`typing`, `dataclasses`, `enum`, `collections`, `functools`,
@@ -272,9 +274,8 @@ can check: like CPython's extension modules, they may do whatever the program ma
   - with `import threading`; with `int = 32` (or `native` where that is 32); with `gc = "mini"`; as C++ modules (`cxx-modules = true`); built by MSVC or for the web;
   - what dynamic code in C++ cannot take of an exported module: a coroutine, a type it has no form for. The error names it.
 - **What it may put in the program's containers.** What the hint says, or, without a hint, what the program itself puts there: another value is a `TypeError`, where CPython takes it.
-  - `open = true` in `[exports]`, or a list of modules: the lists, dicts and sets of the modules that `modules` in `[exports]` names take anything, as in CPython, with a
-    hint or without, a dataclass's fields too. Those modules are dynamic code then, and so is a typed one that uses what such a container holds without narrowing it, which is slower. The hints of
-    parameters, results, numbers and strs are checked as before.
+  - A module in python mode (`# snakehead: mode=python` at its top, or `mode` in an `[[overrides]]` of the project file: [options.md](options.md)) takes anything, as in CPython: its lists, dicts
+    and sets, and its parameters, fields and variables too, whatever their hints say.
 - **With `int = 64`** a loaded module's ints have 64 bits too, and wrap as the program's do; the same `.shbc` works in either program. An int literal past them is a `ValueError` when it is
   read, a `u64` above `2**63 - 1` an `OverflowError`. `decimal`, `ipaddress` and `statistics`, which need ints of any size, are not there for it, and the VM only interprets.
 - **A function of the module where the program's typed code takes a `Callable`**, a method, a class or a built-in (`len`, `seen.append`) is called with its arguments, and its result is

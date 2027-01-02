@@ -19,10 +19,10 @@ c 158 176 15 nested
 213 23 raise
 c 180 222 15 nested
 259 0 
-272 26 g = waits()
-277 27 print(next(g))
-281 28 print(g.throw(ValueError("v")))
-288 29 print(list(g))
+275 26 g = waits()
+278 27 print(next(g))
+282 28 print(g.throw(ValueError("v")))
+289 29 print(list(g))
 292 30 n = nested()
 295 31 print(n.send(None))
 298 32 try:

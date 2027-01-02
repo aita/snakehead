@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Methods that say nothing of what a call gives: abstract ones without a body, and ones that only raise."""
 from abc import abstractmethod
 

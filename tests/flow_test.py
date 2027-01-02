@@ -212,7 +212,7 @@ def shuffled(source: str, seed: int) -> str:
 
     tree.body = mix(tree.body)
     # (the marker, which is no part of the tree: with SNAKEHEAD_FLOW_LATE=1 only dynamic code has a load for the solver)
-    return ("# snakehead: dynamic\n" if "# snakehead: dynamic" in source else "") + ast.unparse(tree) + "\n"
+    return ("# snakehead: mode=python\n" if "# snakehead: mode=python" in source else "") + ast.unparse(tree) + "\n"
 
 
 def without_lines(sets: dict[str, set[str]]) -> dict[str, set[str]]:

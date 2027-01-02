@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """setattr() with a computed name, and an object of the program for parse_args(): the standard library is compiled for it."""
 
 import argparse

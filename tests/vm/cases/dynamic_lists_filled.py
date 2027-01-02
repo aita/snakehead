@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """[x] * n of a constant x: one list, of any length, and a MemoryError where it cannot be."""
 
 

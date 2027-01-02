@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A `T | None` given where a hint says T, a type parameter that stands for a type with None, for one without, and for Any.
 from typing import Any, Callable
 

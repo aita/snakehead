@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code as CPython runs it: comparison chains, a TypeError of two literals when it runs,
 # slices (read, assigned, deleted), tuples (boxed, unpacked, compared, indexed), dict.items().
 def main_chain():

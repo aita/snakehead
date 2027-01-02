@@ -8,9 +8,6 @@ module;
 
 #include <cmath>
 #include <cstdint>
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_protocols;
@@ -20,31 +17,7 @@ import snakehead;
 namespace snk::dynamic_protocols {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_protocols
 
@@ -140,22 +113,22 @@ inline Any snk_u_Zudyncls_SqZd_sides{};
 inline bool snk_h_set_Zudyncls_SqZd_sides{};
 inline Any snk_u_Zudyncls_BagZd_size{};
 inline bool snk_h_set_Zudyncls_BagZd_size{};
-inline list<Any> snk_h_default_fZd_ys = list<Any>::of_object(nullptr);
+inline Any snk_u_Zudyndef_fZd_ys{};
 inline Any x{};
 inline bool snk_h_set_x{};
 
 // L60: def f(x: HasArea, ys: list[HasArea] = []):
-list<Any> f(Any x, list<Any> ys);
+list<Any> f(Sq* x, Any ys = Any::of_type(&py::dyn::omitted));
 
 // L64: def g(x: Sized) -> int:
-Optional<Int> g(Any x);
+SNK_SMALL Any g(Bag* x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_SqZd_sides);
     py::trace(tracer, snk_u_Zudyncls_BagZd_size);
-    py::trace(tracer, snk_h_default_fZd_ys);
+    py::trace(tracer, snk_u_Zudyndef_fZd_ys);
     py::trace(tracer, x);
 }
 

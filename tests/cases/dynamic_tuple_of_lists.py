@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Lists and dicts written in a tuple, `n, q = 1, [1, 2]` among them, take values of other types afterwards.
 def a(s):
     q = [[1, 2], [3]]

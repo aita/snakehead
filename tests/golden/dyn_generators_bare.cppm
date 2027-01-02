@@ -23,8 +23,8 @@ using py::Any, py::BaseException, py::Generator, py::Iterator, py::ValueError, p
 
 export namespace snk::dyn_generators_bare {
 
+inline Any g{};
 inline Any n{};
-inline Iterator<py::NoneType>* g{};
 inline list<Iterator<py::NoneType>*> held = list<Iterator<py::NoneType>*>::of_object(nullptr);
 
 // L6: def waits():
@@ -103,8 +103,8 @@ struct nested final : Generator<py::NoneType, py::NoneType, py::NoneType> {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, n);
     py::trace(tracer, g);
+    py::trace(tracer, n);
     py::trace(tracer, held);
 }
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A clause in another with the same name, where the name is an Any: the inner one unbinds it for what is left of the outer.
 def two():
     e = 1

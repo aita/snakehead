@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Each side of == and != is asked once an operator, the subclass's first, where all give NotImplemented.
 class A:
     def __eq__(self, other):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """yield from, a generator's return value and generators that call themselves, without hints."""
 def g(n):
     yield n

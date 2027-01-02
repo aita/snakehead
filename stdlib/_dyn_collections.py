@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """collections for dynamic code: deque, defaultdict, Counter, OrderedDict and ChainMap, whose items, keys and
 values may be anything (compiler/ocaml/src/syntax/twins.ml). Each but deque is a class that holds a dict; isinstance(x,
 dict) is True of one as in CPython, which the runtime knows by the base class DictBase.

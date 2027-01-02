@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Hints of Anys in containers: what is found is of narrower types, and each list and dict stays the one it is."""
 from typing import Any, Optional
 

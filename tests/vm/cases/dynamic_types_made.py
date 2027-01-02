@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The names of types that dynamic code has as values
 import types
 from types import MethodType, NoneType, SimpleNamespace, FunctionType

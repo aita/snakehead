@@ -1012,7 +1012,7 @@ every test program). What strict mypy rejects for implicit `Any`, Snakehead reje
 
 Two gaps were closed with it:
 
-- `# type: ignore` and type comments are rejected in typed code (in dynamic code, `# snakehead: dynamic`, they are comments): mypy reports an ignore it does not need
+- `# type: ignore` and type comments are rejected in typed code (in dynamic code, `# snakehead: mode=python`, they are comments): mypy reports an ignore it does not need
   (`warn_unused_ignores`) and checks a type comment Snakehead never reads (`strict_type_ignore.py`,
   `strict_type_comment.py`);
 - no implicit re-export (`no_implicit_reexport`): a name a module imports is another module's

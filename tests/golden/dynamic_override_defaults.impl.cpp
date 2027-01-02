@@ -63,7 +63,7 @@ SNK_SMALL void show(B* s)
 }
 
 // L30: def of_a(s: A):
-SNK_SMALL void of_a(A* s)
+SNK_SMALL void of_a(B* s)
 {
     SNK_DEF("of_a", 30, void);
 

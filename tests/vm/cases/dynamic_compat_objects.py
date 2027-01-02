@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # with and an untyped __exit__, the order of evaluation, a KeyError's key, dataclasses, __format__,
 # iteration ended by an operation's IndexError: found as dynamic_compat_sequences.py's
 import math

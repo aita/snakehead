@@ -6,9 +6,7 @@
 // does not read like the Python.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_generic_class;
@@ -18,31 +16,44 @@ import snakehead;
 namespace snk::dynamic_generic_class {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "dynamic_generic_class.py";
 
+// L8: def __init__(self, v: T) -> None:
+SNK_SMALL void Box::init_(std::int64_t v)
+{
+    this->v = v;
+}
+
+// L11: def get(self) -> T:
+SNK_SMALL std::int64_t Box::get()
+{
+    return this->v;
+}
+
+// L8: def __init__(self, v: T) -> None:
+SNK_SMALL void snk_u_BoxZd901::init_(str v)
+{
+    this->v = py::stored<str>(this, v);
+}
+
+// L11: def get(self) -> T:
+SNK_SMALL str snk_u_BoxZd901::get()
+{
+    return this->v;
+}
+
 // L15: def second(box: Box[Any], y: Any) -> Any:
-SNK_SMALL Int second(Box<Any>* box, Int y)
+SNK_SMALL std::int64_t second(Box* box, std::int64_t y)
 {
     return y;
 }
 
 // L19: def inside(box: Box[Any]) -> Any:
-SNK_SMALL std::variant<double, Int, str> inside(Box<Any>* box)
+SNK_SMALL str inside(snk_u_BoxZd901* box)
 {
-    SNK_DEF("inside", 19, std::variant<double, Int, str>);
-
-    const py::call_level level_;  SNK_ROOTS(box);
-    // L20: return box.get()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {box->get(), py::box(str("float | int | str")), py::box(&py::float_type),
-            py::box(&py::int_type), py::box(&py::StrObject::descriptor)});
-            SNK_DROP(box); SNK_CHECK(20); SNK_GC_WITH(tmp_1);
-    std::variant<double, Int, str> tmp_2 =
-            py::dyn::to_union<std::variant<double, Int, str>>(tmp_1, "float | int | str");
-            SNK_CHECK(20); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    return box->get();
 }
 
 // dynamic_generic_class.py's top, which the initialisation runs.
@@ -50,20 +61,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    py::stack<Box<Any>> box_obj;
-    py::stack<Box<Any>> box_obj_1;
-    py::stack<Box<Int>> box_obj_2;
-            SNK_ROOTS(box_obj, (py::stack<Box<Any>>) box_obj_1, (py::stack<Box<Int>>) box_obj_2,
-                    (Int) snk_u, (std::variant<double, Int, str>) inside_1);
-    // L23: print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
+    py::stack<Box> box_obj;
+    py::stack<snk_u_BoxZd901> box901_obj;
+    py::stack<Box> box_obj_1;
 
-    Int snk_u = dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))), 2);
-            SNK_KEEP(snk_u); SNK_GC(); SNK_KEEP(box_obj_1);
-    std::variant<double, Int, str> inside_1 =
-            dynamic_generic_class::inside(py::init(box_obj_1.make(), py::box(str("text"))));
-            SNK_KEEP(inside_1); SNK_CHECK_GC(23); SNK_KEEP(box_obj_2);
-    py::print(snk_u, dynamic_generic_class::union_text_(inside_1),
-            py::init(box_obj_2.make(), 3)->get() + 1);  SNK_DROP(inside_1); SNK_CHECK_GC(23);
+    py::print(dynamic_generic_class::second(py::init(box_obj.make(), 1), 2),
+            dynamic_generic_class::inside(py::init(box901_obj.make(), "text")),
+            py::init(box_obj_1.make(), 3)->get() + 1);  SNK_CHECK(23);
 }
 
 // The module's initialisation (dynamic_generic_class.py's top): it runs once, at the first import
@@ -88,5 +92,25 @@ void snk_h_start()
 
     dynamic_generic_class::snk_h_init();  SNK_CHECK(23);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Box::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+SNK_CLASS_TABLES(Box, "Box", "__main__");
+
+void snk_u_BoxZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+const py::GcType snk_u_BoxZd901::gc_type{sizeof(snk_u_BoxZd901), &py::trace_object<snk_u_BoxZd901>,
+        nullptr, false, 0, &snk_u_BoxZd901::descriptor};
+const py::Descriptor snk_u_BoxZd901::descriptor{"Box", nullptr, &snk_u_BoxZd901::gc_type,
+        "__main__", py::type_id("__main__", "Box$901"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_BoxZd901>};
 
 }  // namespace snk::dynamic_generic_class

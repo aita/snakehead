@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The flow of types: a field and a result that hold an object or None, whatever the order in which the program
 stores them; a module variable set by a function."""
 

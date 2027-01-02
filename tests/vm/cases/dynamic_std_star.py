@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """from m import * of standard modules, whose functions take values of any type."""
 from itertools import *
 from collections import *

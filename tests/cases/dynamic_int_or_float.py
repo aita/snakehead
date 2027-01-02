@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Names that hold an int or a float and nothing else (docs/design/flow-types.md, 13): an int stays an int, and every
 # operation gives what CPython's does, at the edges of both too.
 

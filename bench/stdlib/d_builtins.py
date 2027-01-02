@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The built-in functions and the ways to call, of dynamic code."""
 from harness import run
 

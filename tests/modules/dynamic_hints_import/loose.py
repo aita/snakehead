@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A dynamic module whose hints are dropped, imported by a typed one."""
 
 

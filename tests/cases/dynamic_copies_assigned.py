@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Copies of a function for the types that its calls pass (docs/design/dynamic-speed.md, 2): of one that assigns its
 parameter, whose isinstance() is then asked when it runs, and of one whose name is a str of the program that nothing looks up."""
 

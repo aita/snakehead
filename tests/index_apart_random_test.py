@@ -96,7 +96,7 @@ def program(seed: int) -> str:
     r = random.Random(seed)
     n = r.randrange(2, 5)
     risky = r.randrange(3) == 0   # (something that nothing may be put apart for)
-    out = ["# snakehead: dynamic", "import traceback", "from array import array", "", ""]
+    out = ["# snakehead: mode=python", "import traceback", "from array import array", "", ""]
     kinds: list[set[str]] = []   # of each class: the kinds of index that it takes
     base: list[int | None] = []
     fills: list[str] = []

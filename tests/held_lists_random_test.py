@@ -21,7 +21,7 @@ ITEMS = {"int": ["1", "2", "30"], "str": ["'a'", "'bc'"], "float": ["0.5", "2.0"
          "tuple": ["(1, 'a')", "(3, 'zz')", "(2, 'a')"], "nested": ["((1, 2.5), b'x')", "((0, 0.5), b'')"]}
 OTHER = ["None", "7", "'text'", "2.5", "(1, 2)", "'zz'", "Cell(9)"]
 
-HEAD = """# snakehead: dynamic
+HEAD = """# snakehead: mode=python
 class Cell:
     def __init__(self, n):
         self.n = n

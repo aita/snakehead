@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A walk over a dict or a set that typed code takes, or that changes, meanwhile"""
 
 

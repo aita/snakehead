@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 from base import Benchmark, Shape
 
 LIMIT = [100, 3]

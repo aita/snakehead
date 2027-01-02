@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
 update_wrapper, wraps and singledispatch
 (compiler/ocaml/src/syntax/twins.ml).
@@ -18,8 +18,12 @@ from _dyn_docs import doc_of as _doc_of
 _missing = object()
 
 
-def reduce(function, iterable, initial=_missing, /):
+def reduce(function, iterable, /, *more, initial=_missing):
     """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+    if more:
+        if len(more) > 1:
+            raise TypeError(f"reduce() takes at most 3 arguments ({len(more) + 2} given)")
+        initial = more[0]
     try:
         it = iter(iterable)
     except TypeError:
@@ -246,6 +250,10 @@ def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 
     wrapper is the function to be updated
     wrapped is the original function"""
+    if assigned is WRAPPER_ASSIGNMENTS:
+        assigned = None
+    if updated is WRAPPER_UPDATES:
+        updated = None
     if (
         assigned is None
         and type(wrapper).__name__ == "function"
@@ -261,6 +269,8 @@ def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
                     setattr(wrapper, attr, _doc_of(wrapped))
                 except TypeError:
                     pass  # (nothing of the program reads a __doc__)
+            elif attr in _NOT_SET:
+                pass  # (a function's own here)
             elif hasattr(wrapped, attr):
                 setattr(wrapper, attr, getattr(wrapped, attr))
         wrapper.__wrapped__ = wrapped
@@ -281,8 +291,11 @@ def _copy_attributes(wrapper, wrapped):
 
 
 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+_NOT_SET = ("__module__", "__annotate__", "__type_params__")
+WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+WRAPPER_UPDATES = ("__dict__",)
 
 
-def wraps(wrapped, assigned=None, updated=None):
+def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
     """Decorator factory to apply update_wrapper() to a wrapper function"""
     return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)

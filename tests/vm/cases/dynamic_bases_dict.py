@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A mixin before dict, whose super() is only there below it; an abstract base."""
 from collections import OrderedDict
 from abc import ABC, abstractmethod

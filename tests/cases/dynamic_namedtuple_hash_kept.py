@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The hash of a namedtuple that may keep it, as CPython 3.14 keeps a tuple's: asked for again it is the same, and a copy with other items has its own."""
 import collections
 import copy

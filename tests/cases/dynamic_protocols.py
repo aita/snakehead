@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A Protocol in dynamic code is an ordinary class: it says nothing as a hint, and isinstance() asks for its members.
 import typing
 from typing import Protocol, runtime_checkable

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """a, *b = v where v reads a name whose own statement is what stops the module's first check."""
 
 

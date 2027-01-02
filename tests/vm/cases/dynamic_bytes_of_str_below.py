@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # bytes() and bytearray() of an object of a class below str, with an __index__ too; complex() of None
 class S(str):
     def __index__(self): return 3

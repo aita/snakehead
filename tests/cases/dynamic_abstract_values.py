@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A call of an abstract class that is a value: a parameter, an item, a variable, cls.
 from abc import ABC, abstractmethod
 class A(ABC):

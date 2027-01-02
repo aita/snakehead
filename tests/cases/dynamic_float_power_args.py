@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The OverflowError of a float power out of range has two args, the errno and the system's text of it."""
 
 import errno

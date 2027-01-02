@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """functools.cached_property in dynamic code."""
 def g(n):
     r = 1

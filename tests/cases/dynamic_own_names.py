@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A program's own isinstance, str and BaseException beside the statements that the compiler writes calls of the built-in ones for.
 def isinstance(a, b): return True
 def str(x): return "my"

@@ -8,10 +8,7 @@ module;
 
 #include <cmath>
 #include <cstdint>
-#include <string>
-#include <type_traits>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_singledispatch;
@@ -24,7 +21,7 @@ namespace snk::dynamic_singledispatch {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Iterator, py::NotImplementedError, py::Object,
-        py::Optional, py::TypeError, py::fn, py::list, py::str;
+        py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_singledispatch.py";
 
@@ -175,11 +172,15 @@ SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep)
 }
 
 // L11: @show.register def _(x: str, sep=","):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Optional<str> x, Any sep)
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Any x, Any sep)
 {
-    SNK_DEF("_", 11, Any);  SNK_ROOTS(x);
+    SNK_DEF("_", 11, Any);
 
-    return py::box(py::format("str ", str(dynamic_singledispatch::union_repr_(x))));
+    const py::call_level level_;  SNK_ROOTS(x, (str) tmp_1);
+    // L12: return f"str {x!r}"
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(12);
+    return py::box(py::format("str ", tmp_1));
 }
 
 Iterator<Any>* _genexpr_15_50_closure_1::operator()(Any _gen_iter)
@@ -241,14 +242,15 @@ void _decorated_area(Any s)
 }
 
 // L35: @area.register def _(s: Sq):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Any s)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            if (s == nullptr)
+            if (!py::dyn::is_exactly<Sq>(s))
                 break;
-            const Any a_1 = s->a;
+            Sq* const object_1 = py::dyn::as_a<Sq>(s);
+            const Any a_1 = object_1->a;
             double real_1 = 0.0;
             if (!py::dyn::quick_float(a_1, real_1))
                 break;
@@ -258,9 +260,10 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
             return py::box(square_1);
         }
         while (true) {
-            if (s == nullptr)
+            if (!py::dyn::is_exactly<Sq>(s))
                 break;
-            const Any a_3 = s->a;
+            Sq* const object_3 = py::dyn::as_a<Sq>(s);
+            const Any a_3 = object_3->a;
             Any square_3 = {};
             if (!py::dyn::quick_square(a_3, square_3))
                 break;
@@ -271,11 +274,13 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     SNK_FRAME(Any);
     SNK_ENTER();
     const py::call_level level_;
+    static constinit const py::dyn::Site site_a_1{"a"};  SNK_ROOTS(s, (Any) tmp_1);
     // L36: return s.a ** 2
-    SNK_REQUIRE(py::not_none_attr_ok(s, "a"), 36);  SNK_ROOTS(s);
-    Any tmp_1 = py::dyn::power(py::not_none(s)->a, py::box(Int(2)));
-            SNK_DROP(s); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    Any tmp_1 = py::dyn::is_exactly<Sq>(s) ? py::dyn::as_a<Sq>(s)->a
+            : py::dyn::getattr(site_a_1, s);  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(36);
+    Any tmp_2 = py::dyn::power(tmp_1, py::box(Int(2)));
+            SNK_DROP(tmp_1); SNK_CHECK(36); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
 Any lambda_closure_0::operator()(Any x, Any sep)
@@ -344,14 +349,13 @@ void snk_h_top()
             SNK_KEEP(register_2); SNK_CHECK_GC(11);
     Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2>,
-            fn<Any(Optional<str>, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2,
+            fn<Any(Any, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"sep", 0, true}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 2}; return &info; }(),
-            [](const fn<Any(Optional<str>, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
-            if (py::raised()) return Any(); return f(a0_, a1_); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
     Any tmp_7 = py::dyn::call(register_2, {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK(11);
     dynamic_singledispatch::_ = py::stored_global<Any>(tmp_7);  SNK_CHECK(11);
@@ -512,13 +516,11 @@ void snk_h_top()
             SNK_KEEP(register_7); SNK_CHECK_GC(35);
     Any tmp_25 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_ZuZd_5>,
-            fn<Any(Sq*)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_5,
+            fn<Any(Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_5,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 1}; return &info; }(),
-            [](const fn<Any(Sq*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_object<Sq>(a[0], true); if (py::raised()) return Any();
-            return f(a0_); });
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_DROP(_decorated_show_seq_2_1, _decorated_show_seq_3_1, _decorated_show_seq_4_1);
             SNK_DROP(cls, dispatch_1, dispatch_2, register_1, register_2, register_3, register_4);
             SNK_DROP(register_5, register_6, singledispatch_1, singledispatch_2, held21_2);

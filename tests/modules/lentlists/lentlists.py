@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists of dynamic code given to typed code: read, changed and given back, made for the call."""
 
 import lib

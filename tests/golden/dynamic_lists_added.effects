@@ -1,4 +1,4 @@
-itself: may raise BaseException; may allocate: line 9 makes a function value, which allocates
+itself: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 makes a function value, which allocates
 two: noraise; may allocate: line 19 allocates a list
 three: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 makes a function value, which allocates
 texts: noraise; may allocate: line 30 allocates a str
@@ -6,7 +6,7 @@ mixed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 shared: noraise; may allocate: line 38 allocates a list
 $init: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 allocates a list
 $start: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 calls $init, which allocates a list (line 43)
-go (line 9): may raise BaseException; may allocate: line 10 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-go (line 12): may raise BaseException; may allocate: line 13 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+go$2 (line 9): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
+go$1 (line 12): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
 lambda (line 23): noraise; noalloc
 lambda (line 23): noraise; may allocate: line 23 makes an int that has no range (`a` is a local of the enclosing function), which may be a big int, which allocates

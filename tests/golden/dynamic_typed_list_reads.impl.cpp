@@ -20,8 +20,7 @@ import snakehead;
 namespace snk::dynamic_typed_list_reads {
 
 namespace py = snakehead;
-using py::Any, py::IndexError, py::Int, py::Object, py::ValueError, py::bytearray, py::bytes,
-        py::list, py::str;
+using py::Any, py::IndexError, py::Int, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_typed_list_reads.py";
 
@@ -43,15 +42,18 @@ SNK_SMALL str C::repr_()
 }
 
 // L15: def __init__(self):
-SNK_SMALL void T::init_()
+void T::init_()
 {
     SNK_DEF("__init__", 15, void);
 
     this->ss = py::stored<list<str>>(this, list<str>{"a", "b"});
-    this->xs = py::stored<list<Int>>(this, list<Int>{3, 1, 2});
+    this->xs = py::stored<Any>(this,
+            py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}));
+            SNK_GC_WITH(this);
     this->fs = py::stored<list<double>>(this, list<double>{0.5, 1.5});
-    this->cs = py::stored<list<C*>>(this,
-            list<C*>{py::init(py::make<C>(), 1), py::init(py::make<C>(), 2)});
+    this->cs = py::stored<Any>(this,
+            py::box(list<Any>{py::box(py::init(py::make<C>(), 1)),
+            py::box(py::init(py::make<C>(), 2))}));  SNK_GC_WITH(this);
 }
 
 // L22: def use(l, n):
@@ -178,40 +180,44 @@ void use(Any l, Int n)
 }
 
 // L51: def nums(l):
-void nums(list<Int> l)
+void nums(Any l)
 {
     SNK_DEF("nums", 51, void);
 
     const py::call_level level_;
+    Any ys = py::dyn::unbound();
+            SNK_ROOTS(l, ys, (Any) held52, (Any) held52_2, (Any) held52_3, (Any) held52_4,
+                    (Any) held52_5, (Any) held52_6, (Any) held52_8, (Any) held52_9,
+                    (Any) unpacked53_4, (std::pair<Any, Any>) items53_4, (Any) x, (Any) rest);
     // L52: print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
-    bytes tmp_1 = bytes::of_ints(l);  SNK_CHECK(52); SNK_GC_WITH(l, tmp_1);
-            SNK_ROOTS(l, tmp_1, (bytearray) tmp_2, (py::set<Int>) tmp_3, (Int) snk_u, (Int) tmp_4,
-                    (Int) tmp_5, (list<Int>) value_1, (list<Int>) unpacked53_4, (list<Int>) ys);
-    bytearray tmp_2 = bytearray::of_ints(l);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
-    py::set<Int> tmp_3 = py::set_of(l);  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
-    Int snk_u = py::list_sum(l);  SNK_KEEP(snk_u); SNK_GC();
-    Int tmp_4 = py::list_max(l);  SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
-    Int tmp_5 = py::list_min(l);  SNK_KEEP(tmp_5); SNK_CHECK_GC(52);
-    bool snk_u_1 = l < list<Int>{9};
-    list<Int> value_1 = l * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(52);
-    py::print(tmp_1, tmp_2, tmp_3, snk_u, tmp_4, tmp_5, snk_u_1, l + l, value_1);  SNK_CHECK_GC(52);
-    list<Int> unpacked53_4 = l;  SNK_KEEP(unpacked53_4);
-    if (py::len(unpacked53_4) < 1) {
-        // L53: x, *rest = l
-        SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("not enough values to unpack (expected at least 1, got ",
-                py::len(unpacked53_4), ")"))), 53);
-    }
-            SNK_DROP(tmp_1, tmp_2, tmp_3, value_1);
-    Int x = unpacked53_4.unchecked(0);
-    list<Int> rest = unpacked53_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_DROP(unpacked53_4); SNK_GC_WITH(x, rest);
+    Any held52 = py::dyn::run(py::dyn::Op(49), "bytes", {l});  SNK_KEEP(held52); SNK_CHECK_GC(52);
+    Any held52_2 = py::dyn::run(py::dyn::Op(49), "bytearray", {l});
+            SNK_KEEP(held52_2); SNK_CHECK_GC(52);
+    Any held52_3 = py::dyn::run(py::dyn::Op(49), "set", {l});  SNK_KEEP(held52_3); SNK_CHECK_GC(52);
+    Any held52_4 = py::dyn::run(py::dyn::Op(49), "sum", {l});  SNK_KEEP(held52_4); SNK_CHECK_GC(52);
+    Any held52_5 = py::dyn::run(py::dyn::Op(49), "max", {l});  SNK_KEEP(held52_5); SNK_CHECK_GC(52);
+    Any held52_6 = py::dyn::run(py::dyn::Op(49), "min", {l});  SNK_KEEP(held52_6); SNK_CHECK_GC(52);
+    bool held52_7 = py::dyn::lt(l, py::box(list<Any>{py::box(Int(9))}));  SNK_CHECK_GC(52);
+    Any held52_8 = py::dyn::add(l, l);  SNK_KEEP(held52_8); SNK_CHECK(52);
+    Any held52_9 = py::dyn::mul(l, py::box(Int(2)));  SNK_KEEP(held52_9); SNK_CHECK_GC(52);
+    py::print_in_turn(held52, held52_2, held52_3, held52_4, held52_5, held52_6, held52_7, held52_8,
+            held52_9);  SNK_CHECK_GC(52);
+    Any unpacked53_4 = l;  SNK_KEEP(unpacked53_4);
+    std::pair<Any, Any> items53_4 = py::dyn::as_pair(
+            py::dyn::run(py::dyn::Op(48), "1*0", {unpacked53_4}));
+            SNK_KEEP(items53_4); SNK_CHECK_GC(53);
+    Any x = std::get<0>(items53_4);  SNK_KEEP(x);
+    Any rest = std::get<1>(items53_4);  SNK_KEEP(rest);
     py::print(x, rest);  SNK_CHECK_GC(54);
-    list<Int> ys = list<Int>::filled(5, 0);  SNK_KEEP(ys); SNK_GC();
-    ys.set_slice(1, 3, l);  SNK_CHECK_GC(56);
-    py::print(ys, true, py::type_attr_name(&py::list_type));  SNK_DROP(ys); SNK_CHECK_GC(57);
-    py::dyn::own_list(l);  SNK_CHECK_GC(58);
-    l.set_slice(1, 2, l);  SNK_CHECK_GC(58);
+    ys = py::dyn::box_copy(list<Int>::filled(5, 0));  SNK_KEEP(ys); SNK_CHECK_GC(55);
+    py::dyn::setslice(ys, py::box(Int(1)), py::box(Int(3)), Any(), l);  SNK_CHECK_GC(56);
+    // L57: print(ys, isinstance(l, list), type(l).__name__)
+    bool snk_u = py::any_is_list(l);  SNK_GC();
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {l}));
+            SNK_DROP(rest, held52, held52_2, held52_3, held52_4, held52_5, held52_6, held52_8);
+            SNK_DROP(held52_9, items53_4, unpacked53_4, x); SNK_CHECK(57); SNK_GC_WITH(tmp_1);
+    py::print(ys, snk_u, tmp_1);  SNK_DROP(ys); SNK_CHECK_GC(57);
+    py::dyn::setslice(l, py::box(Int(1)), py::box(Int(2)), Any(), l);  SNK_CHECK_GC(58);
     py::print(l);  SNK_DROP(l); SNK_CHECK_GC(59);
 }
 
@@ -232,8 +238,10 @@ void snk_h_top()
     const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS((T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (str) print_arg1);
+                    (Any) tmp_10, (str) print_arg1);
     // L66: t = T()
 
     T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(66);
@@ -258,35 +266,34 @@ void snk_h_top()
     dynamic_typed_list_reads::use(tmp_5, 1);  SNK_CHECK(70);
     // L71: use(t.fs, 1)
     Any tmp_6 = py::dyn::box_list(dynamic_typed_list_reads::t->fs, "list[float]");
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(71);
+            SNK_DROP(t_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK(71); SNK_GC_WITH(tmp_6);
     dynamic_typed_list_reads::use(tmp_6, 1);  SNK_CHECK(71);
-    // L72: use(t.cs, 1)
-    Any tmp_7 = py::dyn::box_list(dynamic_typed_list_reads::t->cs, "list[C]");
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(72);
-    dynamic_typed_list_reads::use(tmp_7, 1);  SNK_CHECK(72);
+    dynamic_typed_list_reads::use(dynamic_typed_list_reads::t->cs, 1);  SNK_CHECK(72);
     SNK_TRY {
         // L74: print(t.xs[9])
-        Int item_1{};
-        SNK_REQUIRE(dynamic_typed_list_reads::t->xs.item(9, item_1), 74);
-        py::print(item_1);  SNK_CHECK_GC(74);
+        Any tmp_7 = py::dyn::getitem(dynamic_typed_list_reads::t->xs, py::box(Int(9)));
+                SNK_CHECK(74); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(74);
     } SNK_EXCEPT(IndexError, e) {
         // L76: print(e)
         str tmp_8 = py::exception_own_str(e);  SNK_CHECK(76); SNK_GC_WITH(tmp_8);
         py::print(tmp_8);  SNK_CHECK_GC(76);
     } SNK_END_TRY
     SNK_TRY {
-        SNK_REQUIRE(dynamic_typed_list_reads::t->xs.put(9, 1), 78);
+        py::dyn::setitem(dynamic_typed_list_reads::t->xs, py::box(Int(9)), py::box(Int(1)));
+                SNK_CHECK_GC(78);
     } SNK_EXCEPT(IndexError, e) {
         // L80: print(e)
         str tmp_9 = py::exception_own_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_9);
         py::print(tmp_9);  SNK_CHECK_GC(80);
     } SNK_END_TRY
-    dynamic_typed_list_reads::t->cs.append(py::init(py::make<C>(), 5));
+    // L81: t.cs.append(C(5))
+    Any tmp_10 = py::dyn::method_there(site_append_1, dynamic_typed_list_reads::t->cs);
+            SNK_KEEP(tmp_10); SNK_CHECK(81);
+    py::dyn::callmethod(site_append_2, tmp_10, {py::box(py::init(py::make<C>(), 5))});
+            SNK_DROP(tmp_10); SNK_CHECK_GC(81);
     SNK_TRY {
-        // L83: fail(t.cs)
-        Any tmp_10 = py::dyn::box_list(dynamic_typed_list_reads::t->cs, "list[C]");
-                SNK_CHECK(83); SNK_GC_WITH(tmp_10);
-        dynamic_typed_list_reads::fail(tmp_10);  SNK_CHECK(83);
+        dynamic_typed_list_reads::fail(dynamic_typed_list_reads::t->cs);  SNK_CHECK(83);
     } SNK_EXCEPT(ValueError, e) {
         // L85: print(e, repr(e))
         str print_arg1 = py::exception_own_repr(e);  SNK_KEEP(print_arg1); SNK_CHECK_GC(85);
@@ -379,13 +386,7 @@ static const py::dyn::Field snk_dyn_T_fields_[] = {
         if (py::raised()) return; static_cast<T*>(o)->ss = py::stored<list<str>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
          return py::dyn::field_list(o, static_cast<T*>(o)->ss, set, fill); }},
-    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<T*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<T*>(o)->xs; }),
     {"fs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->fs, "list[float]");
         },
         [](Object* o, const Any& v) { const auto x =
@@ -394,14 +395,7 @@ static const py::dyn::Field snk_dyn_T_fields_[] = {
         if (py::raised()) return; static_cast<T*>(o)->fs = py::stored<list<double>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
          return py::dyn::field_list(o, static_cast<T*>(o)->fs, set, fill); }},
-    {"cs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->cs, "list[C]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<C*> { return py::dyn::to_list_by<C*>(v, "list[C]",
-        [](const Any& x) -> C* { return py::dyn::to_object<C>(x, false); }); });
-        if (py::raised()) return; static_cast<T*>(o)->cs = py::stored<list<C*>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->cs, set, fill); }},
+    py::dyn::any_field("cs", [](Object* o) -> Any* { return &static_cast<T*>(o)->cs; }),
 };
 static const py::dyn::Method snk_dyn_T_methods_[] = {
     {"__init__", nullptr, 0,

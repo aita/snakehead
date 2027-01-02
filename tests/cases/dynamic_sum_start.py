@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """sum() of floats: compensated from an int or a float on, plain additions after a bool as the start or an int past 64 bits."""
 xs = [0.1] * 10
 

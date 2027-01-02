@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
 
 

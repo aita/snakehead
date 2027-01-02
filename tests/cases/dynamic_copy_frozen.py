@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # copy and deepcopy of frozen dataclasses and NamedTuples, whose fields code cannot set
 import copy
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A Protocol and a TypedDict in code without hints: neither makes an object of its own."""
 from typing import Protocol, TypedDict
 

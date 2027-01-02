@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An object of an abstract class: a TypeError as the program runs.
 import abc
 class Shape(abc.ABC):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A str keeps its hash once something asked for it: what is made from it, or grows in its place, has its own.
 import sys
 

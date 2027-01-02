@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The text of an object that may be None, or beside a str, where its __repr__ raises an exception of the program's."""
 
 

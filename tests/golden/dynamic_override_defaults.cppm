@@ -75,7 +75,7 @@ inline bool snk_h_set_o{};
 SNK_SMALL void show(B* s);
 
 // L30: def of_a(s: A):
-SNK_SMALL void of_a(A* s);
+SNK_SMALL void of_a(B* s);
 
 // L34: def of_b(s: B):
 void of_b(B* s);

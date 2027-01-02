@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A call of a function with a parameter of each kind: the compiler looks at each once.
 from typing import Any, Callable, NamedTuple
 from dataclasses import dataclass

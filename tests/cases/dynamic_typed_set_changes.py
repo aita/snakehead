@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A set whose elements are found to be of one type: dynamic code holds the set itself, and each method that changes
 # it gives CPython's elements in CPython's order (pop() goes on from where the pop() before it ended).
 def pops():

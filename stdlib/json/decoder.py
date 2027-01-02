@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Implementation of JSONDecoder
 
 A document read with no hook is scanned by json._scan, typed code; one with a hook (object_hook,

@@ -28,9 +28,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `isinstance(x, bool)` first (SPEC.md 8.1 item 38).
 - A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,
   `int | None`: a parameter, a field, a result) becomes the int `1` or `0`, and prints as one,
-  where CPython keeps `True` or `False`. The VM keeps the bool in a union. Where the union has
-  `float` and no `int` (`float | str`), a bool is a `TypeError`. An int there stays an int if the
-  union has `int`, and is converted if it has only `float`.
+  where CPython keeps `True` or `False`. The VM keeps the bool in a union. An int there
+  stays an int if the union has `int`. Where the union has `float` and no `int` (`float | None`, `float | str`),
+  an int and a bool are converted to a float, as for `float` alone.
 
 - Tests of a field that leave no other type (`if isinstance(self.v, int): return ...`, then `if isinstance(self.v, str):
   return ...`) and end a function raise `AssertionError` where a call between them changed the field, so that none holds.
@@ -40,7 +40,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   returned or assigned as a `T`, where CPython goes on ([types.md](types.md#t--any)).
 
 - The module `re` gives CPython 3.14's results, but for these: there is no `FutureWarning` ("Possible nested set")
-  and no `DeprecationWarning` (`count` and `maxsplit` by position), as there is no `warnings` module; `\N{NAME}`
+  and no `DeprecationWarning` (`count` and `maxsplit` by position), whatever the filters of `warnings` are; `\N{NAME}`
   in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error.
 
 - An int past 64 bits where CPython raises `OverflowError` for the C integer it does not fit:
@@ -62,6 +62,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `snakehead.log` under CPython is its twin, which writes the same lines but for times, thread numbers and, in an exception's
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
+- In python mode, a function without hints given as a sink (`log.configure(sink=f)`) is a compile-time error where the module's types are lost (`got Callable[[Any], None]`): write its hint.
 
 - After `gc.disable()`, a program with the mini collector (a board, `gc = "mini"`) is still collected when its memory is all taken, rather than end. CPython goes on
   freeing by its reference counts and makes no such collection.
@@ -319,6 +320,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)
+- The method `triangular()` of a `random.Random` gives a float where `low == high` too; CPython gives `low` itself, an int if it was one. The function `random.triangular()` does so in python mode.
 - The random secret of a str's and a bytes' hash is fixed by `SNAKEHEAD_HASH_SEED`, not by CPython's `PYTHONHASHSEED`, whose values it takes and
   gives the same hashes for. It is read at the first hash of a str or a bytes: a bad value does not stop a program that makes none. A build for a microcontroller or
   WebAssembly has the seed 0 and reads no variable ([Options](options.md#the-seed-of-the-hashes)).
@@ -330,7 +332,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   each (`list_iterator`, `dict_keyiterator`); those of `enumerate`, `zip`, `map`, `filter` and a range have CPython's names. The repr of a
   generator has its function's name on the VM, not on the C++ path.
 - `generator.close()` gives what the generator returned in dynamic code (Python 3.13), and None in typed code.
-- `subprocess.TimeoutExpired.timeout` is a float; the text has the number as it was given.
+- `subprocess.TimeoutExpired.timeout` is a float in snakehead mode; the text, and python mode, have the number as it was given.
 - On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function
   raised StopIteration; in CPython a later `next()` asks it again. (The inner one itself goes on, as CPython's.)
 - A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
@@ -383,20 +385,21 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   run when the `AttributeError` is raised; CPython raises it first.
 - In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
   sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
-- A value that conflicts with a hint is an error in dynamic code too, where CPython checks no hint: a compile error where nothing that the value
+- In a program that a host calls, and for the names that typed code needs the hints of, a value that conflicts with a hint is an error in dynamic code too, where
+  CPython checks no hint (no other hint is read: [no-hints.md](no-hints.md), "Hints in dynamic code"): a compile error where nothing that the value
   can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
   hinted `Any` is always tested when it runs.
-- None passes in dynamic code where a hint says another type, as in CPython, also one that is written there (`def f(p: P = None)`, `self.p: P = None`, `f(None)`).
+- Where hints of dynamic code bind (in a program with typed code), None passes where such a hint says another type, as in CPython, also one that is written there (`def f(p: P = None)`, `self.p: P = None`, `f(None)`).
   But a field of a class's body (`class A: c: Color = None`) is refused as one of a `Color | None` is, and at the prompt so is a `None` written for a function of an earlier line.
   These are a `TypeError` where the None comes to the hint (`expected int, got NoneType`): one given to typed code or a standard module;
   one that `setattr()` of a name computed as the program runs puts into a field, where nothing else gives the field a None; and any in a program that does
   not compile with the None let through, of which `SNAKEHEAD_DYNAMIC_WHY=1` says "the hints stay as they are written".
 - In dynamic code a function given where a hint says `Callable[[T], None]` gives its caller None, whatever it returns; and one held with others
   whose hints name other classes is another object than the function itself.
-- A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
+- There, a hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
   parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
   there is not noticed.
-- A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
+- A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: mode=python`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
   is the int, and an int in a `list[float]` the float. A tuple stored in a
@@ -424,7 +427,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
     the function keeps it too or may run dynamic code, where dynamic code calls it by a name of any type, where the same
     list is given twice, where its items are lists, and where an int in it became a float of a `list[float]`.
 
-  Not in the dynamic code of a program that loads modules, where the hint of a list that such a module may have counts as none ([no hints](no-hints.md#hints-that-say-nothing)): there this is so where typed modules are given such a list.
+  Not in the dynamic code of a program that loads modules, where the hint of a list that such a module may have counts as none ([no hints](no-hints.md#hints-in-dynamic-code)): there this is so where typed modules are given such a list.
 
   Each error says what to do: give the variable the hint (`xs: list[int] = ...`), or give typed code `list(xs)`.
   These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
@@ -532,10 +535,9 @@ is an error when it is typed, and nothing of that chunk runs:
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
   language, or what dynamic code can hold (a typed module's Flag in an untyped name, "Not yet" below).
 - `import threading` is refused, and a module that imports it: the prompt has no threads yet.
-- With `--typed` a function that uses a name not bound yet is refused: define that first.
-- A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
-  `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions
-  (`list[int]`, `Callable[...]`) and type parameters (`class Box[T]`) say nothing there, as in CPython.
+- With `--mode=snakehead` a function that uses a name not bound yet is refused: define that first.
+- A hint that is typed there says nothing, as in CPython; a module in snakehead mode goes by its own (`mod.f("a")` of its `def f(x: int)` is a
+  `TypeError`, and an int given for a `float` becomes one). `%mode mod` says which mode a module is in.
 
 `dir()` and `vars()` without an argument give the session's names, without CPython's `__builtins__` and
 the like, and `vars()` no modules, which are no values here; `vars(x)` is a copy. `help(x)` shows the
@@ -756,7 +758,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
-- In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
+- In dynamic code (`# snakehead: mode=python`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There the VM raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
 - In dynamic code, `iter(f)` of an open file is an iterator over it, not the file itself: `iter(f) is f` is False. The two

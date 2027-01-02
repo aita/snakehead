@@ -1,7 +1,8 @@
 # Options
 
 An option can be given on the command line, in a comment at the top of a file, or in the project file
-`snakehead.toml`. The command line wins over the comment, and the comment over the project file.
+`snakehead.toml`. The command line wins over the comment, and the comment over the project file. Only [`mode`](#the-language-mode) is otherwise:
+what a file says of itself holds.
 Any setting of the project file can be given for once on the command line: [`--config`](#for-once).
 [Commands](usage.md) lists the commands.
 
@@ -9,7 +10,7 @@ Any setting of the project file can be given for once on the command line: [`--c
 
 <!-- from: examples/options.py -->
 ```python
-# snakehead: dynamic, pedantic
+# snakehead: mode=python, pedantic
 # snakehead: gc=mini
 print("hello")
 ```
@@ -25,14 +26,14 @@ print("hello")
 <!-- from: examples/options.options.txt -->
 ```
 gc=mini                      options.py:2
-dynamic                      options.py:1, for that module
+mode=python                  options.py:1, for that module
 pedantic                     options.py:1, for that module
 options.py: ok
 ```
 
 | Words | Count in |
 |---|---|
-| `dynamic`, `pedantic`, `TAG-warnings=...` | the module that has the comment |
+| `mode=`, `pedantic`, `TAG-warnings=...` | the module that has the comment |
 | `int=`, `threads=racy` | the main file; an imported module that has one is an error unless the program is built that way |
 | `gc=`, `vm`, `standalone`, `target=wasm`, `c-libs=`, `static-cxx`, `separate-methods`, `cxx-modules`, `hash-seed=` | the main file only |
 
@@ -51,6 +52,25 @@ print("hi")
 ```
 opt_release.py:1:14: error: release is no option of the source, as the same program is built both ways: give --release on the command line, or write profile = "release" in [build] of snakehead.toml
 ```
+
+## The language mode
+
+Each module is written in one of two languages, and keeps it wherever it runs: compiled to C++, on the VM, or imported at the REPL's prompt.
+
+- **`mode=snakehead`**: typed Python. What it says in hints holds, and what does not fit is an error when you compile.
+- **`mode=python`**: [dynamic code](no-hints.md#dynamic-code), which does what CPython does. Its comments for mypy (`# type: ignore`) are comments.
+
+A module's mode is what the first of these says:
+
+1. `# snakehead: mode=python` (or `mode=snakehead`) at the top of its file;
+2. `mode` in an [`[[overrides]]`](#some-modules-alone) of the project file that names it;
+3. `mode` in `[build]`, for your own modules;
+4. `--mode=python`, for your own modules;
+5. nothing: `snakehead`. A package in a `site-packages` or `dist-packages` directory is `python` from step 3 on, as it was written for CPython, and so
+   is a module of yours that imports `importlib`. What you type at the REPL's prompt is `python` too, and with it a module that the prompt imports
+   itself (`repl --mode=snakehead` checks what is typed as typed code).
+
+The modules of the standard library say their own.
 
 ## The project file
 
@@ -93,7 +113,7 @@ or in the [comment at a file's top](#in-the-source), or given [for once](#for-on
 | In `[build]` | Is |
 |---|---|
 | `profile = "release"` | `--profile release`, or `--release` |
-| `dynamic = true`, or an array of modules | `--dynamic` |
+| `mode = "python"` | `--mode=python`, but it wins over that |
 | `int = 64`, `32` or `"native"` | [the size of `int`](#options-that-change-results) |
 | `threads = "racy"` | [no locks](#options-that-change-results) |
 | `gc = "mini"`, `"incremental"` | [the collector](memory.md) |
@@ -170,13 +190,13 @@ int = 64
 ```toml
 [[overrides]]
 module = ["legacy.*", "vendor.old"]
-dynamic = true
+mode = "python"
 lints = { cpython-diff = "off" }
 ```
 
 - `legacy.*` is `legacy` and every module below it; a name without `.*` is that module.
 - Write `[[overrides]]` once for each group. The last that names a module holds, for each key.
-- `dynamic = false` takes modules out of `dynamic = true` in `[build]`.
+- `mode = "snakehead"` takes modules out of `mode = "python"` in `[build]`.
 - A comment in the module wins over it.
 - The levels in `lints` count for the program's own modules, not for installed packages.
 

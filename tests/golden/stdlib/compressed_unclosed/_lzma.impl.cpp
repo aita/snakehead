@@ -459,9 +459,16 @@ Int _unsigned(Any value, Int bits, str ctype)
     }
     // L148: if value >> bits != 0:
     //           raise OverflowError("Python int too large for C " + ctype)
-    Int tmp_3 = py::unbox_int(value, nullptr);  SNK_CHECK(148);
+    Int value_1;
+    if (py::any_is_bool(value)) {
+        bool tmp_3 = py::unbox_bool(value, nullptr);  SNK_CHECK(148);
+        value_1 = Int(tmp_3);
+    } else {
+        Int tmp_4 = py::unbox_int(value, nullptr);  SNK_CHECK(148);
+        value_1 = tmp_4;
+    }
     Int rshift_1{};
-    SNK_REQUIRE(py::rshift(tmp_3, bits, rshift_1), 148);  SNK_DROP(bits);
+    SNK_REQUIRE(py::rshift(value_1, bits, rshift_1), 148);  SNK_DROP(bits);
     if (rshift_1 != 0) {
         // L149: raise OverflowError("Python int too large for C " + ctype)
         SNK_RAISE(py::exception_with<OverflowError>(py::box("Python int too large for C " + ctype)),
@@ -469,8 +476,8 @@ Int _unsigned(Any value, Int bits, str ctype)
     }
             SNK_DROP(ctype);
     // L150: return value
-    Int tmp_4 = py::unbox_int(value, nullptr);  SNK_CHECK(150);
-    return tmp_4;
+    Int tmp_5 = py::unbox_int(value, nullptr);  SNK_CHECK(150);
+    return tmp_5;
 }
 
 // L153: def _c_int(value: Any) -> int:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes that a program gives its functions: a decorator's, a closure's own, a method's (snakehead::dyn::function_dict)
 import functools
 routes = []

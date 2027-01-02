@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # __init_subclass__: called with each class below, once its body has run, with the keywords of its class statement.
 registry = {}
 class Runner:

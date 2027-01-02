@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 # The standard modules' functions and classes in a module that is typed but for some names: typed code's where the
 # program gives them values of one type, dynamic code's where one is an Any (compiler/ocaml/src/semantic/std_uses.ml).

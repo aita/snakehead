@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A defaultdict whose factory sets the missing key itself: what it set stays, as in CPython 3.14; and the arguments of frozenset()."""
 from collections import defaultdict
 

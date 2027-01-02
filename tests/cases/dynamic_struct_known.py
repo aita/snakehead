@@ -1,7 +1,7 @@
 """Formats of struct that are known without being written in the call: a local's, one of two, an f-string's, a
 field's; and methods with a format among their parameters, called in every way."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 import struct
 
 E1 = "<"

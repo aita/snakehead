@@ -30,18 +30,18 @@ constexpr const char* snk_file_ = "dynamic_vars_order_quick.py";
 // (the class defaults an object of this class reads where it has not set the field)
 Point::Point()
 {
-    this->Point::w = 0;
+    this->Point::w = py::box(Int(0));
     py::give_default(this->Point::fields_set_, 0, 1);
-    this->Point::y = 2;
+    this->Point::y = py::box(Int(2));
     py::give_default(this->Point::fields_set_, 1, 1);
 }
 
 // (the __init__ @dataclass generates)
-void Point::init_(Int y, Int tags)
+void Point::init_(Any y, Any tags)
 {
     this->fields_order_.mark_each({1, 2});
-    py::set_field(this, &Point::y, &Point::fields_set_, 1) = py::stored<Int>(this, y);
-    py::set_field(this, &Point::tags, &Point::fields_set_, 2) = py::stored<Int>(this, tags);
+    py::set_field(this, &Point::y, &Point::fields_set_, 1) = py::stored<Any>(this, y);
+    py::set_field(this, &Point::tags, &Point::fields_set_, 2) = py::stored<Any>(this, tags);
 }
 
 // L17: def __init__(self, go: Any, x: Any) -> None:
@@ -51,14 +51,20 @@ SNK_SMALL void Some::init_(bool go, Int x)
 
     py::stamp_field(this->s, this->fields_order_, 3) = py::stored<Any>(this, py::box(Int(1)));
     if (go) {
-        Point::init_(x, dynamic_vars_order_quick::_snk_factory_Point_tags());
+        // L20: super().__init__(x)
+        Any tmp_1 = py::box(x);
+        Any _snk_factory_Point_tags_1 = dynamic_vars_order_quick::_snk_factory_Point_tags();
+                SNK_CHECK(20);
+        Point::init_(tmp_1, _snk_factory_Point_tags_1);
     }
 }
 
 // L10: ass Point:
-SNK_SMALL Int _snk_factory_Point_tags()
+SNK_SMALL Any _snk_factory_Point_tags()
 {
-    return 5;
+    SNK_DEF("<lambda>", 10, Any);
+
+    return py::box(Int(5));
 }
 
 // L23: def names(p):
@@ -68,18 +74,20 @@ list<Any> names(Some* p)
 
     const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
+    Any k = py::dyn::unbound();
     list<Any> out_ = list<Any>::to_fill();
     Any item25_8;
     // L25: for k, v in vars(p).items():
     //          out.append(k)
-    Any tmp_1 = py::box(p);  SNK_CHECK(25); SNK_GC_WITH(p, out_, item25_8, tmp_1);
+    Any tmp_1 = py::box(p);  SNK_CHECK(25); SNK_GC_WITH(p, k, out_, item25_8, tmp_1);
             SNK_ROOTS(out_, item25_8, (py::dyn::Loop) loop_1);
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_CHECK(25);
     Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(25);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
     while (loop_1.next(item25_8)) {  SNK_KEEP(item25_8); SNK_GC_POLL(25);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item25_8, 2));
-        auto& [k, v] = held;  SNK_CHECK(25);
+        auto& [_dyn_k_25_4, v] = held;  SNK_CHECK(25);
+        k = _dyn_k_25_4;
         out_.append(k);  SNK_CHECK(26);
     }
             SNK_DROP(loop_1, item25_8); SNK_CHECK_GC(25);
@@ -96,7 +104,7 @@ void main()
     Some* b = py::init(py::make<Some>(), true, 3);  SNK_CHECK(31);
     Some* e = py::init(py::make<Some>(), false, 0);  SNK_CHECK(32);
             SNK_ROOTS(b, e, (list<Any>) names_1, (Any) held33, (list<Any>) names_2, (Any) held33_2,
-                    (Any) tmp_1, (Any) held35, (Any) held35_2, (Int) held35_3, (Any) tmp_2,
+                    (Any) tmp_1, (Any) held35, (Any) held35_2, (Any) held35_3, (Any) tmp_2,
                     (Any) held35_4);
     // L33: print(names(b), names(e))
     list<Any> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK(33);
@@ -115,13 +123,13 @@ void main()
     list<Any> names_4 = dynamic_vars_order_quick::names(e);  SNK_CHECK(35);
     Any held35_2 = py::box(names_4);  SNK_KEEP(held35_2); SNK_GC();
     SNK_REQUIRE(py::field_readable_ok(e, &Point::fields_set_, 0, 1, "w"), 35);
-    Int held35_3 = py::get_field_d(e, &Point::w, &Point::fields_set_, 0, 1, "w");
+    Any held35_3 = py::get_field_d(e, &Point::w, &Point::fields_set_, 0, 1, "w");
             SNK_KEEP(held35_3);
     Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK_GC(35);
     Any held35_4 = py::box(py::dyn::hasattr_of(site_y_1, tmp_2));
             SNK_KEEP(held35_4); SNK_DROP(tmp_2); SNK_CHECK_GC(35);
     py::print_in_turn(held35, held35_2, held35_3, held35_4);
-            SNK_DROP(held35, held35_2, held35_4); SNK_CHECK_GC(35);
+            SNK_DROP(held35, held35_2, held35_3, held35_4); SNK_CHECK_GC(35);
 }
 
 // dynamic_vars_order_quick.py's top, which the initialisation runs.
@@ -185,28 +193,28 @@ const py::Descriptor Some::descriptor{"Some", &Point::descriptor, &Some::gc_type
         py::object_offset_of<Some>, 1, py::ancestors<Point>, &Some_table_};
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Point_fields_[] = {
-    {"w", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->w); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::w, &Point::fields_set_, 0,
-        &Point::fields_order_, 0) = py::stored<Int>(o, x); }, true, nullptr,
+    {"w", [](Object* o) -> Any { return static_cast<Point*>(o)->w; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Point*>(o), &Point::w,
+        &Point::fields_set_, 0, &Point::fields_order_, 0) = py::stored<Any>(o, v); }, false,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
         0); }},
-    {"y", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->y); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::y, &Point::fields_set_, 1,
-        &Point::fields_order_, 1) = py::stored<Int>(o, x); }, true, nullptr,
+    {"y", [](Object* o) -> Any { return static_cast<Point*>(o)->y; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Point*>(o), &Point::y,
+        &Point::fields_set_, 1, &Point::fields_order_, 1) = py::stored<Any>(o, v); }, false,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
         1); }},
-    {"tags", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->tags); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::tags, &Point::fields_set_, 2,
-        &Point::fields_order_, 2) = py::stored<Int>(o, x); }, true, nullptr,
+    {"tags", [](Object* o) -> Any { return static_cast<Point*>(o)->tags; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Point*>(o), &Point::tags,
+        &Point::fields_set_, 2, &Point::fields_order_, 2) = py::stored<Any>(o, v); }, false,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
         2); }},
 };
 static const py::dyn::Field snk_dyn_Point_attrs_[] = {
-    {"w", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
-    {"y", [](Object*) -> Any { return py::box(Int(2)); }, nullptr},
+    {"w", [](Object*) -> Any { return Any(py::box(Int(0))); }, nullptr},
+    {"y", [](Object*) -> Any { return Any(py::box(Int(2))); }, nullptr},
 };
 static const py::dyn::Param snk_dyn_Point_init_[] = {{"y", 0, true}, {"tags", 0, true}};
 static const py::dyn::DataField snk_dyn_Point_data_[] = {
@@ -218,10 +226,10 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         nullptr, 0, snk_dyn_Point_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<Point*>(o)->dyn_attrs_; }, snk_dyn_Point_init_,
         2, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
-        const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(2) : py::dyn::to_int(a[0]));
+        const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(2))) : a[0]);
         const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Int>(dynamic_vars_order_quick::_snk_factory_Point_tags())
-        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
+        ? static_cast<Any>(dynamic_vars_order_quick::_snk_factory_Point_tags()) : a[1]);
+        if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },
         "Point.__init__", 131, snk_dyn_Point_data_, 3, &py::dyn::clone_object<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);

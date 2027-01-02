@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
 from collections import Counter, defaultdict
 

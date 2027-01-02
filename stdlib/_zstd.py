@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 # mypy: disable-error-code="empty-body"
 """Python bindings to the Zstandard (zstd) compression library (RFC-8878).
 

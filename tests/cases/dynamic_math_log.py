@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # math.log as a value of dynamic code: two arguments of any two kinds of number, and none for the base
 import math
 

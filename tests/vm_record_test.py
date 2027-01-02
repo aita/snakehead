@@ -76,7 +76,7 @@ class Tools:
             return subprocess.run([str(self.snakehead), "merge-pgo", *map(str, paths)], capture_output=True, text=True)
 
 
-KNOWN = '''# snakehead: dynamic
+KNOWN = '''# snakehead: mode=python
 class A:
     def __init__(self, x):
         self.x = x
@@ -171,7 +171,7 @@ def known(t: Tools) -> None:
         check(f"known, {how}: which function a value was", value is not None and "function:known.read" in value[1] and "type:known.A" in value[1], got["call"])
 
 
-ENDS = '''# snakehead: dynamic
+ENDS = '''# snakehead: mode=python
 import os
 import sys
 
@@ -254,7 +254,7 @@ def freed(t: Tools) -> None:
 
 
 def reader(t: Tools) -> None:
-    image = t.compile("reader", "# snakehead: dynamic\nimport sys\n\n\ndef f(x):\n    return x + 1\n\n\ndef g(x):\n    return x * 2\n\n\n"
+    image = t.compile("reader", "# snakehead: mode=python\nimport sys\n\n\ndef f(x):\n    return x + 1\n\n\ndef g(x):\n    return x * 2\n\n\n"
                                 "t = {'f': f, 'g': g}\nfor i in range(9):\n    t['f'](1.5 if len(sys.argv) > 1 else 1)\n    t['g'](1)\n")
     places = Path(f"{image}.places")
     one, two = t.run(image)[1][0], t.run(image, "float")[1][0]
@@ -263,7 +263,7 @@ def reader(t: Tools) -> None:
     check("... in any order, and as profiles", both == t.seen(two, one, places).stdout == t.seen(t.seen(places, one).stdout, t.seen(places, two).stdout).stdout)
     check("a profile alone is itself", t.seen(both).stdout == both)
     # a line above f, and another g: f's entry is the same, g's has another digest
-    changed = t.compile("reader", "# snakehead: dynamic\nimport sys\nimport os\n\n\ndef f(x):\n    return x + 1\n\n\ndef g(x):\n    return x * 3\n\n\n"
+    changed = t.compile("reader", "# snakehead: mode=python\nimport sys\nimport os\n\n\ndef f(x):\n    return x + 1\n\n\ndef g(x):\n    return x * 3\n\n\n"
                                   "t = {'f': f, 'g': g}\nfor i in range(9):\n    t['f'](1)\n    t['g'](1)\n")
     new = t.seen(places, t.run(changed)[1][0]).stdout
     old = t.seen(both).stdout

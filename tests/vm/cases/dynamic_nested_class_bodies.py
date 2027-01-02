@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes inside classes whose bodies compute, what the outer body does with them, and attributes that a function gives a class."""
 log = []
 

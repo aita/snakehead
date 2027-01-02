@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The functions of itertools with a predicate, count() of floats, and generators given to the others.
 from itertools import takewhile, dropwhile, filterfalse, compress, islice, count, pairwise, batched, cycle, permutations, product, tee
 print(list(takewhile(str.isalpha, "ab1c")), list(dropwhile(str.isalpha, "ab1c")), list(filterfalse(None, [0, 1, "", "a"])), list(filterfalse(lambda x: x % 2, range(5))))

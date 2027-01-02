@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """pickle of plain values, whose stream is written and read at once: its bytes at the sizes where a batch or a frame changes."""
 import pickle
 

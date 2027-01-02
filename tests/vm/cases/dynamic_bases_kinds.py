@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A diamond's classes in a list, singledispatch, match and copy."""
 from functools import singledispatch
 import copy, pickle

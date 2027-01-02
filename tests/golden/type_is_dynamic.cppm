@@ -5,15 +5,15 @@
 // does not read like the Python.
 module;
 
-#include <array>
-#include <cstdint>
 #include <string>
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
 export module type_is_dynamic;
 
 import snakehead;
+import _enum;
 
 namespace snk::type_is_dynamic {
 
@@ -24,64 +24,39 @@ using py::Any, py::Int, py::Object, py::str;
 
 export namespace snk::type_is_dynamic {
 
-// L20: class Color(enum.Enum):
-enum class Color { RED, BLUE };
-inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Color"), py::Kind::Enum};
+inline constexpr const char* snk_file_ = "type_is_dynamic.py";
 
-inline constexpr std::array<Color, 2> enum_members_(Color)
+}  // namespace snk::type_is_dynamic
+
+namespace snk::type_is_dynamic {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
 {
-    return {Color::RED, Color::BLUE};
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
 }
 
-inline const char* enum_name_(Color c)
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
 {
-    constexpr const char* names[] = {"RED", "BLUE"};
-    return names[static_cast<int>(c)];
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
 }
 
-inline Int enum_value_(Color c)
-{
-    constexpr std::int64_t values[] = {1, 2};
-    return values[static_cast<int>(c)];
-}
+}  // namespace snk::type_is_dynamic
 
-// Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, Int value)
-{
-    for (Color c : enum_members_(Color{}))
-        if (enum_value_(c) == value)
-            return static_cast<int>(c);
-    return -1;
-}
-
-// the error's message (not inlined: the error is then reported at the caller's line; the
-// caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
-{
-    static std::string message;
-    message = py::to_text(value) + " is not a valid Color";
-    return message.c_str();
-}
-
-// Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const str& name)
-{
-    for (Color c : enum_members_(Color{}))
-        if (name == enum_name_(c))
-            return static_cast<int>(c);
-    return -1;
-}
-
-inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
-
-inline std::string repr_text(Color c)
-{
-    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
-}
-
-inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
-inline bool key_equal(Color a, Color b) { return a == b; }
+export namespace snk::type_is_dynamic {
 
 // L10: class Animal:
 struct Animal : Object {
@@ -106,29 +81,45 @@ struct Dog : Animal {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L20: class Color(enum.Enum):
+struct Color : ::snk::_enum::Enum {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L54: class Reader:
 struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<Int, str> v{};
+    Any v{};
 
     // L55: def __init__(self, v: int | str) -> None:
-    SNK_SMALL void init_(std::variant<Int, str> v);
-
-    // L58: def is_text(self, x: object) -> TypeIs[str]:
-    SNK_SMALL bool is_text(Any x);
+    SNK_SMALL void init_(Any v);
 
     // L62: def is_int(x: object) -> TypeIs[int]:
-    SNK_SMALL static bool is_int(Any x);
+    SNK_SMALL static bool is_int(std::variant<Int, str> x);
+
+    // L62: def is_int(x: object) -> TypeIs[int]:
+    SNK_SMALL static bool snk_h_ov200_is_int(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L98: @dataclass(frozen=True)
 // L99: class V:
-struct V {
+struct V : Object {
+    static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n;
+    Int n{};
+
+    // (the __init__ @dataclass generates)
+    void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -150,15 +141,36 @@ struct W : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
+inline Color* snk_u_Zudyncls_ColorZd_RED{};
+inline bool snk_h_set_Zudyncls_ColorZd_RED{};
+inline Color* snk_u_Zudyncls_ColorZd_BLUE{};
+inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
+
 // L25: def is_str(x: object) -> TypeIs[str]:
 // Whether x is a str
 SNK_SMALL bool is_str(Any x);
+
+// L25: def is_str(x: object) -> TypeIs[str]:
+// Whether x is a str
+bool snk_h_ov200_is_str(str x);
+
+// L25: def is_str(x: object) -> TypeIs[str]:
+// Whether x is a str
+bool snk_h_ov250_is_str(Int x);
 
 // L30: def is_number(x: object) -> TypeIs[int | float]:
 SNK_SMALL bool is_number(Any x);
 
 // L34: def is_short(x: object) -> TypeIs[str]:
-SNK_SMALL bool is_short(Any x);
+SNK_SMALL Any is_short(Any x);
+
+// L34: def is_short(x: object) -> TypeIs[str]:
+bool snk_h_ov200_is_short(str x);
+
+// L34: def is_short(x: object) -> TypeIs[str]:
+bool snk_h_ov250_is_short(Int x);
 
 // L38: def is_dog(a: Animal | None) -> TypeIs[Dog]:
 SNK_SMALL bool is_dog(Animal* a);
@@ -166,35 +178,100 @@ SNK_SMALL bool is_dog(Animal* a);
 // L42: def is_nothing(x: object) -> TypeIs[None]:
 SNK_SMALL bool is_nothing(Any x);
 
+// L42: def is_nothing(x: object) -> TypeIs[None]:
+bool snk_h_ov200_is_nothing(str x);
+
+// L42: def is_nothing(x: object) -> TypeIs[None]:
+bool snk_h_ov250_is_nothing(Int x);
+
 // L46: def is_list(x: object) -> TypeIs[list[Any]]:
 SNK_SMALL bool is_list(Any x);
 
 // L50: def is_color(x: Color | str) -> "TypeIs[Color]":
-SNK_SMALL bool is_color(std::variant<Color, str> x);
+SNK_SMALL bool is_color(Color* x);
+
+// L50: def is_color(x: Color | str) -> "TypeIs[Color]":
+bool snk_h_ov200_is_color(str x);
 
 // L66: def union(x: int | str | None) -> str:
-SNK_SMALL str union_(std::variant<Int, str, std::monostate> x);
+Any union_(Any x);
+
+// L66: def union(x: int | str | None) -> str:
+str snk_h_ov200_union(str x);
+
+// L66: def union(x: int | str | None) -> str:
+Any snk_h_ov250_union(Int x);
 
 // L74: def object_(x: object) -> str:
-str object_(Any x);
+Any object_(Any x);
 
 // L84: def animal(a: Animal | None) -> str:
 SNK_SMALL str animal(Animal* a);
 
 // L90: def color(c: Color | str) -> str:
-SNK_SMALL str color(std::variant<Color, str> c);
+SNK_SMALL std::variant<Color*, str> color(Color* c);
+
+// L90: def color(c: Color | str) -> str:
+Any snk_h_ov200_color(str c);
 
 // L94: def short(x: int | str) -> str:
-SNK_SMALL str short_(std::variant<Int, str> x);
+SNK_SMALL Any short_(Any x);
+
+// L94: def short(x: int | str) -> str:
+str snk_h_ov200_short(str x);
+
+// L94: def short(x: int | str) -> str:
+str snk_h_ov250_short(Int x);
 
 // L108: def is_v(x: V | W) -> TypeIs[V]:
-SNK_SMALL bool is_v(std::variant<V, W*> x);
+SNK_SMALL bool is_v(std::variant<V*, W*> x);
 
-// L112: def of_values(x: V | W) -> str:
-SNK_SMALL str of_values(std::variant<V, W*> x);
+template <class T> SNK_SMALL Any of_values(T x);
+
+template <> inline Any of_values<V*>(V* x)
+{
+    SNK_DEF("of_values", 112, Any);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_s_1{"s"};
+    if (type_is_dynamic::is_v(std::variant<V*, W*>{std::in_place_index<0>, x})) {  SNK_ROOTS(x);
+        // L114: return str(x.n)
+        str tmp_1 = py::to_str(x->n);  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
+        return py::box(tmp_1);
+    }
+            SNK_ROOTS(x);
+    // L115: return x.s
+    Any tmp_2 = py::dyn::getattr(site_s_1, py::box(x));
+            SNK_DROP(x); SNK_CHECK(115); SNK_GC_WITH(tmp_2);
+    return tmp_2;
+}
+
+template <> inline Any of_values<W*>(W* x)
+{
+    SNK_DEF("of_values", 112, Any);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_n_1{"n"};
+    if (type_is_dynamic::is_v(std::variant<V*, W*>{std::in_place_index<1>, x})) {
+                SNK_ROOTS(x, (Any) tmp_1);
+        // L114: return str(x.n)
+        Any tmp_1 = py::dyn::getattr(site_n_1, py::box(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+        str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_CHECK(114);
+        return py::box(tmp_2);
+    }
+    return py::box(x->s);
+}
 
 // L118: def main() -> None:
 void main();
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyncls_ColorZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_ColorZd_RED);
+    py::trace(tracer, snk_u_Zudyncls_ColorZd_BLUE);
+}
 
 // type_is_dynamic.py's top, which the initialisation runs.
 void snk_h_top();
@@ -203,7 +280,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L139: main()
+// L5: import enum from dataclasses import dataclass from typing import Any
 void snk_h_start();
 
 }  // namespace snk::type_is_dynamic

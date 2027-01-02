@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The names of members that only our Random has, in every form that reads one by its text."""
 
 import random

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # _asdict, _make, count and index of a namedtuple, called on what the compiler knows and on what it does not.
 import collections
 from typing import NamedTuple

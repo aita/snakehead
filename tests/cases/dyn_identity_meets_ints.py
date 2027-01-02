@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An object that hashes by identity is not found under one whose __hash__ is a small int, though that one's __eq__ takes it
 class Node:
     def __init__(self, n):

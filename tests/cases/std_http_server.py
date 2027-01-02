@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # http.server and http.client with each other: a handler of the program's, errors, files and a folder, keep-alive, against CPython.
 import functools
 import http.client

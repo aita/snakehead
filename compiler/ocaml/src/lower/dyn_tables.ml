@@ -157,7 +157,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let c = if purpose = Dynamic_code then c else { c with fields = List.filter (fun (f : field) -> shown f.fname) c.fields } in
     (* (a standard module's private one that CPython's class has not is not found by name) *)
     let beside n = Hir.own_beside c n || Hir.has_ours c n in
-    let c = { c with fields = List.filter (fun (f : field) -> not (beside f.fname)) c.fields; methods = List.filter (fun (m : meth) -> not (beside m.mname)) c.methods } in
+    (* (a value as it was given stands there by the name of the one that typed code reads: Stdmods.name_in_dynamic_code) *)
+    let by_name = Semantic.Stdmods.name_in_dynamic_code c in
+    let c = { c with fields = List.filter (fun (f : field) -> by_name f.fname <> f.fname || not (beside f.fname)) c.fields; methods = List.filter (fun (m : meth) -> not (beside m.mname)) c.methods } in
     let cn = cls_cpp c in
     let id = Semantic.Names.cpp c.cname in
     (* (a class _X is X_ in C++: no two underscores in a row, which C++ reserves) *)
@@ -180,7 +182,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let marked = match Semantic.Unset.order_index c f.fname with
           | Some i when written = None && pickled c && not c.value -> Printf.sprintf "%s->fields_order_.mark(%d); " cast i
           | _ -> "" in
-        field_entry ?has ?written ~marked ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) f.fname f.fty (cast ^ "->" ^ n)) c.fields in
+        field_entry ?has ?written ~marked ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) (by_name f.fname) f.fty (cast ^ "->" ^ n)) c.fields in
     let attrs = List.filter_map (fun (v : var) ->
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->

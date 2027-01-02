@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """xml.etree.ElementTree: parsing."""
 import io
 import os

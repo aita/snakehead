@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # __mro__, __bases__, __subclasses__(), a class's __dict__ and dir() (stdlib/_dyn_classes.py)
 import sys
 from dataclasses import dataclass, field

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dynamic code of a program with threads sets a typed object's fields that were not set yet."""
 import threading
 from tm import Node

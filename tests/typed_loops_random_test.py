@@ -26,7 +26,7 @@ SNAKEHEAD = (
     ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 )
 
-HEAD = """# snakehead: dynamic
+HEAD = """# snakehead: mode=python
 from contextlib import suppress
 from enum import IntEnum
 

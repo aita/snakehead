@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A class whose objects hold different things, and a class below it: a == b and a + b ask the object of the class below first,
 # whatever the one of the class itself holds.
 

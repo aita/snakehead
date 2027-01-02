@@ -41,14 +41,14 @@ BOUNDS = {
     # (twice that where the Any hints that the compiler itself writes for sockets counted as the program's: Bare_hints.writes_any)
     "tests/cases/std_urllib_request.py": (5, 3928, 97160),
     "tests/cases/dynamic_csv_writer.py": (9, 426, 35201),
-    "tests/cases/dynamic_program_parser.py": (6, 641, 42815),
+    "tests/cases/dynamic_program_parser.py": (5, 418, 27176),
     "tests/cases/dynamic_re_lexer.py": (10, 434, 59320),
     "tests/cases/dynamic_sort_calls.py": (10, 3109, 12976),
     "tests/cases/dynamic_list_of_tuples.py": (34, 3603, 0),
-    "tests/vm/cases/dynamic_range_past_memory.py": (18, 2902, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (19, 3103, 0),
     "tests/vm/cases/dynamic_cycles.py": (7, 924, 0),
     "tests/vm/cases/dynamic_library.py": (14, 6190, 7693),   # (one load more: a None may come to a hint, Wider_hints)
-    "compiler/python/print_checker_parts.py": (1, 10974, 2966),
+    "compiler/python/print_checker_parts.py": (1, 10515, 2624),
 }
 
 GROWN = '''
@@ -114,7 +114,7 @@ def grown(to: Path) -> list[str]:
     found = []
     for n in (1, 2, 4):
         p = to / f"grown{n}.py"
-        p.write_text("# snakehead: dynamic\n" + "".join(GROWN.replace("{k}", str(k)) for k in range(n)), encoding="utf-8")
+        p.write_text("# snakehead: mode=python\n" + "".join(GROWN.replace("{k}", str(k)) for k in range(n)), encoding="utf-8")
         found.append(counts(p))
     print("a program once, twice and four times:", ", ".join(f"{a} loads and {b} statements" for a, b, _ in found))
     for n, (loads, own, _) in zip((2, 4), found[1:]):
@@ -125,7 +125,7 @@ def grown(to: Path) -> list[str]:
     deep = []
     for n in (2, 6):
         p = to / f"nested{n}.py"
-        p.write_text("# snakehead: dynamic\n" + nested(n), encoding="utf-8")
+        p.write_text("# snakehead: mode=python\n" + nested(n), encoding="utf-8")
         deep.append(counts(p))
     print("a function two and six deep:", ", ".join(f"{a} loads and {b} statements" for a, b, _ in deep))
     if deep[1][0] > deep[0][0] + 1 or deep[1][1] > 3 * deep[0][1]:

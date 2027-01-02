@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A function checked once for each type it is called with, which calls itself with the others."""
 
 

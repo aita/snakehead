@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Dynamic code (compiler/ocaml/src/semantic/dynamic.ml; docs/design/microcontroller.md, 9.8): a module that says
-`# snakehead: dynamic` is rewritten before it is checked, so that every name it leaves unannotated is an Any.
+`# snakehead: mode=python` is rewritten before it is checked, so that every name it leaves unannotated is an Any.
 
 - a parameter without an annotation: `: Any` (a method's self excepted); a function without a return annotation:
   `-> Any`, or the type a dunder's result has;

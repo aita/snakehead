@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # holds: draw op = tuple
 # holds: line a = int
 # holds: line c = str

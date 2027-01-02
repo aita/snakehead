@@ -61,7 +61,7 @@ def run(n: int, f: Callable[[], None]) -> None:
 
 ''',
     False: '''\
-# snakehead: dynamic
+# snakehead: mode=python
 from dataclasses import dataclass
 
 LOG = []

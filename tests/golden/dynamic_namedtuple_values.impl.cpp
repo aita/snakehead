@@ -162,6 +162,291 @@ SNK_SMALL Int Q::snk_u_ZuZulen_Zu()
     return tmp_1;
 }
 
+// L14: class Q:
+bool Q::snk_u_ZuZult_Zu(Any other)
+{
+    SNK_DEF("__lt__", 14, bool);
+
+    const py::call_level level_;
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_k_1{"k"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(14);
+    if (tmp_2) {
+        // L14: class Q:
+        //          k: int
+        //          items: Any = field(default_factory=list, compare=False)
+        //
+        //          def __iadd__(self, o):
+        //              self.items += o
+        //              return self
+        //
+        //          def __contains__(self, x):
+        //              return x in self.items
+        //
+        //          def __getitem__(self, i):
+        //              return self.items[i]
+        //
+        //          def __len__(self):
+        //              return len(self.items)
+        Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::lt(snk_u, snk_u_1);  SNK_CHECK(14);
+        return tmp_4;
+    }
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(14);
+    return tmp_5;
+}
+
+// L14: class Q:
+bool Q::snk_u_ZuZule_Zu(Any other)
+{
+    SNK_DEF("__le__", 14, bool);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_k_1{"k"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(14);
+    if (tmp_2) {
+        // L14: class Q:
+        //          k: int
+        //          items: Any = field(default_factory=list, compare=False)
+        //
+        //          def __iadd__(self, o):
+        //              self.items += o
+        //              return self
+        //
+        //          def __contains__(self, x):
+        //              return x in self.items
+        //
+        //          def __getitem__(self, i):
+        //              return self.items[i]
+        //
+        //          def __len__(self):
+        //              return len(self.items)
+        Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::le(snk_u, snk_u_1);  SNK_CHECK(14);
+        return tmp_4;
+    }
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(14);
+    return tmp_5;
+}
+
+// L14: class Q:
+bool Q::snk_u_ZuZugt_Zu(Any other)
+{
+    SNK_DEF("__gt__", 14, bool);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_k_1{"k"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(14);
+    if (tmp_2) {
+        // L14: class Q:
+        //          k: int
+        //          items: Any = field(default_factory=list, compare=False)
+        //
+        //          def __iadd__(self, o):
+        //              self.items += o
+        //              return self
+        //
+        //          def __contains__(self, x):
+        //              return x in self.items
+        //
+        //          def __getitem__(self, i):
+        //              return self.items[i]
+        //
+        //          def __len__(self):
+        //              return len(self.items)
+        Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::gt(snk_u, snk_u_1);  SNK_CHECK(14);
+        return tmp_4;
+    }
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(14);
+    return tmp_5;
+}
+
+// L14: class Q:
+bool Q::snk_u_ZuZuge_Zu(Any other)
+{
+    SNK_DEF("__ge__", 14, bool);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_k_1{"k"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(14);
+    if (tmp_2) {
+        // L14: class Q:
+        //          k: int
+        //          items: Any = field(default_factory=list, compare=False)
+        //
+        //          def __iadd__(self, o):
+        //              self.items += o
+        //              return self
+        //
+        //          def __contains__(self, x):
+        //              return x in self.items
+        //
+        //          def __getitem__(self, i):
+        //              return self.items[i]
+        //
+        //          def __len__(self):
+        //              return len(self.items)
+        Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::ge(snk_u, snk_u_1);  SNK_CHECK(14);
+        return tmp_4;
+    }
+    // L14: class Q:
+    //          k: int
+    //          items: Any = field(default_factory=list, compare=False)
+    //
+    //          def __iadd__(self, o):
+    //              self.items += o
+    //              return self
+    //
+    //          def __contains__(self, x):
+    //              return x in self.items
+    //
+    //          def __getitem__(self, i):
+    //              return self.items[i]
+    //
+    //          def __len__(self):
+    //              return len(self.items)
+    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(14);
+    return tmp_5;
+}
+
 // L32: def tryit(f, *a, **k):
 Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
@@ -813,6 +1098,10 @@ static const py::dyn::Field snk_dyn_Q_fields_[] = {
 static const py::dyn::Param snk_dyn_Q_params0_[] = {{"o", 0, false}};
 static const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
 static const py::dyn::Param snk_dyn_Q_params2_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params4_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params5_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params6_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params7_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__iadd__", snk_dyn_Q_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -826,6 +1115,18 @@ static const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__len__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Q*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__lt__", snk_dyn_Q_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+    {"__le__", snk_dyn_Q_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q*>(o)->snk_u_ZuZule_Zu(a[0])); }},
+    {"__gt__", snk_dyn_Q_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
+    {"__ge__", snk_dyn_Q_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
 };
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"k", 0, false}, {"items", 0, true}};
 static const py::dyn::DataField snk_dyn_Q_data_[] = {
@@ -833,13 +1134,13 @@ static const py::dyn::DataField snk_dyn_Q_data_[] = {
     {"items", 9},
 };
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
-        snk_dyn_Q_methods_, 4, nullptr, 0, nullptr, snk_dyn_Q_init_, 2,
+        snk_dyn_Q_methods_, 8, nullptr, 0, nullptr, snk_dyn_Q_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))
         : a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_, a1_))); },
-        "Q.__init__", 139, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
+        "Q.__init__", 131, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
 static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_namedtuple_values

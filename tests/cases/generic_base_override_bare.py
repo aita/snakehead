@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method without hints that overrides one of a generic class with its arguments given: it takes that one's hints, and the
 base's own calls find it."""
 

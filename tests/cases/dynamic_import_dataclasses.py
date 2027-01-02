@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """import dataclasses and import typing in dynamic code, their names read of the modules."""
 import dataclasses, enum, typing, abc
 @dataclasses.dataclass(frozen=True)

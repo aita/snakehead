@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The operations whose commonest operands are tested first (an index into bytes, a min of floats, len, truth, `in`, a loop,
 # range), over values of every kind: the empty ones, the ends, bools and ints past 64 bits, and objects with methods of their own
 import random

@@ -91,7 +91,7 @@ def state(jobs: int, shown: shard.Shard, tmp: Path) -> list[str]:
         return f"import {name}{' in dynamic code' if marker else ''}: differs in {'; '.join(differs)}" if differs else ""
 
     with ThreadPoolExecutor(jobs) as pool:
-        return [w for w in pool.map(one, shown.of([(m, k) for m in modules() for k in ("", "# snakehead: dynamic\n")])) if w]
+        return [w for w in pool.map(one, shown.of([(m, k) for m in modules() for k in ("", "# snakehead: mode=python\n")])) if w]
 
 
 def run(snakehead: Path, cmd: list[str], mode: str, cache: Path, **env: str) -> tuple[str, str]:
@@ -192,21 +192,26 @@ def files(snakehead: Path, tmp: Path) -> list[str]:
         if now != without or now[1] != "exit 0\n":
             wrong.append(f"files: a source changed: not as without the store: {now[1][:300]}")
     # other options are other files
-    for option in (["--config=build.int=64"], ["--dynamic"]):
+    for option in (["--config=build.int=64"], ["--mode=python"]):
         if run(snakehead, [*cmd, *option], "", cache) != run(snakehead, [*cmd, *option], "0", cache):
             wrong.append(f"files: {' '.join(option)}: not as without the store")
     return wrong
 
 
 def numbered_otherwise(snakehead: Path, cmd: list[str], cache: Path) -> bool:
-    """Whether the two differ in the numbers of variables alone, and the C++ is the same. The class of a C type is made once for a program, in whichever run of the
-    inference comes to it first, and its __eq__ has a parameter with a number of that moment (Cdata_check)."""
+    """Whether the two differ in the numbers of variables and statements alone, and the C++ is the same. The class of a C type is made once for a program, in whichever run of the
+    inference comes to it first, and its __eq__ has a parameter with a number of that moment (Cdata_check). A program
+    loaded again for a Protocol (Front.load_program) numbers the statements of what it makes after those of the first load."""
     docs, cpp = [], []
     for mode in ("", "0"):
         env = {**os.environ, "SNAKEHEAD_CACHE_DIR": str(cache), "SNAKEHEAD_LIBRARY_STORE": mode}
         doc = json.loads(subprocess.run([str(snakehead), *cmd], capture_output=True, cwd=ROOT, env=env, timeout=TIMEOUT, check=True).stdout)
-        for v in doc["variables"]:
-            del v["id"]
+        parts = [doc]
+        while parts:
+            part = parts.pop()
+            if isinstance(part, dict):
+                part.pop("id", None)
+            parts += [x for x in (part.values() if isinstance(part, dict) else part) if isinstance(x, (dict, list))]
         docs.append(doc)
         with tempfile.TemporaryDirectory() as out:
             subprocess.run([str(snakehead), "emit", "cpp", *cmd[2:], "-o", out], capture_output=True, cwd=ROOT, env=env, timeout=TIMEOUT, check=True)
@@ -234,7 +239,7 @@ def programs(snakehead: Path, names: list[str], forms: list[str], part: shard.Sh
             file = tmp / form / p.parent.name / p.name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(text, encoding="utf-8")
-        cmd = ["emit", "hir", str(file), *(["--dynamic"] if form == "dynamic" else [])]
+        cmd = ["emit", "hir", str(file), *(["--mode=python"] if form == "dynamic" else [])]
         now, now_said = run(snakehead, cmd, "", cache)
         ref, ref_said = run(snakehead, cmd, "0", cache)
         name = f"{p.relative_to(ROOT)} ({form})"

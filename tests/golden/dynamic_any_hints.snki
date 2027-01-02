@@ -4,8 +4,8 @@ imports _dyn_docs
 class Vec: heap
   field x: Any
   field y: float | int
-  field tag: Any
-  def __init__(x: Any, y: float | int) -> None: may raise RecursionError; noalloc; escapes x, y
+  field tag: list[int | str] | None
+  def __init__(x: Any, y: float | int) -> None: noalloc; escapes x, y
   def dot(o: Vec) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def scaled(k: int) -> Vec | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
@@ -14,4 +14,4 @@ def total(xs: Any) -> float | int: may raise TypeError, AttributeError, ValueErr
 def main() -> None: may raise AttributeError, UnicodeEncodeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface f81dfe9620b55c4815c55bbba42a5acf
+cpp-interface cfecc5c7099acf1730ee92c93f32e77b

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An object of dynamic code handed to a typed place, an annotated parameter, field or local, is read as
 # its class there and is the same object: what keeps it keeps it past the function that made it.
 from dataclasses import dataclass

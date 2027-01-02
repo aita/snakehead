@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class has the methods that isinstance() of a Protocol that is a value looks for, though nothing calls them."""
 from typing import Protocol, runtime_checkable
 

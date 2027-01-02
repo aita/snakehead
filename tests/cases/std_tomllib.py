@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """tomllib: documents of every kind, and random ones, with the errors CPython gives."""
 
 import tomllib

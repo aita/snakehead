@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 # Author: Steven J. Bethard <steven.bethard@gmail.com>.
 # New maintainer as of 29 August 2019:  Raymond Hettinger <raymond.hettinger@gmail.com>
 """Command-line parsing library.
 
 CPython 3.14's Lib/argparse.py, compiled as dynamic code. Call it from dynamic code (a module
-with `# snakehead: dynamic` that returns the values): typed code cannot read the attributes of
+with `# snakehead: mode=python` that returns the values): typed code cannot read the attributes of
 the Namespace (and its vars() there gives none of them). What differs from CPython: no colour,
 no gettext (the messages are English), the program's name is that of sys.argv[0].
 

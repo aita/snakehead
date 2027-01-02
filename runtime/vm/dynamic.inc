@@ -2474,9 +2474,9 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
         return true;
     }
 #endif
-    if (!has_float || has_int || any_kind(w) != A_INT)
+    if (!has_float || has_int || (any_kind(w) != A_INT && any_kind(w) != A_BOOL))
         return false;
-    *out = box_float(to_float(any_Int(w)));
+    *out = box_float(any_kind(w) == A_BOOL ? (w.u == anyw::true_ ? 1.0 : 0.0) : to_float(any_Int(w)));
     return true;
 }
 
@@ -5149,7 +5149,10 @@ bool function_setattr(Word f, std::string_view name, Word x)
         return false;
     if ((name == "__name__" || name == "__qualname__") && !(any_kind(x) == A_OBJ && x.p->type == &StrObject::gc_type))
         return throw_text<TypeError>(std::string(name) + " must be set to a string object"), true;
-    if (name.starts_with("__") && name.ends_with("__") && name != "__name__" && name != "__qualname__" && name != "__doc__" && name != "__module__" && name != "__wrapped__")
+    // (what a function of CPython's has beside its __dict__, and what the making of a class asks of one; any other name is the program's own)
+    static constexpr std::string_view special[] = {"__annotate__", "__annotations__", "__builtins__", "__class__", "__closure__", "__code__", "__defaults__", "__dict__", "__globals__",
+                                                   "__isabstractmethod__", "__kwdefaults__", "__set_name__", "__type_params__"};
+    if (std::find(std::begin(special), std::end(special), name) != std::end(special))
         return throw_refused<TypeError>("setting the " + std::string(name) + " of a function is not supported in dynamic code yet"), true;
     dyn_setitem(function_dict(f, true), of_str(str(name)), x);
     return true;

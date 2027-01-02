@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import http.client
 import socket
 import threading

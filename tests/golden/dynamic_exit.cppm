@@ -74,7 +74,7 @@ struct Mixed : Object {
     SNK_SMALL Int enter_();
 
     // L92: def __exit__(self, t, v: BaseException | None, tb):
-    SNK_SMALL Any exit_(const py::Descriptor* t_given, BaseException* v, py::Traceback* tb_given);
+    SNK_SMALL Any exit_(Any t, Any v, Any tb);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -88,7 +88,7 @@ struct Bools : Object {
     SNK_SMALL Bools* enter_();
 
     // L102: def __exit__(self, t, v, tb) -> bool:
-    SNK_SMALL bool exit_(Any t, Any v, Any tb);
+    SNK_SMALL Any exit_(Any t, Any v, Any tb);
 
     void trace_fields(py::Tracer&) const;
 };

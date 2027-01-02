@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The TypeError of a value that is no iterable, by where it is spread, unpacked or assigned."""
 def t(g):
     try: print(g())

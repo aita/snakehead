@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Protocols that another module takes."""
 
 from typing import Protocol, runtime_checkable

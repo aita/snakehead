@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Values given by dynamic code to typed code's unions, and read back: lists, tuples of ints in them."""
 import unions_held
 

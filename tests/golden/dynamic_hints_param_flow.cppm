@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_hints_param_flow;
@@ -16,63 +15,101 @@ import snakehead;
 namespace snk::dynamic_hints_param_flow {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_hints_param_flow
 
 export namespace snk::dynamic_hints_param_flow {
 
-inline constexpr const char* snk_file_ = "dynamic_hints_param_flow.py";
-
 // L8: class Cell[T]:
-template <class T>
 struct Cell : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    T v{};
+    double v{};
 
     // L9: def __init__(self, v: T) -> None:
-    SNK_SMALL void init_(T v);
+    SNK_SMALL void init_(double v);
 
     // L12: def get(self) -> T:
-    SNK_SMALL T get();
+    SNK_SMALL double get();
 
     // L15: def swap(self, v: T) -> T:
-    SNK_SMALL T swap(T v);
+    SNK_SMALL double swap(double v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L9: def __init__(self, v: T) -> None:
-template <class T> SNK_SMALL void Cell<T>::init_(T v)
-{
-    this->v = py::stored<T>(this, v);
-}
+// L8: class Cell[T]:
+struct snk_u_CellZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
-// L12: def get(self) -> T:
-template <class T> SNK_SMALL T Cell<T>::get()
-{
-    return this->v;
-}
+    // L9: def __init__(self, v: T) -> None:
+    SNK_SMALL void init_(Int v);
 
-// L15: def swap(self, v: T) -> T:
-template <class T> SNK_SMALL T Cell<T>::swap(T v)
-{
-    T old = this->v;
-    this->v = py::stored<T>(this, v);
-    return old;
-}
+    // L12: def get(self) -> T:
+    SNK_SMALL Int get();
 
-template <class T> void Cell<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->v);
-}
+    // L15: def swap(self, v: T) -> T:
+    SNK_SMALL Int swap(Int v);
 
-template <class T> const py::GcType Cell<T>::gc_type{sizeof(Cell<T>), &py::trace_object<Cell<T>>,
-        nullptr, false, 0, &Cell<T>::descriptor};
-template <class T> const py::Descriptor Cell<T>::descriptor{"Cell", nullptr, &Cell<T>::gc_type,
-        "__main__", py::type_id("__main__", "Cell"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Cell<T>>};
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L8: class Cell[T]:
+struct snk_u_CellZd902 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> v = py::unfilled<list<Int>>();
+
+    // L9: def __init__(self, v: T) -> None:
+    SNK_SMALL void init_(list<Int> v);
+
+    // L12: def get(self) -> T:
+    SNK_SMALL list<Int> get();
+
+    // L15: def swap(self, v: T) -> T:
+    SNK_SMALL list<Int> swap(list<Int> v);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L8: class Cell[T]:
+struct snk_u_CellZd903 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str v{};
+
+    // L9: def __init__(self, v: T) -> None:
+    SNK_SMALL void init_(str v);
+
+    // L12: def get(self) -> T:
+    SNK_SMALL str get();
+
+    // L15: def swap(self, v: T) -> T:
+    SNK_SMALL str swap(str v);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L8: class Cell[T]:
+struct snk_u_CellZd904 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    bool v{};
+
+    // L9: def __init__(self, v: T) -> None:
+    SNK_SMALL void init_(bool v);
+
+    // L12: def get(self) -> T:
+    SNK_SMALL bool get();
+
+    // L15: def swap(self, v: T) -> T:
+    SNK_SMALL bool swap(bool v);
+
+    void trace_fields(py::Tracer& t) const;
+};
 
 // L21: class Left:
 struct Left : Object {
@@ -110,91 +147,67 @@ struct Loose : Object {
     static const py::Descriptor descriptor;
 
     // L38: def rank(self, other):
-    SNK_SMALL str rank(std::variant<Left*, Loose*, Right*> other);
+    SNK_SMALL str rank(Loose* other);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L42: class Best[T]:
-template <class T>
 struct Best : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    T top{};
+    py::member<Left> top{};
 
     // L43: def __init__(self, first: T) -> None:
-    SNK_SMALL void init_(T first);
+    SNK_SMALL void init_(Left* first);
 
     // L46: def offer(self, x: T) -> Any:
-    Any offer(T x);
+    SNK_SMALL Int offer(Left* x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L43: def __init__(self, first: T) -> None:
-template <class T> SNK_SMALL void Best<T>::init_(T first)
-{
-    this->top = py::stored<T>(this, first);
-}
+// L42: class Best[T]:
+struct snk_u_BestZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Right> top{};
 
-// L46: def offer(self, x: T) -> Any:
-template <class T> Any Best<T>::offer(T x)
-{
-    SNK_DEF("offer", 46, Any);
+    // L43: def __init__(self, first: T) -> None:
+    SNK_SMALL void init_(Right* first);
 
-    const py::call_level level_;
-    static constinit const py::dyn::Site site_rank_1{"rank"};
-    static constinit const py::dyn::Site site_rank_2{"rank"};
-            SNK_ROOTS(this, x, (Any) tmp_1, (Any) r);
-    // L47: r = x.rank(self.top)
-    Any tmp_1 = py::dyn::method_there(site_rank_1, py::box(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    Any r = py::dyn::is_exactly_plainly<Left>(tmp_1)
-            ? (py::dyn::is_exactly<Left>(py::box(this->top))
-            ? py::box(py::dyn::as_a<Left>(tmp_1)->rank(py::dyn::as_a<Left>(py::box(this->top))))
-            : py::dyn::callmethod(site_rank_2, tmp_1, {py::box(this->top)}))
-            : py::dyn::is_exactly_plainly<Right>(tmp_1)
-            ? (py::dyn::is_exactly<Right>(py::box(this->top))
-            ? py::box(py::dyn::as_a<Right>(tmp_1)->rank(py::dyn::as_a<Right>(py::box(this->top))))
-            : py::dyn::callmethod(site_rank_2, tmp_1, {py::box(this->top)}))
-            : py::dyn::callmethod(site_rank_2, tmp_1, {py::box(this->top)});
-            SNK_KEEP(r); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
-    // L48: if r == "loose":
-    //          return r
-    bool tmp_2 = py::dyn::eq(r, py::box(str("loose")));  SNK_CHECK_GC(48);
-    if (tmp_2) {
-        return r;
-    }
-    // L50: if r > 0:
-    //          self.top = x
-    bool tmp_3 = py::dyn::gt(r, py::box(Int(0)));  SNK_CHECK_GC(50);
-    if (tmp_3) {
-        this->top = py::stored<T>(this, x);
-    }
-    return r;
-}
+    // L46: def offer(self, x: T) -> Any:
+    Int offer(Right* x);
 
-template <class T> void Best<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->top);
-}
+    void trace_fields(py::Tracer& t) const;
+};
 
-template <class T> const py::GcType Best<T>::gc_type{sizeof(Best<T>), &py::trace_object<Best<T>>,
-        nullptr, false, 0, &Best<T>::descriptor};
-template <class T> const py::Descriptor Best<T>::descriptor{"Best", nullptr, &Best<T>::gc_type,
-        "__main__", py::type_id("__main__", "Best"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Best<T>>};
+// L42: class Best[T]:
+struct snk_u_BestZd902 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Loose> top{};
 
-inline Left* NOTHING{};
+    // L43: def __init__(self, first: T) -> None:
+    SNK_SMALL void init_(Loose* first);
+
+    // L46: def offer(self, x: T) -> Any:
+    SNK_SMALL str offer(Loose* x);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+inline py::NoneType NOTHING{};
 inline Left* LATER{};
-inline Cell<double>* a{};
-inline Cell<Int>* b{};
-inline Cell<list<Int>>* c{};
-inline Cell<str>* d{};
-inline Cell<bool>* e{};
+inline Cell* a{};
+inline snk_u_CellZd901* b{};
+inline snk_u_CellZd902* c{};
+inline snk_u_CellZd903* d{};
+inline snk_u_CellZd904* e{};
 inline list<Int> got = list<Int>::of_object(nullptr);
-inline Best<Left*>* p{};
-inline Best<Right*>* q{};
-inline Best<Loose*>* r{};
+inline Best* p{};
+inline snk_u_BestZd901* q{};
+inline snk_u_BestZd902* r{};
 inline Left* one{};
 
 // L59: def fill(n: int) -> None:
@@ -209,7 +222,6 @@ SNK_SMALL bool is_later(Left* x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, NOTHING);
     py::trace(tracer, LATER);
     py::trace(tracer, a);
     py::trace(tracer, b);

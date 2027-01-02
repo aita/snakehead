@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """str.format() with a field number or an index of too many digits: ValueError, as CPython."""
 
 

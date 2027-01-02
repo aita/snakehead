@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 from . import far, sub
 import inner.sub as near
 from .sub import Bag, Deep as Again

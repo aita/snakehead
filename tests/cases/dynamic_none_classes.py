@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A None that is written where a hint of dynamic code says another type: dataclasses, overrides, a property, nested functions, functions given.
 from __future__ import annotations
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The sum of lists that an expression makes, where a hint says what the list holds and its items are Anys.
 from collections.abc import Callable
 from typing import Any

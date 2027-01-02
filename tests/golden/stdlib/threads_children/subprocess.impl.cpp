@@ -1697,7 +1697,7 @@ SNK_SMALL void TimeoutExpired::init_(std::variant<list<str>, str> cmd,
     // L133: self.timeout = _float(timeout)
     double _float_1 = subprocess::_float(timeout);  SNK_CHECK(133);
     py::store(this->timeout, _float_1);
-    py::store(this, this->_seconds, py::stored<std::variant<double, Int>>(this, timeout));
+    py::store(this, this->_given_timeout, py::stored<std::variant<double, Int>>(this, timeout));
     py::store(this, this->output, py::stored<std::variant<bytes, str, std::monostate>>(this,
             output));
     py::store(this, this->stderr_, py::stored<std::variant<bytes, str, std::monostate>>(this,
@@ -1710,10 +1710,10 @@ SNK_SMALL str TimeoutExpired::str_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L139: return f"Command '{_shown(self.cmd)}' timed out after {self._seconds} seconds"
+    // L139: return f"Command '{_shown(self.cmd)}' timed out after {self._given_timeout} seconds"
     str value_1 = py::format("Command '", subprocess::_shown(py::load(this->cmd)),
-            "' timed out after ", subprocess::union_text_(py::load(this->_seconds)), " seconds");
-            SNK_CHECK(139);
+            "' timed out after ", subprocess::union_text_(py::load(this->_given_timeout)),
+            " seconds");  SNK_CHECK(139);
     return value_1;
 }
 
@@ -2751,7 +2751,7 @@ void TimeoutExpired::trace_fields(py::Tracer& t) const
     SubprocessError::trace_fields(t);
     py::trace(t, this->cmd);
     py::trace(t, this->timeout);
-    py::trace(t, this->_seconds);
+    py::trace(t, this->_given_timeout);
     py::trace(t, this->output);
     py::trace(t, this->stderr_);
 }

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Hints with no arguments whose element types every use agrees on: list[int] and the like, not lists of Anys.
 class Bag:
     items: list

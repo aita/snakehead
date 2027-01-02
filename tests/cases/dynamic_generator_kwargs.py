@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A generator method's **kw holds the keywords of its call.
 
 

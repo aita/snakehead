@@ -43,7 +43,7 @@ $ snakehead run primes.py
 - **Ordinary Python.** Classes, dataclasses, generics, closures, generators, `async`, `match`, exceptions
   with CPython's tracebacks, integers of any size, and part of the standard library.
 - **Hints where you want them.** Types are inferred for code without hints, and
-  `snakehead annotate` writes them into the source. A module marked `# snakehead: dynamic` may use values
+  `snakehead annotate` writes them into the source. A module marked `# snakehead: mode=python` may use values
   of any type, as in CPython.
 - **Differences are listed.** What Snakehead does not support is an error when the program is
   compiled. Where results differ from CPython's, [the differences](docs/differences.md) say how.

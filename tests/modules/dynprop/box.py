@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class of dynamic code with a property that has a setter, and tuples it gives."""
 from typing import Any
 

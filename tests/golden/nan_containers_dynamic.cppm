@@ -112,10 +112,10 @@ inline Any pair{};
 inline bool snk_h_set_pair{};
 
 // L22: @lru_cache(maxsize=2) def half(x: float) -> float:
-SNK_SMALL double _decorated_half(double x);
+SNK_SMALL Any _decorated_half(Any x);
 
 // L28: @cache def pair(x: float, n: int) -> int:
-SNK_SMALL Int _decorated_pair(double x, Int n);
+SNK_SMALL Any _decorated_pair(Any x, Any n);
 
 // L34: def dicts(n):
 void dicts(double n);

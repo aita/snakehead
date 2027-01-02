@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # print(*xs), beside other values, with sep=, end= and file=.
 xs = [1, 2, 3]
 print(*xs)

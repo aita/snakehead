@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A function in an Enum's body is a method, as a member() of one is its value
 from enum import Enum, member, Flag
 import math

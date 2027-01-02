@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code's values as an int | float on the VM: a bool stays a bool (it was read as an
 # object's address), and a list[int | float] keeps its ints.
 from dataclasses import dataclass

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An __init__ of a class whose objects may lack fields, called with dynamic values: vars() gives the
 fields in the order in which they were first set."""
 from dataclasses import dataclass, field

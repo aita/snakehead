@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What dynamic code changes in a typed list is there for typed code, or the change is a TypeError: a change that
 # only a copy gets would be lost
 import tl

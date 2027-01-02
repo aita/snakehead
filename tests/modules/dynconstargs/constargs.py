@@ -1,7 +1,7 @@
 """Constants that a call passes to a function without hints, for struct's formats and getattr()'s names: the
 function has a copy for each (Const_params)."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 import struct
 
 import recs

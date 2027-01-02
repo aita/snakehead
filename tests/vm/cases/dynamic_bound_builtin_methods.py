@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A local that names a method of a list, a dict, a set or a text (add = xs.append): the object's type stays, and each
 call is of that object's method, whatever the name of the object is bound to later."""
 

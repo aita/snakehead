@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes defined in functions, methods and functions of functions."""
 
 import copy

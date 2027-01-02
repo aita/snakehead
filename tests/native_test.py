@@ -86,7 +86,7 @@ for row in sqlite3.connect(":memory:").execute("select 6 * 7"):
         print([v for v in row if isinstance(v, int)], zlib.crc32(b"both"))
 '''
 # what is no handle of the library's in a module's private field: an error, not a crash
-HANDLES = '''# snakehead: dynamic
+HANDLES = '''# snakehead: mode=python
 import sqlite3
 import zlib
 from typing import Any
@@ -285,7 +285,7 @@ def main() -> int:
         c.check("no library: an error at the import, that says what to install",
                 r.returncode == 1 and r.stderr.startswith("app.py:1:8: error: import of zlib: the library zlib was not found: install it (")
                 and "zlib1g-dev" in r.stderr, r.stderr)
-        (Path(tmp) / "https.py").write_text("# snakehead: dynamic\nfrom urllib.request import urlopen\nprint(urlopen)\n", encoding="utf-8")
+        (Path(tmp) / "https.py").write_text("# snakehead: mode=python\nfrom urllib.request import urlopen\nprint(urlopen)\n", encoding="utf-8")
         r = c.run("build", "https.py", "--cc", args.cc, "-o", "b1", env=c.nothing)
         c.check("no OpenSSL: an error at the import that needs it, that says what to install",
                 r.returncode == 1 and re.sub(r"^note: compiling the standard library [^\n]*\n", "", r.stderr).startswith("https.py:2:1: error: https and TLS need OpenSSL 3, which was not found: install it (")

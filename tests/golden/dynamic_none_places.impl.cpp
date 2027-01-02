@@ -7,9 +7,7 @@
 module;
 
 #include <cstdint>
-#include <string>
 #include <tuple>
-#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -17,61 +15,23 @@ module;
 module dynamic_none_places;
 
 import snakehead;
-import _dyn_docs;
 import _dyn_typing;
 import abc;
 
 namespace snk::dynamic_none_places {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Exception, py::Int, py::NotImplementedError, py::Object,
-        py::Optional, py::TypeError, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::Optional,
+        py::RuntimeError, py::StopIteration, py::TypeError, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_none_places.py";
 
 // L12: def __init__(self, n: int) -> None:
 SNK_SMALL void P::init_(Int n)
 {
-    this->n = py::stored<Int>(this, n);
-}
+    SNK_DEF("__init__", 12, void);
 
-// L15: def me(self) -> P:
-SNK_SMALL P* P::me()
-{
-    return this;
-}
-
-// L11: class P:
-str P::repr_()
-{
-    SNK_DEF("__repr__", 11, str);
-
-    const py::call_level level_;
-    py::Unrooted unrooted_;
-
-    // L11: class P:
-    //          def __init__(self, n: int) -> None:
-    //              self.n = n
-    //
-    //          def me(self) -> P:
-    //              return self
-    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
-            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
-    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
-            SNK_CHECK(11); SNK_GC_WITH(module_of_1);
-    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(11);
-    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
-    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
-    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(11);
-    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(11);
-    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
-            SNK_DROP(tmp_5); SNK_CHECK(11); SNK_GC_WITH(tmp_6);
-    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(11);
-    return tmp_7;
+    this->n = py::stored<Any>(this, py::box(n));
 }
 
 // L49: def __init__(self) -> None:
@@ -79,8 +39,11 @@ SNK_SMALL void Held::init_()
 {
     SNK_DEF("__init__", 49, void);
 
-    this->items = py::stored<list<P*>>(this, list<P*>::to_fill());  SNK_ROOTS(this);
-    this->by = py::stored<dict<str, P*>>(this, dict<str, P*>());  SNK_GC();
+    const py::call_level level_;
+    this->items = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
+    // L51: self.by: dict[str, P] = {}
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(51);
+    this->by = py::stored<Any>(this, tmp_1);
 }
 
 // L53: def put(self, p: P) -> None:
@@ -88,37 +51,54 @@ SNK_SMALL void Held::put(P* p)
 {
     SNK_DEF("put", 53, void);
 
-    const py::call_level level_;  SNK_ROOTS(this, p);
-    py::dyn::own_list(this->items);  SNK_CHECK_GC(54);
-    this->items.append(p);
-    this->by.set("a", p);
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, p);
+    py::dyn::callmethod(site_append_1, this->items, {py::box(p)});  SNK_CHECK_GC(54);
+    py::dyn::setitem(this->by, py::box(str("a")), py::box(p));  SNK_DROP(p); SNK_CHECK_GC(55);
 }
 
 // L57: def first(self) -> P:
-SNK_SMALL P* Held::first()
+SNK_SMALL Any Held::first()
 {
-    SNK_DEF_LEAF("first", 57, P*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any items_1 = this->items;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(items_1, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(items_1, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"first", snk_file_, 57};
+    SNK_FRAME(Any);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L58: return self.items[0]
-    P* item_4 = nullptr;
-    SNK_REQUIRE(this->items.item(0, item_4), 58);
-    return item_4;
+    Any tmp_1 = py::dyn::getitem(this->items, py::box(Int(0)));  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 // L89: def __init__(self) -> None:
 SNK_SMALL void R::init_()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::shadow::step_due()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
-            py::quick_store<P*>(this, this->_p, py::quick_made<P, &P::n>(Int(1)));
+            py::quick_store<P*>(this, this->_p, py::quick_made<P, &P::n>(py::box(Int(1))));
             return;
         }
     }
     static constexpr py::Function fn_{"__init__", snk_file_, 89};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->_p = py::init(py::make<P>(), 1);
+    // L90: self._p: P = P(1)
+    P* p_1 = py::init(py::make<P>(), 1);  SNK_CHECK(90);
+    this->_p = p_1;
 }
 
 // L93: def p(self) -> P:
@@ -134,33 +114,34 @@ SNK_SMALL void R::snk_h_set_p(P* v)
 }
 
 // L157: def f(self, p: P) -> int:
-Int A::f(P* p)
+Any A::f(P* p)
 {
-    SNK_DEF_LEAF("f", 157, Int);
+    SNK_DEF("f", 157, Any);
 
-    // L157: def f(self, p: P) -> int: ...
-    SNK_RAISE(py::exception_with<NotImplementedError>(), 157);
+    return Any();
 }
 
 // L158: def g(self) -> P:
 P* A::g()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::shadow::step_due()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
-            return py::quick_made<P, &P::n>(Int(0));
+            return py::quick_made<P, &P::n>(py::box(Int(0)));
         }
     }
     static constexpr py::Function fn_{"g", snk_file_, 158};
     SNK_FRAME(P*);
     SNK_ENTER();
-    return py::init(py::make<P>(), 0);
+    // L159: return P(0)
+    P* p_1 = py::init(py::make<P>(), 0);  SNK_CHECK(159);
+    return p_1;
 }
 
 // L163: def f(self, p: P) -> int:
-Int B::f(P* p)
+Any B::f(P* p)
 {
-    SNK_DEF_LEAF("f", 163, Int);
+    SNK_DEF_LEAF("f", 163, Any);
 
     // L164: return p.n
     SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 164);
@@ -171,10 +152,10 @@ Int B::f(P* p)
 P* B::g()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::shadow::step_due()) {
+    if (py::quick_room(3) && !py::shadow::step_due()) {
         while (true) {
             if (0 > 0) {
-                return py::quick_made<P, &P::n>(Int(0));
+                return py::quick_made<P, &P::n>(py::box(Int(0)));
             }
             return nullptr;
         }
@@ -188,31 +169,29 @@ P* B::g()
 }
 
 // L171: def f(self, p: P) -> int:
-SNK_SMALL Int C::f(P* p)
+SNK_SMALL Any C::f(P* p)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
             if (p == nullptr) {
-                return Int(9);
+                return py::box(Int(9));
             }
             if (p == nullptr)
                 break;
-            std::int64_t n_1 = 0;
-            if (!py::quick_int(p->n, n_1))
-                break;
-            return Int(n_1);
+            const Any n_1 = p->n;
+            return n_1;
         }
     }
     static constexpr py::Function fn_{"f", snk_file_, 171};
-    SNK_FRAME(Int);
+    SNK_FRAME(Any);
     SNK_ENTER();
     // L172: return 9 if p is None else super().f(p)
-    Int value_1;
+    Any value_1;
     if (p == none) {
-        value_1 = Int(9);
+        value_1 = py::box(Int(9));
     } else {
-        Int f_1 = B::f(p);  SNK_CHECK(172);
+        Any f_1 = B::f(p);  SNK_CHECK(172);
         value_1 = f_1;
     }
     return value_1;
@@ -222,10 +201,10 @@ SNK_SMALL Int C::f(P* p)
 SNK_SMALL P* C::g()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(3) && !py::shadow::step_due()) {
+    if (py::quick_room(4) && !py::shadow::step_due()) {
         while (true) {
             if (0 > 0) {
-                return py::quick_made<P, &P::n>(Int(0));
+                return py::quick_made<P, &P::n>(py::box(Int(0)));
             }
             return nullptr;
         }
@@ -242,13 +221,13 @@ SNK_SMALL P* C::g()
 SNK_SMALL P* pick(Int i)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::shadow::step_due()) {
+    if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t i_1 = 0;
             if (!py::quick_int(i, i_1))
                 break;
             if (i_1 > 0) {
-                return py::quick_made<P, &P::n>(Int(i_1));
+                return py::quick_made<P, &P::n>(py::box(Int(i_1)));
             }
             return nullptr;
         }
@@ -256,7 +235,15 @@ SNK_SMALL P* pick(Int i)
     static constexpr py::Function fn_{"pick", snk_file_, 19};
     SNK_FRAME(P*);
     SNK_ENTER();
-    return i > 0 ? py::init(py::make<P>(), i) : nullptr;
+    // L20: return P(i) if i > 0 else None
+    P* value_1;
+    if (i > 0) {
+        P* p_1 = py::init(py::make<P>(), i);  SNK_CHECK(20);
+        value_1 = p_1;
+    } else {
+        value_1 = nullptr;
+    }
+    return value_1;
 }
 
 // L23: def num(i: int) -> int | None:
@@ -301,85 +288,67 @@ Int listed(Int i)
 }
 
 // L68: def total(xs: list[P]) -> int:
-Int total(list<P*> xs)
+Any total(Any xs)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            bool left_1 = false;
-            std::int64_t sum_of_comp_69 = 0;
-            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(xs); i_1++) {
-                if (py::quick_poll()) {
-                    left_1 = true;
-                    break;
-                }
-                const std::int64_t sum_of_comp_69_2 = sum_of_comp_69;
-                P* const p_1 = py::dyn::quick_item(xs, i_1);
-                if (p_1 == nullptr) {
-                    left_1 = true;
-                    break;
-                }
-                std::int64_t n_1 = 0;
-                if (!py::quick_int(p_1->n, n_1)) {
-                    left_1 = true;
-                    break;
-                }
-                std::int64_t n_2 = 0;
-                if (!py::quick_add(sum_of_comp_69_2, n_1, n_2)) {
-                    left_1 = true;
-                    break;
-                }
-                sum_of_comp_69 = n_2;
-                continue;
-            }
-            if (left_1)
-                break;
-            const std::int64_t sum_of_comp_69_3 = sum_of_comp_69;
-            return Int(sum_of_comp_69_3);
-        }
-    }
-    static constexpr py::Function fn_{"total", snk_file_, 68};
-    SNK_FRAME(Int);
-    SNK_ENTER();
+    SNK_DEF("total", 68, Any);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_n_1{"n"};
     // L69: return sum(p.n for p in xs)
-    Int sum_of_comp = 0;
-    for (P* p : xs) {  SNK_POLL(69);
-        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 69);
-        sum_of_comp += py::not_none(p)->n;  SNK_GC_BIG_WITH(sum_of_comp, xs, sum_of_comp);
-    }
-    return sum_of_comp;
+    list<Any> comp = list<Any>::to_fill();
+    bool part_running = false;  SNK_ROOTS(xs, comp, (Any) p, (py::dyn::Loop) loop_1);
+    SNK_TRY {
+        Any p;  SNK_KEEP(p);
+        py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(69);
+        while (loop_1.next(p)) {  SNK_KEEP(p); SNK_GC_POLL(69);
+            part_running = true;
+            Any tmp_1 = py::dyn::is_exactly<P>(p) ? py::dyn::as_a<P>(p)->n
+                    : py::dyn::getattr(site_n_1, p);  SNK_CHECK(69);
+            comp.append(tmp_1);  SNK_CHECK(69);
+        }
+                SNK_DROP(loop_1, p); SNK_CHECK_GC(69);
+    } SNK_EXCEPT(StopIteration, part_stop) {
+        if (!part_running) {
+            py::raise(part_stop);  SNK_PASS(); SNK_GC();
+        }
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 69);
+    } SNK_END_TRY
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
+            SNK_DROP(comp, xs); SNK_CHECK(69); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
 // L77: def paired(i: int) -> tuple[P, int]:
-SNK_SMALL std::pair<P*, Optional<Int>> paired(Int i)
+SNK_SMALL Any paired(Int i)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::shadow::step_due()) {
+    if (py::quick_room(3) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t i_1 = 0;
             if (!py::quick_int(i, i_1))
                 break;
             if (i_1 > 0) {
-                return std::pair<P*, Optional<Int>>{py::quick_made<P, &P::n>(Int(i_1)),
-                        Optional<Int>{py::some, Int(i_1)}};
+                return py::box(std::pair<Any, Any>{
+                        py::box(py::quick_made<P, &P::n>(py::box(Int(i_1)))), py::box(Int(i_1))});
             }
-            return std::pair<P*, Optional<Int>>{nullptr, Optional<Int>{py::nothing}};
+            return py::box(std::pair<Any, Any>{Any(), Any()});
         }
     }
     static constexpr py::Function fn_{"paired", snk_file_, 77};
-    SNK_FRAME(std::pair<P*, Optional<Int>>);
-    SNK_ENTER();  SNK_ROOTS(i);
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(i, (P*) pick_1);
     // L78: return pick(i), num(i)
-    P* pick_1 = dynamic_none_places::pick(i);  SNK_CHECK(78);
-    return {pick_1, dynamic_none_places::num(i)};
+    P* pick_1 = dynamic_none_places::pick(i);  SNK_KEEP(pick_1); SNK_CHECK(78);
+    return py::box(std::pair<Any, Any>{py::box(pick_1),
+            std::visit([](const auto& v) { return py::box(v); }, dynamic_none_places::num(i))});
 }
 
 // L112: def same(x: T) -> T:
-SNK_SMALL Any same(P* x)
+SNK_SMALL P* same(P* x)
 {
-    SNK_DEF("same", 112, Any);
-
-    return py::box(x);
+    return x;
 }
 
 // L116: def fst(xs: list[T]) -> T:
@@ -394,38 +363,42 @@ SNK_SMALL P* fst(list<P*> xs)
 }
 
 // L120: def app(f: Callable[[T], int], x: T) -> int:
-SNK_SMALL Optional<Int> app(Any f, Any x)
+SNK_SMALL Any app(fn<Any(P*)> f, P* x)
 {
-    SNK_DEF("app", 120, Optional<Int>);
+    SNK_DEF("app", 120, Any);  SNK_ROOTS(f);
 
-    const py::call_level level_;
     // L121: return f(x)
-    Any tmp_1 = py::dyn::call(f, {x});  SNK_CHECK(121);
-    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_CHECK(121); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    Any result_1 = f(x);  SNK_DROP(f); SNK_CHECK(121); SNK_GC_WITH(result_1);
+    return result_1;
 }
 
 // L124: def get(p: P) -> int:
-SNK_SMALL Int get(P* p)
+SNK_SMALL Any get(P* p)
 {
-    return p == none ? Int(7) : p->n;
+    SNK_DEF("get", 124, Any);
+
+    return p == none ? py::box(Int(7)) : p->n;
 }
 
 // L134: def either(p: P) -> str:
-SNK_SMALL str either(P* p)
+SNK_SMALL Any either(Any p)
 {
-    SNK_DEF("either", 134, str);
+    SNK_DEF("either", 134, Any);
 
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_n_1{"n"};
     // L135: return "a" if p is None else str(p.n)
-    str value_1;
-    if (p == none) {
+    str value_1;  SNK_ROOTS(p, (Any) tmp_1);
+    if (p.is_none()) {
         value_1 = "a";
-    } else {  SNK_ROOTS(p);
-        str tmp_1 = py::to_str(p->n);  SNK_DROP(p); SNK_CHECK(135); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1;
+    } else {
+        Any tmp_1 = py::dyn::is_exactly<P>(p) ? py::dyn::as_a<P>(p)->n
+                : py::dyn::getattr(site_n_1, p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(135);
+        str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(135);
+        value_1 = tmp_2;
     }
-    return value_1;
+            SNK_DROP(p); SNK_GC_WITH(value_1);
+    return py::box(value_1);
 }
 
 // L138: def other(p: P) -> str:
@@ -433,11 +406,12 @@ SNK_SMALL str other(P* p)
 {
     SNK_DEF("other", 138, str);
 
+    const py::call_level level_;
     // L139: return "b" + str(p.n)
     SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 139);  SNK_ROOTS(p);
-    str value_1 = py::format("b", py::not_none(p)->n);
-            SNK_DROP(p); SNK_CHECK(139); SNK_GC_WITH(value_1);
-    return value_1;
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(py::not_none(p)->n));
+            SNK_DROP(p); SNK_CHECK(139); SNK_GC_WITH(tmp_1);
+    return "b" + tmp_1;
 }
 
 Any lambda_closure_0::operator()()
@@ -498,210 +472,104 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 63, Any);
 
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_first_1{"first"};  SNK_ROOTS((Any) tmp_1);
     // L63: held.first() is None
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 63);
-    P* first_1 = dynamic_none_places::held->first();  SNK_CHECK(63);
-    return py::box(first_1 == none);
+            "name 'held' is not defined"), 63);  SNK_GC();
+    Any tmp_1 = py::dyn::is_exactly_plainly<Held>(dynamic_none_places::held)
+            ? py::dyn::as_a<Held>(dynamic_none_places::held)->first()
+            : py::dyn::callmethod(site_first_1, dynamic_none_places::held, {});
+            SNK_KEEP(tmp_1); SNK_CHECK(63);
+    return py::box(tmp_1.is_none());
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 63, Any);
+    SNK_DEF("<lambda>", 64, Any);
 
-    // L63: held.first() is None
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_by_1{"by"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    // L64: held.by["a"] is None
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 63);
-    P* first_1 = dynamic_none_places::held->first();  SNK_CHECK(63);
-    return py::box(first_1 == none);
+            "name 'held' is not defined"), 64);  SNK_GC();
+    Any tmp_1 = py::dyn::is_exactly<Held>(dynamic_none_places::held)
+            ? py::dyn::as_a<Held>(dynamic_none_places::held)->by
+            : py::dyn::getattr(site_by_1, dynamic_none_places::held);
+            SNK_KEEP(tmp_1); SNK_CHECK(64);
+    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("a")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(64);
+    return py::box(tmp_2.is_none());
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 63, Any);
+    SNK_DEF("<lambda>", 65, Any);
 
-    // L63: held.first() is None
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_first_1{"first"};
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS((Any) tmp_1);
+    // L65: held.first().n
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 63);
-    P* first_1 = dynamic_none_places::held->first();  SNK_CHECK(63);
-    return py::box(first_1 == none);
+            "name 'held' is not defined"), 65);  SNK_GC();
+    Any tmp_1 = py::dyn::is_exactly_plainly<Held>(dynamic_none_places::held)
+            ? py::dyn::as_a<Held>(dynamic_none_places::held)->first()
+            : py::dyn::callmethod(site_first_1, dynamic_none_places::held, {});
+            SNK_KEEP(tmp_1); SNK_CHECK(65);
+    Any tmp_2 = py::dyn::is_exactly<P>(tmp_1) ? py::dyn::as_a<P>(tmp_1)->n
+            : py::dyn::getattr(site_n_1, tmp_1);  SNK_CHECK(65);
+    return tmp_2;
 }
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);
+    SNK_DEF("<lambda>", 72, Any);
 
-    // L64: held.by["a"] is None
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_items_1{"items"};
+
+    // L72: total(held.items)
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 64);
-    P* item_1 = nullptr;
-    SNK_REQUIRE(dynamic_none_places::held->by.item("a", item_1), 64);
-    return py::box(item_1 == none);
+            "name 'held' is not defined"), 72);  SNK_GC();
+    Any tmp_1 = py::dyn::is_exactly<Held>(dynamic_none_places::held)
+            ? py::dyn::as_a<Held>(dynamic_none_places::held)->items
+            : py::dyn::getattr(site_items_1, dynamic_none_places::held);  SNK_CHECK(72);
+    Any total_1 = dynamic_none_places::total(tmp_1);  SNK_CHECK(72);
+    return total_1;
 }
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);
+    SNK_DEF("<lambda>", 74, Any);
 
-    // L64: held.by["a"] is None
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_items_1{"items"};
+    // L74: total(held.items)
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 64);
-    P* item_1 = nullptr;
-    SNK_REQUIRE(dynamic_none_places::held->by.item("a", item_1), 64);
-    return py::box(item_1 == none);
+            "name 'held' is not defined"), 74);  SNK_GC();
+    Any tmp_1 = py::dyn::is_exactly<Held>(dynamic_none_places::held)
+            ? py::dyn::as_a<Held>(dynamic_none_places::held)->items
+            : py::dyn::getattr(site_items_1, dynamic_none_places::held);  SNK_CHECK(74);
+    Any total_1 = dynamic_none_places::total(tmp_1);  SNK_CHECK(74);
+    return total_1;
 }
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);
+    SNK_DEF("<lambda>", 85, Any);
 
-    // L64: held.by["a"] is None
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 64);
-    P* item_1 = nullptr;
-    SNK_REQUIRE(dynamic_none_places::held->by.item("a", item_1), 64);
-    return py::box(item_1 == none);
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS((Any) paired_1, (Any) tmp_1);
+    // L85: paired(0)[0].n
+    Any paired_1 = dynamic_none_places::paired(0);  SNK_KEEP(paired_1); SNK_CHECK_GC(85);
+    Any tmp_1 = py::dyn::getitem(paired_1, py::box(Int(0)));
+            SNK_KEEP(tmp_1); SNK_DROP(paired_1); SNK_CHECK_GC(85);
+    Any tmp_2 = py::dyn::is_exactly<P>(tmp_1) ? py::dyn::as_a<P>(tmp_1)->n
+            : py::dyn::getattr(site_n_1, tmp_1);  SNK_CHECK(85);
+    return tmp_2;
 }
 
 Any lambda_closure_12::operator()()
-{
-    SNK_DEF("<lambda>", 65, Any);
-
-    // L65: held.first().n
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 65);
-    P* first_1 = dynamic_none_places::held->first();  SNK_CHECK(65);
-    SNK_REQUIRE(py::not_none_attr_ok(first_1, "n"), 65);
-    return py::box(py::not_none(first_1)->n);
-}
-
-Any lambda_closure_13::operator()()
-{
-    SNK_DEF("<lambda>", 65, Any);
-
-    // L65: held.first().n
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 65);
-    P* first_1 = dynamic_none_places::held->first();  SNK_CHECK(65);
-    SNK_REQUIRE(py::not_none_attr_ok(first_1, "n"), 65);
-    return py::box(py::not_none(first_1)->n);
-}
-
-Any lambda_closure_14::operator()()
-{
-    SNK_DEF("<lambda>", 65, Any);
-
-    // L65: held.first().n
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 65);
-    P* first_1 = dynamic_none_places::held->first();  SNK_CHECK(65);
-    SNK_REQUIRE(py::not_none_attr_ok(first_1, "n"), 65);
-    return py::box(py::not_none(first_1)->n);
-}
-
-Any lambda_closure_15::operator()()
-{
-    SNK_DEF("<lambda>", 72, Any);
-
-    // L72: total(held.items)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 72);  SNK_GC();
-    Int total_1 = dynamic_none_places::total(dynamic_none_places::held->items);  SNK_CHECK(72);
-    return py::box(total_1);
-}
-
-Any lambda_closure_16::operator()()
-{
-    SNK_DEF("<lambda>", 72, Any);
-
-    // L72: total(held.items)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 72);  SNK_GC();
-    Int total_1 = dynamic_none_places::total(dynamic_none_places::held->items);  SNK_CHECK(72);
-    return py::box(total_1);
-}
-
-Any lambda_closure_17::operator()()
-{
-    SNK_DEF("<lambda>", 72, Any);
-
-    // L72: total(held.items)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 72);  SNK_GC();
-    Int total_1 = dynamic_none_places::total(dynamic_none_places::held->items);  SNK_CHECK(72);
-    return py::box(total_1);
-}
-
-Any lambda_closure_18::operator()()
-{
-    SNK_DEF("<lambda>", 74, Any);
-
-    // L74: total(held.items)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 74);  SNK_GC();
-    Int total_1 = dynamic_none_places::total(dynamic_none_places::held->items);  SNK_CHECK(74);
-    return py::box(total_1);
-}
-
-Any lambda_closure_19::operator()()
-{
-    SNK_DEF("<lambda>", 74, Any);
-
-    // L74: total(held.items)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 74);  SNK_GC();
-    Int total_1 = dynamic_none_places::total(dynamic_none_places::held->items);  SNK_CHECK(74);
-    return py::box(total_1);
-}
-
-Any lambda_closure_20::operator()()
-{
-    SNK_DEF("<lambda>", 74, Any);
-
-    // L74: total(held.items)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 74);  SNK_GC();
-    Int total_1 = dynamic_none_places::total(dynamic_none_places::held->items);  SNK_CHECK(74);
-    return py::box(total_1);
-}
-
-Any lambda_closure_21::operator()()
-{
-    SNK_DEF("<lambda>", 85, Any);
-
-    // L85: paired(0)[0].n
-    std::pair<P*, Optional<Int>> paired_1 = dynamic_none_places::paired(0);
-            SNK_CHECK(85); SNK_GC_WITH(paired_1);
-    P* value_1 = std::get<0>(paired_1);
-    SNK_REQUIRE(py::not_none_attr_ok(value_1, "n"), 85);
-    return py::box(py::not_none(value_1)->n);
-}
-
-Any lambda_closure_22::operator()()
-{
-    SNK_DEF("<lambda>", 85, Any);
-
-    // L85: paired(0)[0].n
-    std::pair<P*, Optional<Int>> paired_1 = dynamic_none_places::paired(0);
-            SNK_CHECK(85); SNK_GC_WITH(paired_1);
-    P* value_1 = std::get<0>(paired_1);
-    SNK_REQUIRE(py::not_none_attr_ok(value_1, "n"), 85);
-    return py::box(py::not_none(value_1)->n);
-}
-
-Any lambda_closure_23::operator()()
-{
-    SNK_DEF("<lambda>", 85, Any);
-
-    // L85: paired(0)[0].n
-    std::pair<P*, Optional<Int>> paired_1 = dynamic_none_places::paired(0);
-            SNK_CHECK(85); SNK_GC_WITH(paired_1);
-    P* value_1 = std::get<0>(paired_1);
-    SNK_REQUIRE(py::not_none_attr_ok(value_1, "n"), 85);
-    return py::box(py::not_none(value_1)->n);
-}
-
-Any lambda_closure_24::operator()()
 {
     SNK_DEF("<lambda>", 105, Any);
 
@@ -710,143 +578,102 @@ Any lambda_closure_24::operator()()
             "name 'r' is not defined"), 105);
     P* value_1 = dynamic_none_places::r->p();
     SNK_REQUIRE(py::not_none_attr_ok(value_1, "n"), 105);
-    return py::box(py::not_none(value_1)->n);
+    return py::not_none(value_1)->n;
 }
 
-Any lambda_closure_25::operator()()
+Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 128, Any);
 
     // L128: same(pick(0))
     P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(128); SNK_GC_WITH(pick_1);
-    Any same_1 = dynamic_none_places::same(pick_1);  SNK_CHECK(128);
-    return same_1;
+    return py::box(dynamic_none_places::same(pick_1));
 }
 
-Any lambda_closure_26::operator()()
+Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 129, Any);
 
     // L129: fst([pick(0), P(1)])
     P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(129); SNK_GC_WITH(pick_1);
-    P* fst_1 = dynamic_none_places::fst(list<P*>{pick_1, py::init(py::make<P>(), 1)});
-            SNK_CHECK(129);
+    P* p_1 = py::init(py::make<P>(), 1);  SNK_CHECK(129);
+    P* fst_1 = dynamic_none_places::fst(list<P*>{pick_1, p_1});  SNK_CHECK(129);
     return py::box(fst_1);
 }
 
-Any lambda_closure_27::operator()()
+Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 130, Any);
 
-    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (P*) pick_1, (Optional<Int>) app_1);
     // L130: app(get, pick(0))
-    Any tmp_1 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::get>, fn<Int(P*)>>(
-            dynamic_none_places::get,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"get", ps, 1}; return &info; }(),
-            [](const fn<Int(P*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(130);
-    P* pick_1 = dynamic_none_places::pick(0);  SNK_KEEP(pick_1); SNK_CHECK(130);
-    Optional<Int> app_1 = dynamic_none_places::app(tmp_1, py::box(pick_1));
-            SNK_KEEP(app_1); SNK_CHECK_GC(130);
-    return std::visit([](const auto& v) { return py::box(v); }, app_1);
+    fn<Any(P*)> f = dynamic_none_places::get;  SNK_ROOTS(f);
+    P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(130); SNK_GC_WITH(pick_1);
+    Any app_1 = dynamic_none_places::app(f, pick_1);  SNK_CHECK(130);
+    return app_1;
 }
 
-Any lambda_closure_28::operator()()
+Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 131, Any);
 
-    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (P*) pick_1, (Optional<Int>) app_1);
     // L131: app(get, pick(5))
-    Any tmp_1 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::get>, fn<Int(P*)>>(
-            dynamic_none_places::get,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"get", ps, 1}; return &info; }(),
-            [](const fn<Int(P*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(131);
-    P* pick_1 = dynamic_none_places::pick(5);  SNK_KEEP(pick_1); SNK_CHECK(131);
-    Optional<Int> app_1 = dynamic_none_places::app(tmp_1, py::box(pick_1));
-            SNK_KEEP(app_1); SNK_CHECK_GC(131);
-    return std::visit([](const auto& v) { return py::box(v); }, app_1);
+    fn<Any(P*)> f = dynamic_none_places::get;  SNK_ROOTS(f);
+    P* pick_1 = dynamic_none_places::pick(5);  SNK_CHECK(131); SNK_GC_WITH(pick_1);
+    Any app_1 = dynamic_none_places::app(f, pick_1);  SNK_CHECK(131);
+    return app_1;
 }
 
-Any lambda_closure_29::operator()()
+Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 145, Any);  SNK_ROOTS((fn<str(P*)>) item_1);
+    SNK_DEF("<lambda>", 145, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (P*) pick_1);
     // L145: table[k](pick(0))
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_table, py::FaultKind::NameError,
             "name 'table' is not defined"), 145);
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 145);  SNK_GC(); SNK_GC();
-    fn<str(P*)> item_1{};
-    SNK_REQUIRE(dynamic_none_places::table.item(dynamic_none_places::k, item_1), 145);
-            SNK_KEEP(item_1);
-    P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(145);
-    str result_1 = item_1(pick_1);  SNK_DROP(item_1); SNK_CHECK(145); SNK_GC_WITH(result_1);
-    return py::box(result_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_none_places::table, dynamic_none_places::k);
+            SNK_KEEP(tmp_1); SNK_CHECK(145);
+    P* pick_1 = dynamic_none_places::pick(0);  SNK_KEEP(pick_1); SNK_CHECK(145);
+    Any tmp_2 = py::dyn::call(tmp_1, {py::box(pick_1)});
+            SNK_DROP(pick_1, tmp_1); SNK_CHECK(145); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
-Any lambda_closure_30::operator()()
+Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 146, Any);  SNK_ROOTS((fn<str(P*)>) item_1);
+    SNK_DEF("<lambda>", 146, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (P*) pick_1);
     // L146: table[k](pick(2))
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_table, py::FaultKind::NameError,
             "name 'table' is not defined"), 146);
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 146);  SNK_GC(); SNK_GC();
-    fn<str(P*)> item_1{};
-    SNK_REQUIRE(dynamic_none_places::table.item(dynamic_none_places::k, item_1), 146);
-            SNK_KEEP(item_1);
-    P* pick_1 = dynamic_none_places::pick(2);  SNK_CHECK(146);
-    str result_1 = item_1(pick_1);  SNK_DROP(item_1); SNK_CHECK(146); SNK_GC_WITH(result_1);
-    return py::box(result_1);
+    Any tmp_1 = py::dyn::getitem(dynamic_none_places::table, dynamic_none_places::k);
+            SNK_KEEP(tmp_1); SNK_CHECK(146);
+    P* pick_1 = dynamic_none_places::pick(2);  SNK_KEEP(pick_1); SNK_CHECK(146);
+    Any tmp_2 = py::dyn::call(tmp_1, {py::box(pick_1)});
+            SNK_DROP(pick_1, tmp_1); SNK_CHECK(146); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
-Any lambda_closure_31::operator()()
+Any lambda_closure_19::operator()()
 {
     SNK_DEF("<lambda>", 148, Any);
 
+    const py::call_level level_;  SNK_ROOTS((P*) pick_1);
     // L148: f(pick(0))
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_f, py::FaultKind::NameError,
             "name 'f' is not defined"), 148);  SNK_GC();
-    P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(148);
-    str result_1 = dynamic_none_places::f(pick_1);  SNK_CHECK(148);
-    return py::box(result_1);
+    P* pick_1 = dynamic_none_places::pick(0);  SNK_KEEP(pick_1); SNK_CHECK(148);
+    Any tmp_1 = py::dyn::call(dynamic_none_places::f, {py::box(pick_1)});
+            SNK_DROP(pick_1); SNK_CHECK(148); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
-Any lambda_closure_32::operator()()
-{
-    SNK_DEF("<lambda>", 150, Any);
-
-    // L150: either(*args)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_args, py::FaultKind::NameError,
-            "name 'args' is not defined"), 150);  SNK_GC();
-    str either_1 = dynamic_none_places::either(std::get<0>(dynamic_none_places::args));
-            SNK_CHECK(150);
-    return py::box(either_1);
-}
-
-Any lambda_closure_33::operator()()
-{
-    SNK_DEF("<lambda>", 150, Any);
-
-    // L150: either(*args)
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_args, py::FaultKind::NameError,
-            "name 'args' is not defined"), 150);  SNK_GC();
-    str either_1 = dynamic_none_places::either(std::get<0>(dynamic_none_places::args));
-            SNK_CHECK(150);
-    return py::box(either_1);
-}
-
-Any lambda_closure_34::operator()()
+Any lambda_closure_20::operator()()
 {
     SNK_DEF("<lambda>", 150, Any);
 
@@ -856,13 +683,12 @@ Any lambda_closure_34::operator()()
     // L150: either(*args)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::either>,
-            fn<str(P*)>>(dynamic_none_places::either,
+            fn<Any(Any)>>(dynamic_none_places::either,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
             static constexpr py::dyn::FuncInfo info{"either", ps, 1}; return &info; }(),
-            [](const fn<str(P*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(150);
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(150);
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_args, py::FaultKind::NameError,
             "name 'args' is not defined"), 150);  SNK_GC();
     std::tuple<P*> taken150_22 = dynamic_none_places::args;  SNK_KEEP(taken150_22);
@@ -875,7 +701,7 @@ Any lambda_closure_34::operator()()
     return tmp_5;
 }
 
-Any lambda_closure_35::operator()()
+Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 152, Any);
 
@@ -883,13 +709,12 @@ Any lambda_closure_35::operator()()
     // L152: either(**kw)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::either>,
-            fn<str(P*)>>(dynamic_none_places::either,
+            fn<Any(Any)>>(dynamic_none_places::either,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
             static constexpr py::dyn::FuncInfo info{"either", ps, 1}; return &info; }(),
-            [](const fn<str(P*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
     Any tmp_2 = py::dyn::no_arguments();  SNK_KEEP(tmp_2); SNK_CHECK(152);
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_kw, py::FaultKind::NameError,
             "name 'kw' is not defined"), 152);  SNK_GC();
@@ -898,7 +723,7 @@ Any lambda_closure_35::operator()()
     return tmp_4;
 }
 
-Any lambda_closure_36::operator()()
+Any lambda_closure_22::operator()()
 {
     SNK_DEF("<lambda>", 180, Any);
 
@@ -906,35 +731,11 @@ Any lambda_closure_36::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
             "name 'x' is not defined"), 180);  SNK_GC();
     P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(180);
-    Int f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(180);
-    return py::box(f_1);
+    Any f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(180);
+    return f_1;
 }
 
-Any lambda_closure_37::operator()()
-{
-    SNK_DEF("<lambda>", 180, Any);
-
-    // L180: x.f(pick(0))
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
-            "name 'x' is not defined"), 180);  SNK_GC();
-    P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(180);
-    Int f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(180);
-    return py::box(f_1);
-}
-
-Any lambda_closure_38::operator()()
-{
-    SNK_DEF("<lambda>", 180, Any);
-
-    // L180: x.f(pick(0))
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
-            "name 'x' is not defined"), 180);  SNK_GC();
-    P* pick_1 = dynamic_none_places::pick(0);  SNK_CHECK(180);
-    Int f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(180);
-    return py::box(f_1);
-}
-
-Any lambda_closure_39::operator()()
+Any lambda_closure_23::operator()()
 {
     SNK_DEF("<lambda>", 181, Any);
 
@@ -942,35 +743,11 @@ Any lambda_closure_39::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
             "name 'x' is not defined"), 181);  SNK_GC();
     P* pick_1 = dynamic_none_places::pick(1);  SNK_CHECK(181);
-    Int f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(181);
-    return py::box(f_1);
+    Any f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(181);
+    return f_1;
 }
 
-Any lambda_closure_40::operator()()
-{
-    SNK_DEF("<lambda>", 181, Any);
-
-    // L181: x.f(pick(1))
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
-            "name 'x' is not defined"), 181);  SNK_GC();
-    P* pick_1 = dynamic_none_places::pick(1);  SNK_CHECK(181);
-    Int f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(181);
-    return py::box(f_1);
-}
-
-Any lambda_closure_41::operator()()
-{
-    SNK_DEF("<lambda>", 181, Any);
-
-    // L181: x.f(pick(1))
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
-            "name 'x' is not defined"), 181);  SNK_GC();
-    P* pick_1 = dynamic_none_places::pick(1);  SNK_CHECK(181);
-    Int f_1 = dynamic_none_places::x->f(pick_1);  SNK_CHECK(181);
-    return py::box(f_1);
-}
-
-Any lambda_closure_42::operator()()
+Any lambda_closure_24::operator()()
 {
     SNK_DEF("<lambda>", 182, Any);
 
@@ -981,7 +758,7 @@ Any lambda_closure_42::operator()()
     return py::box(g_1);
 }
 
-Any lambda_closure_43::operator()()
+Any lambda_closure_25::operator()()
 {
     SNK_DEF("<lambda>", 183, Any);
 
@@ -990,31 +767,7 @@ Any lambda_closure_43::operator()()
             "name 'x' is not defined"), 183);  SNK_GC();
     P* g_1 = dynamic_none_places::x->g();  SNK_CHECK(183);
     SNK_REQUIRE(py::not_none_attr_ok(g_1, "n"), 183);
-    return py::box(py::not_none(g_1)->n);
-}
-
-Any lambda_closure_44::operator()()
-{
-    SNK_DEF("<lambda>", 183, Any);
-
-    // L183: x.g().n
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
-            "name 'x' is not defined"), 183);  SNK_GC();
-    P* g_1 = dynamic_none_places::x->g();  SNK_CHECK(183);
-    SNK_REQUIRE(py::not_none_attr_ok(g_1, "n"), 183);
-    return py::box(py::not_none(g_1)->n);
-}
-
-Any lambda_closure_45::operator()()
-{
-    SNK_DEF("<lambda>", 183, Any);
-
-    // L183: x.g().n
-    SNK_REQUIRE(py::var_is_set(dynamic_none_places::snk_h_set_x, py::FaultKind::NameError,
-            "name 'x' is not defined"), 183);  SNK_GC();
-    P* g_1 = dynamic_none_places::x->g();  SNK_CHECK(183);
-    SNK_REQUIRE(py::not_none_attr_ok(g_1, "n"), 183);
-    return py::box(py::not_none(g_1)->n);
+    return py::not_none(g_1)->n;
 }
 
 // dynamic_none_places.py's top, which the initialisation runs.
@@ -1023,15 +776,18 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     const py::call_level level_;
-            SNK_ROOTS((Any) module_1, (Any) tmp_1, (Held*) held_1, (Held*) held_2, (P*) pick_1,
-                    (Held*) held_3, (P*) pick_2, (Held*) held_4,
-                    (std::pair<P*, Optional<Int>>) values_1, (P*) a_1, (Any) held82,
-                    (Optional<Int>) b_1, (Optional<Int>) held82_2, (R*) r_1, (R*) r_2, (P*) value_1,
-                    (P*) pick_3, (R*) r_3, (R*) r_4, (R*) r_5, (Any) snk_u, (Any) snk_u_1,
-                    (P*) pick_4, (R*) r_6, (P*) value_2, (dict<str, fn<str(P*)>>) tmp_2,
-                    (dict<str, fn<str(P*)>>) table_1, (str) k_value, (py::shadow::ErasedWide) held,
-                    (fn<str(P*)>) f_value, (P*) pick_5, (Any) snk_u_2, (P*) pick_6, (Any) tmp_3,
-                    (list<A*>) xs_1, (A*) x_value);
+    static constinit const py::dyn::Site site_put_1{"put"};
+    static constinit const py::dyn::Site site_put_2{"put"};
+    static constinit const py::dyn::Site site_items_1{"items"};
+            SNK_ROOTS((Held*) held_1, (Any) held_2, (Any) tmp_1, (P*) pick_1, (P*) pick_2,
+                    (Any) snk_u, (Any) held_3, (Any) tmp_2, (Any) paired_1,
+                    (std::pair<Any, Any>) values_1, (Any) a_1, (Any) b_1, (R*) r_1, (R*) r_2,
+                    (P*) value_1, (P*) pick_3, (R*) r_3, (R*) r_4, (R*) r_5, (Any) snk_u_1,
+                    (Any) snk_u_2, (P*) pick_4, (R*) r_6, (P*) value_2, (Any) snk_u_3, (Any) tmp_3,
+                    (Any) snk_u_4, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) k_value, (Any) table_1, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (Any) f_value, (P*) pick_5, (Any) snk_u_5,
+                    (P*) pick_6, (Any) tmp_8, (list<B*>) xs_1, (B*) x_value);
 
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&A::descriptor),
@@ -1039,73 +795,59 @@ void snk_h_top()
             str(
             "Can't instantiate abstract class A without an implementation for abstract method 'f'"))});
             SNK_CHECK_GC(155);
-
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(7);
+    dynamic_none_places::held = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_none_places::snk_h_set_held = false;
     dynamic_none_places::kw = py::stored_global<Any>(py::dyn::unbound());
     dynamic_none_places::snk_h_set_kw = false;
-
-    // L7: from abc import ABC, abstractmethod
-    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("A")), Any(), py::box(str("A.f")), Any(), py::box(str("A.g")), Any(),
-            py::box(str("B")), Any(), py::box(str("B.f")), Any(), py::box(str("B.g")), Any(),
-            py::box(str("C")), Any(), py::box(str("C.f")), Any(), py::box(str("C.g")), Any(),
-            py::box(str("Held")), Any(), py::box(str("Held.__init__")), Any(),
-            py::box(str("Held.first")), Any(), py::box(str("Held.put")), Any(), py::box(str("P")),
-            Any(), py::box(str("P.__init__")), Any(), py::box(str("P.__repr__")), Any(),
-            py::box(str("P.me")), Any(), py::box(str("R")), Any(), py::box(str("R.__init__")),
-            Any(), py::box(str("R.p")), Any(), py::box(str("app")), Any(), py::box(str("either")),
-            Any(), py::box(str("fst")), Any(), py::box(str("get")), Any(), py::box(str("listed")),
-            Any(), py::box(str("num")), Any(), py::box(str("other")), Any(), py::box(str("paired")),
-            Any(), py::box(str("pick")), Any(), py::box(str("same")), Any(), py::box(str("total")),
-            Any(), py::box(str("tried")), Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_CHECK(7);
 
     dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_2{}));  SNK_CHECK_GC(44);
     dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_5{}));  SNK_CHECK_GC(45);
 
     // L61: held = Held()
     Held* held_1 = py::init_rooted(py::make<Held>());  SNK_KEEP(held_1); SNK_CHECK(61);
-    dynamic_none_places::held = py::stored_global<Held*>(held_1);  SNK_CHECK(61);
+    dynamic_none_places::held = py::stored_global<Any>(py::box(held_1));  SNK_GC();
 
     dynamic_none_places::snk_h_set_held = true;
     // L62: held.put(pick(0))
-    Held* held_2 = dynamic_none_places::held;  SNK_KEEP(held_2);
+    Any held_2 = dynamic_none_places::held;  SNK_KEEP(held_2);
+    Any tmp_1 = py::dyn::method_there(site_put_1, held_2);  SNK_KEEP(tmp_1); SNK_CHECK(62);
     P* pick_1 = dynamic_none_places::pick(0);  SNK_KEEP(pick_1); SNK_CHECK(62);
-    held_2->put(pick_1);  SNK_CHECK(62);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_8{}));  SNK_CHECK_GC(63);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_11{}));  SNK_CHECK_GC(64);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_14{}));  SNK_CHECK_GC(65);
+    static_cast<void>(py::dyn::is_exactly_plainly<Held>(tmp_1)
+            ? (py::dyn::as_a<Held>(tmp_1)->put(pick_1) , Any())
+            : py::dyn::callmethod(site_put_2, tmp_1, {py::box(pick_1)}));
+            SNK_KEEP(pick_1); SNK_CHECK_GC(62);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_6{}));  SNK_CHECK_GC(63);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_7{}));  SNK_CHECK_GC(64);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_8{}));  SNK_CHECK_GC(65);
 
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_17{}));  SNK_CHECK_GC(72);
-    // L73: held.items
-    Held* held_3 = dynamic_none_places::held;  SNK_KEEP(held_3);
-    py::dyn::own_list(held_3->items);  SNK_CHECK_GC(73);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_9{}));  SNK_CHECK_GC(72);
     // L73: held.items[0] = pick(3)
     P* pick_2 = dynamic_none_places::pick(3);  SNK_KEEP(pick_2); SNK_CHECK(73);
-    Held* held_4 = dynamic_none_places::held;  SNK_KEEP(held_4);
-    SNK_REQUIRE(held_4->items.put(0, pick_2), 73);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_20{}));  SNK_CHECK_GC(74);
+    Any snk_u = py::box(pick_2);  SNK_KEEP(snk_u); SNK_GC();
+    Any held_3 = dynamic_none_places::held;  SNK_KEEP(held_3);
+    Any tmp_2 = py::dyn::is_exactly<Held>(held_3) ? py::dyn::as_a<Held>(held_3)->items
+            : py::dyn::getattr(site_items_1, held_3);  SNK_KEEP(tmp_2); SNK_CHECK(73);
+    py::dyn::setitem(tmp_2, py::box(Int(0)), snk_u);  SNK_CHECK_GC(73);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_10{}));  SNK_CHECK_GC(74);
 
     // L81: a, b = paired(0)
-    std::pair<P*, Optional<Int>> values_1 = dynamic_none_places::paired(0);
-            SNK_KEEP(values_1); SNK_CHECK(81);
-    dynamic_none_places::a = py::stored_global<P*>(values_1.first);
-    dynamic_none_places::b = py::stored_global<Optional<Int>>(values_1.second);
+    Any paired_1 = dynamic_none_places::paired(0);  SNK_KEEP(paired_1); SNK_CHECK(81);
+    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(paired_1, 2));
+            SNK_KEEP(values_1); SNK_CHECK_GC(81);
+    dynamic_none_places::a = py::stored_global<Any>(values_1.first);
+    dynamic_none_places::b = py::stored_global<Any>(values_1.second);
 
     dynamic_none_places::snk_h_set_a = true;
 
     dynamic_none_places::snk_h_set_b = true;
     // L82: print(a, b)
-    P* a_1 = dynamic_none_places::a;  SNK_KEEP(a_1);
-    Any held82 = py::box(a_1);  SNK_KEEP(held82); SNK_GC();
-    Optional<Int> b_1 = dynamic_none_places::b;  SNK_KEEP(b_1);
-    Optional<Int> held82_2 = b_1;  SNK_KEEP(held82_2);
-    py::print(held82, dynamic_none_places::union_text_(held82_2));  SNK_CHECK_GC(82);
+    Any a_1 = dynamic_none_places::a;  SNK_KEEP(a_1);
+    Any b_1 = dynamic_none_places::b;  SNK_KEEP(b_1);
+    py::print(a_1, b_1);  SNK_CHECK_GC(82);
     dynamic_none_places::both = py::stored_global<std::pair<Optional<Int>, str>>(
             std::pair<Optional<Int>, str>{dynamic_none_places::num(0), "a"});
     py::print(dynamic_none_places::both);  SNK_CHECK_GC(84);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_23{}));  SNK_CHECK_GC(85);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_11{}));  SNK_CHECK_GC(85);
 
     // L101: r = R()
     R* r_1 = py::init_rooted(py::make<R>());  SNK_KEEP(r_1); SNK_CHECK(101);
@@ -1124,70 +866,105 @@ void snk_h_top()
     // L104: print(r.p)
     R* r_4 = dynamic_none_places::r;  SNK_KEEP(r_4);
     py::print(py::box(r_4->p()));  SNK_CHECK_GC(104);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_24{}));  SNK_CHECK_GC(105);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_12{}));  SNK_CHECK_GC(105);
     // L106: setattr(r, "p", pick(4))
     R* r_5 = dynamic_none_places::r;  SNK_KEEP(r_5);
-    Any snk_u = py::box(r_5);  SNK_KEEP(snk_u); SNK_GC();
-    Any snk_u_1 = py::box(str("p"));  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_1 = py::box(r_5);  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_2 = py::box(str("p"));  SNK_KEEP(snk_u_2); SNK_GC();
     P* pick_4 = dynamic_none_places::pick(4);  SNK_KEEP(pick_4); SNK_CHECK(106);
-    py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, py::box(pick_4)});  SNK_CHECK_GC(106);
+    py::dyn::run(py::dyn::Op(49), "setattr", {snk_u_1, snk_u_2, py::box(pick_4)});
+            SNK_CHECK_GC(106);
     // L107: print(r.p.n)
     R* r_6 = dynamic_none_places::r;  SNK_KEEP(r_6);
     P* value_2 = r_6->p();  SNK_KEEP(value_2);
     SNK_REQUIRE(py::not_none_attr_ok(value_2, "n"), 107);
     py::print(py::not_none(value_2)->n);  SNK_CHECK_GC(107);
 
-    dynamic_none_places::T = py::stored_global<::snk::_dyn_typing::TypeVar*>(
-            py::init(py::make<::snk::_dyn_typing::TypeVar>(), py::box(str("T")), tuple_of<Any>(),
-            Any(), py::box(false), py::box(false), py::box(false), Any()));  SNK_GC();
-
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_25{}));  SNK_CHECK_GC(128);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_26{}));  SNK_CHECK_GC(129);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_27{}));  SNK_CHECK_GC(130);
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_28{}));  SNK_CHECK_GC(131);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_13{}));  SNK_CHECK_GC(128);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_14{}));  SNK_CHECK_GC(129);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_15{}));  SNK_CHECK_GC(130);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_16{}));  SNK_CHECK_GC(131);
 
     // L142: table = {"a": either, "b": other}
-    dict<str, fn<str(P*)>> tmp_2 = dict<str, fn<str(P*)>>{{"a", dynamic_none_places::either},
-            {"b", dynamic_none_places::other}};  SNK_KEEP(tmp_2); SNK_CHECK(142);
-    dynamic_none_places::table = py::stored_global<dict<str, fn<str(P*)>>>(tmp_2);  SNK_CHECK(142);
+    Any snk_u_3 = py::box(str("a"));  SNK_KEEP(snk_u_3); SNK_GC();
+    Any tmp_3 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::either>,
+            fn<Any(Any)>>(dynamic_none_places::either,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"either", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(142);
+    Any snk_u_4 = py::box(str("b"));  SNK_KEEP(snk_u_4); SNK_GC();
+    Any tmp_4 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::other>,
+            fn<str(P*)>>(dynamic_none_places::other,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"other", ps, 1}; return &info; }(),
+            [](const fn<str(P*)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(142);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_3, tmp_3, snk_u_4, tmp_4});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(142);
+    dynamic_none_places::table = py::stored_global<Any>(tmp_5);  SNK_CHECK(142);
 
     dynamic_none_places::snk_h_set_table = true;
-    dynamic_none_places::fs = py::stored_global<list<fn<str(P*)>>>(
-            list<fn<str(P*)>>{dynamic_none_places::either, dynamic_none_places::other});
+    // L143: fs = [either, other]
+    Any tmp_6 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::either>,
+            fn<Any(Any)>>(dynamic_none_places::either,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"either", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(143);
+    Any tmp_7 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::other>,
+            fn<str(P*)>>(dynamic_none_places::other,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"other", ps, 1}; return &info; }(),
+            [](const fn<str(P*)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(143);
+    dynamic_none_places::fs = py::stored_global<list<Any>>(list<Any>{tmp_6, tmp_7});
+    Any k_value;  SNK_KEEP(k_value);
     // L144: for k in table:
     //           tried(lambda: table[k](pick(0)))
     //           tried(lambda: table[k](pick(2)))
-    dict<str, fn<str(P*)>> table_1 = dynamic_none_places::table;  SNK_KEEP(table_1);
-    for (str k_value : table_1) {  SNK_KEEP(k_value); SNK_GC_POLL(144);
-        dynamic_none_places::k = py::stored_global<str>(k_value);
+    Any table_1 = dynamic_none_places::table;  SNK_KEEP(table_1);
+    py::dyn::Loop loop_1 = py::dyn::loop(table_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(144);
+    while (loop_1.next(k_value)) {  SNK_KEEP(k_value); SNK_GC_POLL(144);
+        dynamic_none_places::k = py::stored_global<Any>(k_value);
         dynamic_none_places::snk_h_set_k = true;
-        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_29{}));  SNK_CHECK(145);
-        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_30{}));  SNK_CHECK(146);
+        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_17{}));  SNK_CHECK(145);
+        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_18{}));  SNK_CHECK(146);
     }
-            SNK_CHECK(144);
+            SNK_KEEP(k_value); SNK_CHECK_GC(144);
     {
         auto&& held = dynamic_none_places::fs;  SNK_KEEP(held);
-        for (fn<str(P*)> f_value : held) {  SNK_KEEP(f_value); SNK_GC_POLL(147);
-            dynamic_none_places::f = py::stored_global<fn<str(P*)>>(f_value);
+        for (Any f_value : held) {  SNK_KEEP(f_value); SNK_GC_POLL(147);
+            dynamic_none_places::f = py::stored_global<Any>(f_value);
             dynamic_none_places::snk_h_set_f = true;
-            dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_31{}));  SNK_CHECK(148);
+            dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_19{}));  SNK_CHECK(148);
         }
     }
     // L149: args = (pick(0),)
     P* pick_5 = dynamic_none_places::pick(0);  SNK_KEEP(pick_5); SNK_CHECK(149);
     dynamic_none_places::args = py::stored_global<std::tuple<P*>>(std::tuple<P*>{pick_5});
     dynamic_none_places::snk_h_set_args = true;
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_34{}));  SNK_CHECK_GC(150);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_20{}));  SNK_CHECK_GC(150);
     // L151: kw = {"p": pick(0)}
-    Any snk_u_2 = py::box(str("p"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_5 = py::box(str("p"));  SNK_KEEP(snk_u_5); SNK_GC();
     P* pick_6 = dynamic_none_places::pick(0);  SNK_KEEP(pick_6); SNK_CHECK(151);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_2, py::box(pick_6)});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(151);
-    dynamic_none_places::kw = py::stored_global<Any>(tmp_3);  SNK_CHECK(151);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_5, py::box(pick_6)});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(151);
+    dynamic_none_places::kw = py::stored_global<Any>(tmp_8);  SNK_CHECK(151);
     dynamic_none_places::snk_h_set_kw = true;
-    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_35{}));  SNK_CHECK_GC(152);
+    dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_21{}));  SNK_CHECK_GC(152);
 
-    dynamic_none_places::xs = py::stored_global<list<A*>>(list<A*>{py::make<B>(), py::make<C>()});
+    dynamic_none_places::xs = py::stored_global<list<B*>>(list<B*>{py::make<B>(), py::make<C>()});
 
     dynamic_none_places::snk_h_set_xs = true;
     // L179: for x in xs:
@@ -1195,14 +972,14 @@ void snk_h_top()
     //           tried(lambda: x.f(pick(1)))
     //           tried(lambda: x.g())
     //           tried(lambda: x.g().n)
-    list<A*> xs_1 = dynamic_none_places::xs;  SNK_KEEP(xs_1);
-    for (A* x_value : xs_1) {  SNK_KEEP(x_value); SNK_GC_POLL(179);
-        dynamic_none_places::x = py::stored_global<A*>(x_value);
+    list<B*> xs_1 = dynamic_none_places::xs;  SNK_KEEP(xs_1);
+    for (B* x_value : xs_1) {  SNK_KEEP(x_value); SNK_GC_POLL(179);
+        dynamic_none_places::x = py::stored_global<B*>(x_value);
         dynamic_none_places::snk_h_set_x = true;
-        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_38{}));  SNK_CHECK(180);
-        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_41{}));  SNK_CHECK(181);
-        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_42{}));  SNK_CHECK(182);
-        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_45{}));  SNK_CHECK(183);
+        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_22{}));  SNK_CHECK(180);
+        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_23{}));  SNK_CHECK(181);
+        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_24{}));  SNK_CHECK(182);
+        dynamic_none_places::tried(fn<Any()>::anew(lambda_closure_25{}));  SNK_CHECK(183);
     }
 }
 
@@ -1347,51 +1124,9 @@ void lambda_closure_24::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_25::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_26::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_27::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_28::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_29::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_30::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_31::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_32::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_33::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_34::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_35::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_36::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_37::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_38::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_39::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_40::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_41::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_42::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_43::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_44::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_45::trace_fields(py::Tracer&) const {}
-
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_P_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<P*>(o)->n = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<P*>(o)->n; }),
 };
 static const py::dyn::Param snk_dyn_P_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
@@ -1399,16 +1134,10 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<P*>(o)->init_(a0_); return Any(); }},
-    {"me", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<P*>(o)->me()); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<P*>(o)->repr_()); }},
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 3, nullptr, 0,
+        snk_dyn_P_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
@@ -1417,23 +1146,8 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class Held for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Held_fields_[] = {
-    {"items",
-        [](Object* o) -> Any { return py::dyn::box_list<true>(static_cast<Held*>(o)->items,
-        "list[P | None]"); }, [](Object* o,
-        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<P*> { return py::dyn::to_list_by<P*, true>(v, "list[P | None]",
-        [](const Any& x) -> P* { return py::dyn::to_object<P>(x, true); }); });
-        if (py::raised()) return; static_cast<Held*>(o)->items = py::stored<list<P*>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Held*>(o)->items, set, fill); }},
-    {"by",
-        [](Object* o) -> Any { return py::dyn::boxed_as<dict<str, py::dyn::Maybe<P*>>>(
-        static_cast<Held*>(o)->by); }, [](Object* o,
-        const Any& v) { const auto x = py::dyn::to_dict_by<str, P*, dict<str, py::dyn::Maybe<P*>>>(
-        v, "dict[str, P | None]", py::dyn::Given::Keep,
-        [](const Any& x) -> str { return py::dyn::to_str(x); },
-        [](const Any& x) -> P* { return py::dyn::to_object<P>(x, true); });
-        if (py::raised()) return; static_cast<Held*>(o)->by = py::stored<dict<str, P*>>(o, x); }},
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Held*>(o)->items; }),
+    py::dyn::any_field("by", [](Object* o) -> Any* { return &static_cast<Held*>(o)->by; }),
 };
 static const py::dyn::Param snk_dyn_Held_params1_[] = {{"p", 0, false}};
 static const py::dyn::Method snk_dyn_Held_methods_[] = {
@@ -1445,8 +1159,8 @@ static const py::dyn::Method snk_dyn_Held_methods_[] = {
          const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
         static_cast<Held*>(o)->put(a0_); return Any(); }},
     {"first", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Held*>(o)->first()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Held*>(o)->first();
+        }},
 };
 static const py::dyn::ClassTable snk_dyn_Held_{&Held::descriptor, snk_dyn_Held_fields_, 2,
         snk_dyn_Held_methods_, 3, nullptr, 0,
@@ -1499,7 +1213,7 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
     {"f", snk_dyn_B_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
-        return py::box(static_cast<B*>(o)->B::f(a0_)); }},
+        return static_cast<B*>(o)->B::f(a0_); }},
     {"g", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<B*>(o)->B::g()); }},
@@ -1516,7 +1230,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
     {"f", snk_dyn_C_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<P>(a[0], true); if (py::raised()) return Any();
-        return py::box(static_cast<C*>(o)->f(a0_)); }},
+        return static_cast<C*>(o)->f(a0_); }},
     {"g", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<C*>(o)->g()); }},

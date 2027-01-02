@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An __eq__ that raises inside ==, in, index, count, remove, < and a set's or dict's lookup of dynamic code
 ends that operation there; and values nested deeper than the stack holds end in a RecursionError."""
 

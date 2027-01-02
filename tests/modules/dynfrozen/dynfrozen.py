@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A typed module's frozen dataclass: dynamic code cannot set its fields, and copies it
 import copy
 

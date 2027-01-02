@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A tuple beside a spread item stays a tuple, whatever its items are
 
 

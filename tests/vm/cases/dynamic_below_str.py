@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import os, re
 class S(str): pass
 class Tag(str):

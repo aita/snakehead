@@ -22,7 +22,7 @@ import operator_;
 namespace snk::dynamic_enum_reflected {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_enum_reflected.py";
 
@@ -249,7 +249,7 @@ void snk_h_top()
             Any e_4 = dynamic_enum_reflected::e;  SNK_KEEP(e_4);
             Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_17,
                     py::box(list<Any>{e_4, py::box(py::init(py::make<Own>(), py::box(Int(1))))}),
-                    py::dyn::omitted_value());
+                    tuple_of<Any>(), py::dyn::omitted_value());
                     SNK_KEEP(reduce_1); SNK_DROP(e_4, tmp_17); SNK_CHECK(30);
             Any tmp_18 = py::dyn::is_exactly<Own>(reduce_1) ? py::dyn::as_a<Own>(reduce_1)->x
                     : py::dyn::getattr(site_x_4, reduce_1);

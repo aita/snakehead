@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Powers of floats whose types are inferred: a complex number where CPython gives one."""
 def root(x, n):
     return x ** (1 / n)

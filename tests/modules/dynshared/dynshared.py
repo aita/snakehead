@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Two dynamic modules that change the same lists and objects, from either side.
-# snakehead: dynamic
+# snakehead: mode=python
 import dynlib
 
 for l in [dynlib.shared, "s"]:

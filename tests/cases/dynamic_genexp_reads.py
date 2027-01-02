@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A generator expression kept as a value reads the variables around it as it runs, not as they were
 when it was made; its first iterable is taken when it is made."""
 

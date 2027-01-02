@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """getattr, setattr and hasattr by a name that the program writes out, vars() of one class again and again, zip of any number."""
 
 from dataclasses import dataclass

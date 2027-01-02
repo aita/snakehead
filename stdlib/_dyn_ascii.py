@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The built-in ascii() of dynamic code (compiler/ocaml/src/syntax/small_forms.ml)."""
 
 

@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file dynamic_final.cppm dynamic_final.py
+27 11 class C:
+40 20 class D:
+52 26 class E(D):
+64 32 class P:
+83 38 class F:
+file dynamic_final.impl.cpp dynamic_final.py
+25 15 def __init__(self):
+27 16 self.q: Final = 3
+31 22 def m(self):
+33 23 return 1
+37 27 def m(self):
+51 28 return super().m() + 1
+f 38 52 27 m
+68 0 
+84 7 LIMIT: Final = 3
+85 8 LIMIT = LIMIT + 1
+86 12 K: Final = 1
+87 13 Z: Final[int] = 2
+89 42 c = C()
+90 43 c.q = 5
+91 44 C.K = 7
+93 45 print(LIMIT, c.q, C.K, c.K, c.Z, E().m())
+105 46 p = P(2)
+107 47 p.x = "b"
+111 48 p.y = 4
+116 49 print(p, P())
+119 50 try:
+120 51 F().x = 2
+l 120 122
+123 53 print("frozen", e)
+l 123 124
+f 69 125 1 <module>
+129 0 
+g 208
+g 231
+g 243

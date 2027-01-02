@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """Calls through values of no known type, of functions whose results and parameters have types: each result kind made a value of dynamic
 code, arguments converted, defaults, keywords, errors through the calls, methods replaced while they run."""

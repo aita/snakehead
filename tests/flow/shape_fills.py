@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What parse_args() fills, an action of the program's own, a class whose attributes are stored by a computed name, o.__setattr__(), getattr(*a) and
 # locals(): each reaches its own classes alone, and the others keep their types (docs/design/flow-types.md, 22).
 # holds: total k = int

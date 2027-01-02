@@ -45,45 +45,24 @@ Any Money::operator+(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
     if (py::any_is_int(other)) {
-        Any value_1;
-        bool quick_1 = false;  SNK_ROOTS(this, other);
-        if (!py::shadow::step_due()) {
-            while (!quick_1) {
-                const Any cents_2 = this->cents;
-                double left_1 = 0.0;
-                double right_1 = 0.0;
-                if (!py::dyn::quick_floats(cents_2, other, left_1, right_1))
-                    break;
-                const double real_4 = left_1 + right_1;
-                const str cur_2 = this->cur;
-                value_1 =
-                        py::box(py::quick_made<Money, &Money::cents, &Money::cur>(py::box(real_4),
-                        cur_2));
-                quick_1 = true;
-                break;
-            }
-            while (!quick_1) {
-                const Any cents_3 = this->cents;
-                Any sum_1 = {};
-                if (!py::dyn::quick_add(cents_3, other, sum_1))
-                    break;
-                const str cur_3 = this->cur;
-                value_1 = py::box(py::quick_made<Money, &Money::cents, &Money::cur>(sum_1, cur_3));
-                quick_1 = true;
-                break;
-            }
+        // L17: return Money(self.cents + other, self.cur)
+        Any snk_u = this->cents;
+        Int value_2;  SNK_ROOTS(this, snk_u, value_2);
+        if (py::any_is_bool(other)) {
+            bool tmp_1 = py::unbox_bool(other, nullptr);  SNK_CHECK_GC(17);
+            value_2 = Int(tmp_1);  SNK_KEEP(value_2);
+        } else {
+            Int tmp_2 = py::unbox_int(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+            value_2 = tmp_2;  SNK_KEEP(value_2);
         }
-                SNK_GC_WITH(value_1);
-        if (!quick_1) {
-            Any tmp_1 = py::dyn::add(this->cents, other);  SNK_CHECK(17);
-            Any tmp_2 = py::box(py::init(py::make<Money>(), tmp_1, this->cur));
-                    SNK_CHECK(17); SNK_GC_WITH(tmp_2);
-            value_1 = tmp_2;  SNK_CHECK(17);
-        }
-        return value_1;
+        Any tmp_3 = py::dyn::add(snk_u, py::box(value_2));
+                SNK_DROP(snk_u); SNK_CHECK(17); SNK_GC_WITH(tmp_3);
+        Any tmp_4 = py::box(py::init(py::make<Money>(), tmp_3, this->cur));
+                SNK_CHECK(17); SNK_GC_WITH(tmp_4);
+        return tmp_4;
     }
-    Any value_2;
-    bool quick_2 = false;  SNK_ROOTS(this, other, (Any) snk_u);
+    Any value_3;
+    bool quick_2 = false;  SNK_ROOTS(this, other, (Any) snk_u_1);
     if (!py::shadow::step_due()) {
         while (!quick_2) {
             const Any cents_6 = this->cents;
@@ -91,15 +70,15 @@ Any Money::operator+(Any other)
                 break;
             Money* const object_2 = py::dyn::as_a<Money>(other);
             const Any cents_7 = object_2->cents;
-            double left_2 = 0.0;
-            double right_2 = 0.0;
-            if (!py::dyn::quick_floats(cents_6, cents_7, left_2, right_2))
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(cents_6, cents_7, left_1, right_1))
                 break;
-            const double real_8 = left_2 + right_2;
-            const str cur_5 = this->cur;
-            value_2 =
-                    py::box(py::quick_made<Money, &Money::cents, &Money::cur>(py::box(real_8),
-                    cur_5));
+            const double real_4 = left_1 + right_1;
+            const str cur_2 = this->cur;
+            value_3 =
+                    py::box(py::quick_made<Money, &Money::cents, &Money::cur>(py::box(real_4),
+                    cur_2));
             quick_2 = true;
             break;
         }
@@ -109,26 +88,26 @@ Any Money::operator+(Any other)
                 break;
             Money* const object_3 = py::dyn::as_a<Money>(other);
             const Any cents_9 = object_3->cents;
-            Any sum_2 = {};
-            if (!py::dyn::quick_add(cents_8, cents_9, sum_2))
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(cents_8, cents_9, sum_1))
                 break;
-            const str cur_6 = this->cur;
-            value_2 = py::box(py::quick_made<Money, &Money::cents, &Money::cur>(sum_2, cur_6));
+            const str cur_3 = this->cur;
+            value_3 = py::box(py::quick_made<Money, &Money::cents, &Money::cur>(sum_1, cur_3));
             quick_2 = true;
             break;
         }
     }
-            SNK_GC_WITH(value_2);
+            SNK_GC_WITH(value_3);
     if (!quick_2) {
-        Any snk_u = this->cents;  SNK_KEEP(snk_u);
-        Any tmp_3 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
+        Any snk_u_1 = this->cents;  SNK_KEEP(snk_u_1);
+        Any tmp_5 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
                 : py::dyn::getattr(site_cents_1, other);  SNK_CHECK(18);
-        Any tmp_4 = py::dyn::add(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK(18);
-        Any tmp_5 = py::box(py::init(py::make<Money>(), tmp_4, this->cur));
-                SNK_CHECK(18); SNK_GC_WITH(tmp_5);
-        value_2 = tmp_5;  SNK_CHECK(18);
+        Any tmp_6 = py::dyn::add(snk_u_1, tmp_5);  SNK_DROP(snk_u_1); SNK_CHECK(18);
+        Any tmp_7 = py::box(py::init(py::make<Money>(), tmp_6, this->cur));
+                SNK_CHECK(18); SNK_GC_WITH(tmp_7);
+        value_3 = tmp_7;  SNK_CHECK(18);
     }
-    return value_2;
+    return value_3;
 }
 
 // L20: def __radd__(self, other):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The text of a UnicodeError and an OSError that the program makes itself.
 import sys
 import traceback

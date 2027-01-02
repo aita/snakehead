@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """g.throw(exception, value) of the signature of old: an exception takes no value beside it."""
 
 

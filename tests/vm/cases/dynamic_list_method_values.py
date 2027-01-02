@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """pop(), insert() and the other methods of a list, called and held as values, at the ends of the list and with
 arguments that are no ints."""

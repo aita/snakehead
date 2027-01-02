@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Functions that values known only as the program runs call before the module's variables are bound.
 class Shown:
     def __repr__(self):

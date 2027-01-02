@@ -187,7 +187,7 @@ NAMES: dict[str, str] = {
         "_all_at_once _close_in _exchange _execute _expired _failed _leave _simple _wait_politely _err _errs _in "
         "_input_offset _out _outs _record"
     ),
-    "subprocess.TimeoutExpired": "_seconds",
+    "subprocess.TimeoutExpired": "_given_timeout",
     "subprocess._snk_class_Popen_bytes": (
         "_all_at_once _close_in _exchange _execute _expired _failed _leave _simple _wait_politely _err _errs _in "
         "_input_offset _out _outs _record"

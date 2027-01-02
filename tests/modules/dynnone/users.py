@@ -1,6 +1,6 @@
 """Dynamic classes over the bases with hints."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 import hinted
 import hinted_dyn
 

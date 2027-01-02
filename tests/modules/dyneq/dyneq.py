@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """== of a typed module's object and any other value in dynamic code: a typed __eq__ whose other is
 `object` is asked about objects of its class only, and answers False for the rest, as
 `isinstance(o, K) and ...` does in CPython."""

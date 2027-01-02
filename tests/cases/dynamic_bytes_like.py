@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A bytearray or an array given to a method of the library's that takes bytes, where the object's type is not known."""
 import hashlib
 import zlib

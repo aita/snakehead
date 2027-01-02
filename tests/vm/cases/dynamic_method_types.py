@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The type of a method as a value, wherever its object's class is known
 from typing import Any
 

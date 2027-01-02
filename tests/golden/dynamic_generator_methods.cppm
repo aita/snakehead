@@ -27,7 +27,7 @@ export namespace snk::dynamic_generator_methods {
 
 // L5: def loop():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct loop final : Generator<Int, py::NoneType, py::NoneType> {
+struct loop final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -35,7 +35,7 @@ struct loop final : Generator<Int, py::NoneType, py::NoneType> {
     static inline constinit const py::dyn::Site site_args_1{"args"};
     ValueError* e = nullptr;
     Exception* e_1 = nullptr;
-    Any snk_h_held10_24_1;
+    Any snk_h_held10_24_7;
     Any tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -44,17 +44,17 @@ struct loop final : Generator<Int, py::NoneType, py::NoneType> {
     loop();
 
     // L7: try (except): the body, to its next yield (false when it ends)
-    bool body_1(Int& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """__new__ in a mixin: class methods that make objects, and keyword arguments."""
 class M:
     count = 0

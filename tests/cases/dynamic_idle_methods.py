@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
 what `f, *args = entry` leaves: the loops over the arrays keep their types."""
 from array import array

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes of dynamic code whose methods, without hints, override typed ones: a call from typed code
 reaches them, their results read as the typed method's; a call from dynamic code passes what they take."""
 

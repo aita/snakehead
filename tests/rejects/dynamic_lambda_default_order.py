@@ -1,5 +1,5 @@
 # error: 8:15: a lambda with only plain parameters is supported
-# snakehead: dynamic
+# snakehead: mode=python
 i = 0
 def inc():
     global i

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An Enum's method under a decorator of the program's, and an Enum made by a call of one that has none: what reaches their functions."""
 import enum
 

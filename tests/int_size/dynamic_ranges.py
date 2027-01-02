@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 # int-size: 64 32
 """Range objects of dynamic code that span more than an int holds, and a format field's index past it."""

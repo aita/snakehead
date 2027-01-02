@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A name that some statement of a function binds is the function's own all through it, whichever form binds it: where that did not
 # run, a read raises UnboundLocalError (in a function within, NameError), also where the module has a variable of the name.
 n = "the module's"

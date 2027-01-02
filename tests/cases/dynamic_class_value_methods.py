@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Static and class methods called on a class that is a value: out of a dict, as a parameter, a result of another.
 class Shape:
     kinds = {}

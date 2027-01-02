@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads the register VM's image (compiler/ocaml/src/vm/vmgen.ml, write_image; version 37)."""
+"""Reads the register VM's image (compiler/ocaml/src/vm/vmgen.ml, write_image; version 38)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from snkbe.bits import bits_float
 from snkpy.natives import Signature
 
-VERSION = 37
+VERSION = 38
 # a type's tag (runtime/vm/image_format.hpp)
 INT, FLOAT, BOOL, NONE, STR, LIST, DICT, CLASS, OPT, TUPLE = range(10)
 ENUM = 15
@@ -236,7 +236,7 @@ def read_class(r: Reader) -> Class:
         if r.u8() in [2, 3]:
             r.at += 8
     n = r.u32()
-    r.at += 8 * n
+    r.at += 12 * n
     vtable = [r.text() for _ in range(r.u32())]
     r.text()
     r.text()

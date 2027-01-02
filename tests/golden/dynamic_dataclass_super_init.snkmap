@@ -1,50 +1,54 @@
 snakehead-sourcemap 1
 file dynamic_dataclass_super_init.cppm dynamic_dataclass_super_init.py
-32 9 class Counted:
-41 14 class Post:
-58 21 class Below(Post):
-69 26 class Twice(Post):
-86 39 class Pair:
-130 33 def same(self, other):
-134 34 self.nothing()
-135 35 return self == other
-f 131 136 33 same
-138 33 def same(self, other):
-152 34 self.nothing()
-153 35 return self == other
-f 139 154 33 same
+33 9 class Counted:
+42 14 class Post:
+59 21 class Below(Post):
+70 26 class Twice(Post):
+87 39 class Pair:
+128 33 def same(self, other):
+132 34 self.nothing()
+133 35 return self == other
+f 129 134 33 same
+136 33 def same(self, other):
+150 34 self.nothing()
+151 35 return self == other
+f 137 152 33 same
 file dynamic_dataclass_super_init.impl.cpp dynamic_dataclass_super_init.py
-g 33
-39 22 def __init__(self, k):
-43 23 super().__init__(k)
-f 40 44 22 __init__
-47 27 def __init__(self, k):
-51 28 super().__init__(k)
-f 48 52 27 __init__
-55 30 def nothing(self):
-g 65
-g 71
-g 77
-g 83
-g 98
-g 113
-g 128
-143 43 def first(self, other):
-147 44 return self if self < other else other
-f 144 148 43 first
-151 17 def __post_init__(self):
-157 18 Counted.made += 1
-f 152 161 17 __post_init__
-164 0 
-178 10 made = 0
-182 47 print([Below(i).k for i in range(100, 105)], Counted.made)
-205 48 print([Twice(i).k for i in range(3)], Counted.made)
-218 49 print(Twice(1).same(Twice(1)), Twice(1).same(Twice(2)), Twice(1).same(3))
-232 50 print(Pair(2).first(Pair(1, "z")), Pair(1, "a").first(Pair(1)))
-f 165 240 1 <module>
-244 0 
-g 346
-g 364
-g 380
-g 384
-g 407
+g 34
+40 22 def __init__(self, k):
+44 23 super().__init__(k)
+f 41 45 22 __init__
+48 27 def __init__(self, k):
+52 28 super().__init__(k)
+f 49 53 27 __init__
+56 30 def nothing(self):
+g 66
+g 72
+78 43 def first(self, other):
+84 44 return self if self < other else other
+f 79 86 43 first
+89 39 class Pair:
+f 90 133 39 __lt__
+f 137 179 39 __le__
+f 183 225 39 __gt__
+f 229 271 39 __ge__
+274 17 def __post_init__(self):
+280 18 Counted.made += 1
+f 275 284 17 __post_init__
+287 0 
+301 10 made = 0
+305 47 print([Below(i).k for i in range(100, 105)], Counted.made)
+328 48 print([Twice(i).k for i in range(3)], Counted.made)
+341 49 print(Twice(1).same(Twice(1)), Twice(1).same(Twice(2)), Twice(1).same(3))
+355 50 print(Pair(2).first(Pair(1, "z")), Pair(1, "a").first(Pair(1)))
+f 288 363 1 <module>
+367 0 
+g 469
+g 487
+g 503
+g 507
+g 534
+g 538
+g 541
+g 544
+g 547

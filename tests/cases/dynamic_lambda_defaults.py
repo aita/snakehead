@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Lambdas with *args and defaults: a default is evaluated in its turn.
 log = []
 def t(x): log.append(x); return x

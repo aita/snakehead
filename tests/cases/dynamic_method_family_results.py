@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Methods of one name whose overrides give several types: an abstract one without a body, one that only raises, one that gives
 None. The result is a union of them, on a class of abc's too."""
 from abc import ABC, abstractmethod

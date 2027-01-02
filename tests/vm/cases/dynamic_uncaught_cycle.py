@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class X(Exception):
     def __str__(self):
         return "X!"

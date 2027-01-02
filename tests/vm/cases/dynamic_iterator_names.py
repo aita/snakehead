@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The types of the built-in iterators, by name; iter() of a class and a sentinel."""
 
 

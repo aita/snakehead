@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 def t():
     class MyEG(ExceptionGroup): pass
     e = MyEG("a", [ValueError()])

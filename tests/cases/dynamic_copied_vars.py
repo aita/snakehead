@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A copy of x.__dict__ is a dict of its own: a change of it is none of x's, and a change of x none of its."""
 
 import copy

@@ -1,7 +1,7 @@
 """A dynamic base with hints."""
 
 
-# snakehead: dynamic
+# snakehead: mode=python
 class Base:
     def make(self) -> None:
         pass

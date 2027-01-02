@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A call whose arguments store another method, by a name made as the program runs: the method is looked up before them."""
 
 

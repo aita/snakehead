@@ -1,7 +1,7 @@
 """Special methods, a method that calls itself on others, and one that a generator overrides."""
 
 
-# snakehead: dynamic
+# snakehead: mode=python
 class Base:
     def __enter__(self):
         pass

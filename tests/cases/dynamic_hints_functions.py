@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Functions with hints as values of dynamic code: several whose parameters are of different classes in one field or list, one that returns
 # something where a hint says `Callable[[T], None]`, a `-> None` that returns what another such one gives.
 from typing import Callable

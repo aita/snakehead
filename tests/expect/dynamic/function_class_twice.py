@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # expect: the class Adder, defined in a function, is made a second time, with other values: not supported by Snakehead yet (define it in the module)
 # expect-line: 26
 """A class statement of a function that makes another class in its second run is an error there: never the first class with new values."""

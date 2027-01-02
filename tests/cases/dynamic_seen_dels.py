@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """del of a local that is assigned again, or not read any more: it keeps its type; any other raises as in CPython."""
 def f(n):
     x = n + 1

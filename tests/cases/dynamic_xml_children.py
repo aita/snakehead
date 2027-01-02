@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
 from element to element, or an element's class is one below Element."""
 import copy

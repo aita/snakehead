@@ -1,57 +1,69 @@
 snakehead-sourcemap 1
 file dynamic_none_params.cppm dynamic_none_params.py
-63 7 class P:
-75 12 class Vec[T]:
-97 13 def __init__(self, n: int) -> None:
-102 14 self.s: list[T | None] = [None] * n
-f 98 105 13 __init__
-108 16 def put(self, i: int, x: T) -> None:
-112 17 self.s[i] = x
-f 109 113 16 put
-116 19 def each(self, f: Callable[[T], None]) -> None:
-122 20 for i in range(len(self.s)):
-127 21 f(self.s[i])
-f 117 132 19 each
-135 23 def first(self) -> T:
-140 24 x = self.s[0]
-143 25 return x
-f 136 144 23 first
+53 7 class P:
+65 12 class Vec[T]:
 file dynamic_none_params.impl.cpp dynamic_none_params.py
-25 8 def __init__(self, n: int) -> None:
-27 9 self.n = n
-31 28 def show(x: int | None) -> None:
-35 29 print("got", x)
-f 32 36 28 show
-39 32 def showp(x: P | None) -> None:
-43 33 print("gotp", x.n if x is not None else None)
-f 40 46 32 showp
-49 46 def anything(x: Any) -> None:
-53 47 print(x)
-f 50 54 46 anything
-57 57 def more(x: int) -> None:
-62 58 print("more", x + 1)
-f 58 64 57 more
-67 36 a: Vec[int | None] = Vec(3)
-75 37 a.put(1, 5)
-76 38 a.each(show)
-78 39 print(a.first())
-81 40 b: Vec[P | None] = Vec(2)
-83 41 b.put(1, P(4))
-84 42 b.each(showp)
-86 43 print(b.first() is None)
-90 50 c: Vec[Any] = Vec(2)
-92 51 c.put(1, 5)
-93 52 c.each(anything)
-95 53 d: Vec[int] = Vec(2)
-97 54 d.put(1, 5)
-99 61 try:
-100 62 d.each(more)
-l 100 101
-103 64 print(e)
-l 102 105
-106 65 d.put(0, 6)
-107 66 d.each(more)
-f 68 108 1 <module>
-112 36 a: Vec[int | None] = Vec(3)
-g 155
-156 36 a: Vec[int | None] = Vec(3)
+27 8 def __init__(self, n: int) -> None:
+29 9 self.n = n
+33 13 def __init__(self, n: int) -> None:
+38 14 self.s: list[T | None] = [None] * n
+f 34 41 13 __init__
+44 16 def put(self, i: int, x: T) -> None:
+48 17 self.s[i] = x
+f 45 49 16 put
+52 19 def each(self, f: Callable[[T], None]) -> None:
+58 20 for i in range(len(self.s)):
+63 21 f(self.s[i])
+f 53 68 19 each
+71 23 def first(self) -> T:
+76 24 x = self.s[0]
+79 25 return x
+f 72 80 23 first
+83 13 def __init__(self, n: int) -> None:
+88 14 self.s: list[T | None] = [None] * n
+f 84 90 13 __init__
+93 16 def put(self, i: int, x: T) -> None:
+97 17 self.s[i] = x
+f 94 98 16 put
+101 19 def each(self, f: Callable[[T], None]) -> None:
+107 20 for i in range(len(self.s)):
+112 21 f(self.s[i])
+f 102 117 19 each
+120 23 def first(self) -> T:
+125 24 x = self.s[0]
+128 25 return x
+f 121 129 23 first
+132 28 def show(x: int | None) -> None:
+136 29 print("got", x)
+f 133 137 28 show
+140 32 def showp(x: P | None) -> None:
+144 33 print("gotp", x.n if x is not None else None)
+f 141 147 32 showp
+150 46 def anything(x: Any) -> None:
+154 47 print(x)
+f 151 155 46 anything
+158 57 def more(x: int) -> None:
+163 58 print("more", x + 1)
+f 159 165 57 more
+168 36 a: Vec[int | None] = Vec(3)
+176 37 a.put(1, 5)
+177 38 a.each(show)
+179 39 print(a.first())
+182 40 b: Vec[P | None] = Vec(2)
+184 41 b.put(1, P(4))
+185 42 b.each(showp)
+187 43 print(b.first() is None)
+191 50 c: Vec[Any] = Vec(2)
+193 51 c.put(1, 5)
+194 52 c.each(anything)
+196 53 d: Vec[int] = Vec(2)
+198 54 d.put(1, 5)
+200 61 try:
+201 62 d.each(more)
+l 201 202
+204 64 print(e)
+l 203 206
+207 65 d.put(0, 6)
+208 66 d.each(more)
+f 169 209 1 <module>
+213 36 a: Vec[int | None] = Vec(3)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The built-in slice of dynamic code: a module that names it imports it from here (Syntax.Implicit_import), and
 o[a:b] of an object whose class has a __getitem__, __setitem__ or __delitem__ makes one (Check.slice_maker). Its
 bounds are any values. A built-in sequence indexed by one asks it (_snk_get, _snk_set and _snk_del).

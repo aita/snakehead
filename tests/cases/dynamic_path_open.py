@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The open() of a Path whose type the compiler does not know.
 import pathlib
 import tempfile

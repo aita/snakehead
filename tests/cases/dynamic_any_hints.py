@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # `Any` as a hint of names whose values the program tells: compiled as a name without a hint is, with the results of CPython
 # (docs/design/flow-types.md, 14).
 from typing import Any

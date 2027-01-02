@@ -26,7 +26,7 @@ from shutil import which
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
-HEAD = '''# snakehead: dynamic
+HEAD = '''# snakehead: mode=python
 class P:
     def __init__(self, x, y):
         self.x = x
@@ -202,7 +202,7 @@ class Gen:
         return "".join(out)
 
 
-LIB = '''# snakehead: dynamic
+LIB = '''# snakehead: mode=python
 class Box:
     def __init__(self, n):
         self.count = n
@@ -379,13 +379,13 @@ class Shared:
         files: dict[str, str] = {}
         for k in range(n):
             others = [f"lib{j}." for j in range(k)]
-            head = "# snakehead: dynamic\n" + "".join(f"import lib{j}\n" for j in range(k))
+            head = "# snakehead: mode=python\n" + "".join(f"import lib{j}\n" for j in range(k))
             steps = "".join(f"def step{i}():\n" + "\n".join("    " + s for s in self.body(["", *others])) + "\n\n\n" for i in range(2))
             files[f"lib{k}.py"] = head + LIB.split("\n", 1)[1] + SHARED + steps
         libs = [f"lib{j}." for j in range(n)]
         # (names the main module imports are the same objects)
         taken = r.sample(["nums", "rows", "box", "get"], r.randrange(3))
-        main = "# snakehead: dynamic\n" + "".join(f"import lib{j}\n" for j in range(n)) + "".join(f"from lib0 import {t}\n" for t in taken) + "\n\n" + SHARED
+        main = "# snakehead: mode=python\n" + "".join(f"import lib{j}\n" for j in range(n)) + "".join(f"from lib0 import {t}\n" for t in taken) + "\n\n" + SHARED
         calls = [f"lib{j}.step{i}()" for j in range(n) for i in range(2)]
         lines: list[str] = []
         for call in r.sample(calls, len(calls)):

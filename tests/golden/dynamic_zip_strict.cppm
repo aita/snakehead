@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_zip_strict {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::fn, py::tuple_of;
 
 }  // namespace snk::dynamic_zip_strict
 
@@ -37,10 +37,10 @@ struct Yes : Object {
     void trace_fields(py::Tracer&) const;
 };
 
+inline Any first{};
 inline Any sizes{};
 inline bool snk_h_set_sizes{};
 inline Any z{};
-inline Iterator<Int>* first{};
 inline Any a{};
 inline Any b{};
 inline bool snk_h_set_a{};
@@ -113,9 +113,9 @@ struct lambda_closure_2 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, first);
     py::trace(tracer, sizes);
     py::trace(tracer, z);
-    py::trace(tracer, first);
     py::trace(tracer, a);
     py::trace(tracer, b);
 }
@@ -127,8 +127,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L43: for sizes in [(), (2,), (2, 2), (2, 1), (1, 2), (2, 2, 1), (2, 2, 3), (1, 2, 2), (1, 1, 2),
-//         (0, 0, 0), (0, 0, 1), (3, 4, 4, 2)]:
+// L0: """zip() and map() with strict=True: the ValueError once one is at its end before the others,
+//         after the items that all have.""" def attempt(f):
 void snk_h_start();
 
 }  // namespace snk::dynamic_zip_strict

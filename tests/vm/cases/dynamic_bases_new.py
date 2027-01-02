@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """__new__ in classes with several bases: before, after and in the class that has them."""
 class M:
     def __new__(cls, *a):

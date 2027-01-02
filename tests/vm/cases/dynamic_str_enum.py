@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import StrEnum, auto
 import json, enum
 class S(StrEnum):

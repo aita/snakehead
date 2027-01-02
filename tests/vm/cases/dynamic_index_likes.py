@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An index or an operand that is a member of an Enum or an object with __index__; a NamedTuple's own operators
 from enum import IntEnum, StrEnum
 from typing import NamedTuple

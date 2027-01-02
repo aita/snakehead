@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # string.Formatter, and a class below it
 import string
 f = string.Formatter()

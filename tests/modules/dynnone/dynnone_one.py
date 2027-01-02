@@ -1,7 +1,7 @@
 """Methods of one module whose results differ from the overridden one's, some of them alike."""
 
 
-# snakehead: dynamic
+# snakehead: mode=python
 class Num:
     def make(self):
         return 1

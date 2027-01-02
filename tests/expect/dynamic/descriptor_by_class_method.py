@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # expect: y, a descriptor of the class 'Typed', given to a class this way is not supported by Snakehead yet
 # A descriptor that a class method stores, as a function gave it
 

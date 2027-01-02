@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A list written in the operation that gives it to typed code is nobody else's: dynamic code changes what typed code
 # made of it. One that the code called may hold is as any other: its changes are refused (dynkept.py).
 import keeper

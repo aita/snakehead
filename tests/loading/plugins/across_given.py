@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An iterator of dynamic code given to functions of itertools, in a module that is loaded: walked as far as they go
 import itertools
 

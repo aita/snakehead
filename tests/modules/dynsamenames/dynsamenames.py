@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes of a class below one of the same name in another module.
 import dynsamenames_lib as lib
 class C(lib.C):

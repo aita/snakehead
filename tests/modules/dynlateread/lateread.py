@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A lambda and a nested function that another module calls read a field whose type a later call gives: that read is of an
 Any, and the other names keep their types."""
 from vec import Vector, first

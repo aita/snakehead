@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An __eq__ that changes the set it is compared for: typed class, operations of dynamic code.
 class K:
     def __init__(self, x, h):

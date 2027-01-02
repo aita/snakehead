@@ -76,31 +76,39 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-39 21 def reduce(function, iterable, initial=_missing, /):
-43 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-50 21 def reduce(function, iterable, initial=_missing, /):
-54 23 try:
-56 24 it = iter(iterable)
-l 55 58
-60 26 raise TypeError("reduce() arg 2 must support iteration") from None
-l 59 63
-70 27 if initial is _missing:
-72 28 value = next(it, _missing)
-76 29 if value is _missing:
-79 30 raise TypeError("reduce() of empty iterable with no initial value")
-83 32 value = initial
-89 33 for element in it:
-92 34 value = function(value, element)
-94 33 for element in it:
-95 35 return value
-99 15 from _dyn_class_parts import attributes as _attributes
-103 16 from _dyn_docs import doc_of as _doc_of
-104 0 
-110 18 _missing = object()
-113 21 def reduce(function, iterable, initial=_missing, /):
-117 38 _kwd_mark = (object(),)
-120 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-127 15 from _dyn_class_parts import attributes as _attributes
+39 21 def reduce(function, iterable, /, *more, initial=_missing):
+44 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+52 21 def reduce(function, iterable, /, *more, initial=_missing):
+60 23 if more:
+64 24 if len(more) > 1:
+67 25 raise TypeError(f"reduce() takes at most 3 arguments ({len(more) + 2} given)")
+72 26 initial = more[0]
+74 27 try:
+76 28 it = iter(iterable)
+l 75 78
+80 30 raise TypeError("reduce() arg 2 must support iteration") from None
+l 79 83
+90 31 if initial is _missing:
+92 32 value = next(it, _missing)
+96 33 if value is _missing:
+99 34 raise TypeError("reduce() of empty iterable with no initial value")
+103 36 value = initial
+109 37 for element in it:
+112 38 value = function(value, element)
+114 37 for element in it:
+115 39 return value
+119 15 from _dyn_class_parts import attributes as _attributes
+123 16 from _dyn_docs import doc_of as _doc_of
+124 0 
+135 18 _missing = object()
+138 21 def reduce(function, iterable, /, *more, initial=_missing):
+142 42 _kwd_mark = (object(),)
+145 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+148 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+151 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+156 296 WRAPPER_UPDATES = ("__dict__",)
+159 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+168 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 42 49 class accumulate:
 63 357 class starmap:
@@ -149,12 +157,17 @@ g 303
 g 306
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
-23 6 def prod(iterable, /, *, start=1):
-27 7 """Calculate the product of all the elements in the input iterable.
-31 14 for x in iterable:
-34 15 start = start * x
-36 14 for x in iterable:
-37 16 return start
+31 13 def prod(iterable, /, *, start=1):
+35 14 """Calculate the product of all the elements in the input iterable.
+39 21 for x in iterable:
+42 22 start = start * x
+44 21 for x in iterable:
+45 23 return start
+49 9 import math
+54 0 
+59 32 _end = object()
+63 94 _numbers = (float, int, bool)
+74 9 import math
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
@@ -238,71 +251,72 @@ f 373 382 83 show
 385 0 
 427 5 import functools
 428 6 import itertools
-429 0 
-433 87 show((V(1) + 2.5).x)
-437 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-g 443
-444 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-451 89 show((S(1) + 2).x)
-455 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-g 461
-462 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-470 91 show((N(1) - 2).x)
-474 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-g 482
-483 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-498 93 show((2 * R(1)).x)
-503 94 show((R(1) * 2).x)
-507 95 show(math.prod([R(4)], start=2.5).x)
-513 96 show((T(1) + 2.5).x)
-517 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-g 523
-524 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-532 98 show((D(1) + 2.5).x)
-535 99 held = {"k": [D(1), 2]}
-541 100 show(functools.reduce(operator.add, held["k"]).x)
-g 547
-548 100 show(functools.reduce(operator.add, held["k"]).x)
-556 101 show((L(1) + 2.5).x)
-559 102 box = Box([L(1)])
-562 103 box.xs.append(2)
-565 104 show(functools.reduce(operator.add, box.xs).x)
-g 571
-572 104 show(functools.reduce(operator.add, box.xs).x)
-578 105 show((A(1) + 2.5).x)
-581 106 mixed = [A(1), 2]
-586 107 mixed = mixed if len(mixed) > 1 else 3
-592 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-g 600
-601 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-622 130 print((Kept(1) + 2.5).x)
-625 131 d = Dropper()
-626 132 del d[Kept(4)]
-628 133 try:
-630 134 raise Own(Kept(5))
-l 629 632
-634 136 print(e.n, operator.add(e.args[0], 2).x)
-l 633 643
-f 386 644 1 <module>
-648 0 
-g 773
-g 776
-g 794
-g 797
-g 815
-g 818
-g 837
-g 840
-g 843
-g 862
-g 865
-g 884
-g 887
-g 905
-g 908
-g 926
-g 929
-g 947
-g 965
-g 968
-g 982
+429 7 import math
+430 0 
+434 87 show((V(1) + 2.5).x)
+438 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+g 444
+445 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+452 89 show((S(1) + 2).x)
+456 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+g 462
+463 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+471 91 show((N(1) - 2).x)
+475 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+g 483
+484 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+499 93 show((2 * R(1)).x)
+504 94 show((R(1) * 2).x)
+508 95 show(math.prod([R(4)], start=2.5).x)
+514 96 show((T(1) + 2.5).x)
+518 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+g 524
+525 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+534 98 show((D(1) + 2.5).x)
+537 99 held = {"k": [D(1), 2]}
+543 100 show(functools.reduce(operator.add, held["k"]).x)
+g 549
+550 100 show(functools.reduce(operator.add, held["k"]).x)
+558 101 show((L(1) + 2.5).x)
+561 102 box = Box([L(1)])
+564 103 box.xs.append(2)
+567 104 show(functools.reduce(operator.add, box.xs).x)
+g 573
+574 104 show(functools.reduce(operator.add, box.xs).x)
+580 105 show((A(1) + 2.5).x)
+583 106 mixed = [A(1), 2]
+588 107 mixed = mixed if len(mixed) > 1 else 3
+594 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+g 602
+603 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+624 130 print((Kept(1) + 2.5).x)
+627 131 d = Dropper()
+628 132 del d[Kept(4)]
+630 133 try:
+632 134 raise Own(Kept(5))
+l 631 634
+636 136 print(e.n, operator.add(e.args[0], 2).x)
+l 635 645
+f 386 646 1 <module>
+650 0 
+g 775
+g 778
+g 796
+g 799
+g 817
+g 820
+g 839
+g 842
+g 845
+g 864
+g 867
+g 886
+g 889
+g 907
+g 910
+g 928
+g 931
+g 949
+g 967
+g 970
+g 984

@@ -146,39 +146,39 @@ g 576
 g 580
 581 154 return made
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 164 def delegate_(it):
+32 171 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 167 for value in it:
-36 168 given = yield value
-45 169 if given is not None:
-46 170 it.send(given)  # (CPython's AttributeError)
-68 188 given = yield value
-91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 167 for value in it:
-121 171 return None
-125 172 given = None
-126 173 thrown = None
-127 174 while True:
-128 175 try:
-129 176 if thrown is not None:
-130 177 if not hasattr(it, "throw"):
-142 178 raise thrown
-152 179 value = it.throw(thrown)
-159 180 elif given is None:
-160 181 value = next(it)
-168 183 value = it.send(given)
+34 174 for value in it:
+36 175 given = yield value
+45 176 if given is not None:
+46 177 it.send(given)  # (CPython's AttributeError)
+68 195 given = yield value
+91 172 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 173 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 174 for value in it:
+121 178 return None
+125 179 given = None
+126 180 thrown = None
+127 181 while True:
+128 182 try:
+129 183 if thrown is not None:
+130 184 if not hasattr(it, "throw"):
+142 185 raise thrown
+152 186 value = it.throw(thrown)
+159 187 elif given is None:
+160 188 value = next(it)
+168 190 value = it.send(given)
 l 129 176
-178 185 return stop.value
+178 192 return stop.value
 l 177 180
-181 175 try:
-185 186 thrown = None
-188 187 try:
-197 190 if hasattr(it, "close"):
-200 191 it.close()
-203 192 raise
-207 187 try:
-211 194 thrown = e
+181 182 try:
+185 193 thrown = None
+188 194 try:
+197 197 if hasattr(it, "close"):
+200 198 it.close()
+203 199 raise
+207 194 try:
+211 201 thrown = e
 file difflib.cppm ../../stdlib/difflib.py
 102 53 class Match:
 211 85 class SequenceMatcher:

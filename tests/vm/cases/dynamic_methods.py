@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Every str, list and dict method of dynamic code, on values the compiler does not know.
 def text(s):
     return s

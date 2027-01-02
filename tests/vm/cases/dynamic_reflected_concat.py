@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class R:
     def __radd__(self, o): return ("r", o)
     def __rmul__(self, o): return ("m", o)

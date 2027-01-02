@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What a read of an attribute that one class has proves of the object: in a try, a loop, a condition, before the name is bound again, and of a name that another class is given."""
 
 

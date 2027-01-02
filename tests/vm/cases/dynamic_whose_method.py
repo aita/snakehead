@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method that one class of the program and those below it have, called on objects of any kind, with defaults and with arguments that do not fit."""
 
 

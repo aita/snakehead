@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """xml.etree.ElementTree given to functions as a value, and OSError by its two older names."""
 import io
 import os

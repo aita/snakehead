@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A sequence times what is no int: the other's own __rmul__ or __mul__, else CPython's TypeError
 
 

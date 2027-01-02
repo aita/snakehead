@@ -18,7 +18,17 @@ import snakehead;
 namespace snk::union_numbers {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list;
+
+}  // namespace snk::union_numbers
+
+export namespace snk::union_numbers {
+
+inline constexpr const char* snk_file_ = "union_numbers.py";
+
+}  // namespace snk::union_numbers
+
+namespace snk::union_numbers {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -48,41 +58,56 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::union_numbers {
 
-double half(double x);
+double half(std::variant<double, Int> x);
 
 // L7: @dataclass
 // L8: class Vec:
 struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<double, Int> x{};
-    std::variant<double, Int> y{};
+    Any x{};
+    Any y{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<double, Int> x, std::variant<double, Int> y);
-    inline void init_fresh_(std::variant<double, Int> x, std::variant<double, Int> y)
+    void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
     {
-        this->x = py::stored_fresh<std::variant<double, Int>>(this, x);
-        this->y = py::stored_fresh<std::variant<double, Int>>(this, y);
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
     }
 
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
-
-    // (object.__str__: its __repr__)
-    str str_();
-
     // L12: def __add__(self, o: "Vec") -> "Vec":
-    Vec* operator+(Vec* o);
+    SNK_SMALL Vec* operator+(Any o);
 
-    // L15: def scale(self, k: int | float) -> "Vec":
-    Vec* scale(std::variant<double, Int> k);
+    template <class T> Vec* scale(T k);
 
     // L18: def grow(self) -> None:
     SNK_SMALL void grow();
 
     void trace_fields(py::Tracer& t) const;
 };
+// L15: def scale(self, k: int | float) -> "Vec":
+template <> inline Vec* Vec::scale<Int>(Int k)
+{
+    SNK_DEF("scale", 15, Vec*);
+
+    const py::call_level level_;  SNK_ROOTS(this, k, (Any) tmp_1);
+    // L16: return Vec(self.x * k, k * self.y)
+    Any tmp_1 = py::dyn::mul(this->x, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_DROP(k); SNK_CHECK(16); SNK_GC_WITH(tmp_2);
+    return py::init_fresh(py::make<Vec>(), tmp_1, tmp_2);
+}
+// L15: def scale(self, k: int | float) -> "Vec":
+template <> inline Vec* Vec::scale<double>(double k)
+{
+    SNK_DEF("scale", 15, Vec*);
+
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1);
+    // L16: return Vec(self.x * k, k * self.y)
+    Any tmp_1 = py::dyn::mul(this->x, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_CHECK(16); SNK_GC_WITH(tmp_2);
+    return py::init_fresh(py::make<Vec>(), tmp_1, tmp_2);
+}
 
 // L23: def ops(a: int | float, b: int | float) -> list[int | float]:
 list<std::variant<double, Int>> ops(std::variant<double, Int> a, std::variant<double, Int> b);
@@ -91,13 +116,13 @@ list<std::variant<double, Int>> ops(std::variant<double, Int> a, std::variant<do
 list<bool> tests(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L31: def total(xs: list[int | float]) -> int | float:
-std::variant<double, Int> total(list<std::variant<double, Int>> xs);
+std::variant<double, Int> total(Any xs);
 
 // L40: def main() -> None:
 void main();
 
 // L63: def half(x: float) -> float:
-SNK_SMALL double half(double x);
+SNK_SMALL double half(std::variant<double, Int> x);
 
 // union_numbers.py's top, which the initialisation runs.
 void snk_h_top();

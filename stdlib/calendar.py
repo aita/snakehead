@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Calendar printing functions
 
 Note when comparing these calendars to the ones printed by cal(1): By

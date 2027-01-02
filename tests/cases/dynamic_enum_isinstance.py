@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
 
 from enum import IntEnum, StrEnum, Enum

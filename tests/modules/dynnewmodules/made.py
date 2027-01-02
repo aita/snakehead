@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class M:
     def __new__(cls, *a):
         o = super().__new__(cls); o.made = a; return o

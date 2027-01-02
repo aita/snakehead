@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code: enumerate() counts past 64 bits, ranges near their ends, for over range(n) of an Any.
 
 

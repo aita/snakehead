@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 def gen():
     yield 1
 

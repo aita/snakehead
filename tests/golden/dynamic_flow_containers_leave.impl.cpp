@@ -26,7 +26,7 @@ namespace snk::dynamic_flow_containers_leave {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::dict, py::fn, py::list,
-        py::str;
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_flow_containers_leave.py";
 
@@ -426,6 +426,7 @@ void snk_h_top()
                     (Any) tmp_17, (Any) tmp_18, (Any) held136_2);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(6);
+    ::snk::_dyn_math::snk_h_init();  SNK_CHECK(7);
     dynamic_flow_containers_leave::mixed = py::stored_global<Any>(py::dyn::unbound());
             SNK_KEEP(v_obj);
     // L87: show((V(1) + 2.5).x)
@@ -444,7 +445,7 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
     Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1,
             py::box(list<Any>{py::box(py::init(py::make<V>(), py::box(Int(1)))), py::box(Int(2))}),
-            py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK_GC(88);
+            tuple_of<Any>(), py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK_GC(88);
     Any tmp_2 = py::dyn::getattr(site_x_1, reduce_1);  SNK_KEEP(tmp_2); SNK_CHECK(88);
     dynamic_flow_containers_leave::show(tmp_2);  SNK_CHECK(88); SNK_KEEP(s_obj);
     // L89: show((S(1) + 2).x)
@@ -462,7 +463,7 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(90);
     Any reduce_2 = ::snk::_dyn_functools::reduce(tmp_3,
             py::box(list<Any>{py::box(py::init(py::make<S>(), py::box(Int(1)))),
-            py::box(str("abc")), py::box(str("de"))}), py::dyn::omitted_value());
+            py::box(str("abc")), py::box(str("de"))}), tuple_of<Any>(), py::dyn::omitted_value());
             SNK_KEEP(reduce_2); SNK_CHECK_GC(90);
     Any tmp_4 = py::dyn::getattr(site_x_2, reduce_2);  SNK_KEEP(tmp_4); SNK_CHECK(90);
     dynamic_flow_containers_leave::show(tmp_4);  SNK_CHECK(90); SNK_KEEP(n_obj);
@@ -525,7 +526,8 @@ void snk_h_top()
     Any reduce_3 = ::snk::_dyn_functools::reduce(tmp_8,
             py::box(
             std::pair<Any, Any>{py::box(py::init(py::make<snk_h_type_T>(), py::box(Int(1)))),
-            py::box(Int(2))}), py::dyn::omitted_value());  SNK_KEEP(reduce_3); SNK_CHECK_GC(97);
+            py::box(Int(2))}), tuple_of<Any>(), py::dyn::omitted_value());
+            SNK_KEEP(reduce_3); SNK_CHECK_GC(97);
     Any tmp_9 = py::dyn::getattr(site_x_5, reduce_3);  SNK_KEEP(tmp_9); SNK_CHECK(97);
     dynamic_flow_containers_leave::show(tmp_9);  SNK_CHECK(97); SNK_KEEP(d_obj);
     // L98: show((D(1) + 2.5).x)
@@ -548,8 +550,8 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(100);
     list<Any> item_1 = py::unfilled<list<Any>>();
     SNK_REQUIRE(dynamic_flow_containers_leave::held.item("k", item_1), 100);  SNK_KEEP(item_1);
-    Any reduce_4 = ::snk::_dyn_functools::reduce(tmp_10, py::box(item_1), py::dyn::omitted_value());
-            SNK_KEEP(reduce_4); SNK_CHECK_GC(100);
+    Any reduce_4 = ::snk::_dyn_functools::reduce(tmp_10, py::box(item_1), tuple_of<Any>(),
+            py::dyn::omitted_value());  SNK_KEEP(reduce_4); SNK_CHECK_GC(100);
     Any tmp_11 = py::dyn::getattr(site_x_6, reduce_4);  SNK_KEEP(tmp_11); SNK_CHECK(100);
     dynamic_flow_containers_leave::show(tmp_11);  SNK_CHECK(100); SNK_KEEP(l_obj);
     // L101: show((L(1) + 2.5).x)
@@ -571,7 +573,7 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(104);
     Any reduce_5 = ::snk::_dyn_functools::reduce(tmp_12, dynamic_flow_containers_leave::box->xs,
-            py::dyn::omitted_value());  SNK_KEEP(reduce_5); SNK_CHECK_GC(104);
+            tuple_of<Any>(), py::dyn::omitted_value());  SNK_KEEP(reduce_5); SNK_CHECK_GC(104);
     Any tmp_13 = py::dyn::getattr(site_x_7, reduce_5);  SNK_KEEP(tmp_13); SNK_CHECK(104);
     dynamic_flow_containers_leave::show(tmp_13);  SNK_CHECK(104); SNK_KEEP(a_obj);
     // L105: show((A(1) + 2.5).x)

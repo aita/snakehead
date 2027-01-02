@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An Enum's member called name beside other values in a list, where the Enum itself is as in typed code
 from enum import Enum
 

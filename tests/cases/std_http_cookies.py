@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # http.cookies: cookies read, written and quoted, against CPython.
 from http import cookies
 

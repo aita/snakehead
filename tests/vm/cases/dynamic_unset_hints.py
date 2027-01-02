@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A local with a hint, and a def in a branch: the hint stays, also for typed code that is given the value, and a read that may come
 # before the local is set tests a flag (Semantic.Unset_locals), UnboundLocalError; in a closure, NameError.
 import io

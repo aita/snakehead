@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A dataclass below a class with a __match_args__ of its own: its fields by position.
 from dataclasses import dataclass
 class Base:

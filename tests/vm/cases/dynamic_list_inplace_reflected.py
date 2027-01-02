@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # xs += b and xs *= b of a list: b's __radd__ or __rmul__ is asked first, then the list itself, by b's __index__
 
 

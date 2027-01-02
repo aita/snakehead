@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Storing over a member of an Enum: the AttributeError, however its members are made.
 from enum import Enum, Flag, IntEnum
 class Plain(Enum):

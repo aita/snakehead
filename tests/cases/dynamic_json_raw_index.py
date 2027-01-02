@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """JSONDecoder.raw_decode() from an index anywhere: past the text's end, below zero and past what an index holds; and keys that
 a document has many of in few characters."""
 import json

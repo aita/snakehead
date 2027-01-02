@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A None that is written where a hint of dynamic code says another type: defaults, arguments, fields, keyword arguments.
 from __future__ import annotations
 from typing import Callable

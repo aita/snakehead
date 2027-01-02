@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names that hold an int or a str, or a few types more: a union, and dynamic code's operation where the union has none."""
 def f(n):
     if n > 0:

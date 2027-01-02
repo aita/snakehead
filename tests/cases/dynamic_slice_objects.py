@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Slices given to the methods of a class, isinstance(i, slice), and slice() objects as the index of a built-in sequence.
 class Vec:
     def __init__(self, xs): self.xs = list(xs)

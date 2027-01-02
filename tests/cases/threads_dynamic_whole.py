@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
 others, a dict is read as it is at one moment."""
 from threading import Event, Thread

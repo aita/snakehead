@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_scalar_or_none {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str;
+using py::Any, py::Int, py::Object, py::Optional;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -60,16 +60,16 @@ struct Held : Object {
     SNK_SMALL void init_(Any v);
 
     // L9: def an_int(self) -> int | None:
-    SNK_SMALL Optional<Int> an_int();
+    SNK_SMALL Any an_int();
 
     // L12: def a_float(self) -> float | None:
-    SNK_SMALL Optional<double> a_float();
+    SNK_SMALL Any a_float();
 
     // L15: def a_bool(self) -> bool | None:
-    SNK_SMALL Optional<bool> a_bool();
+    SNK_SMALL Any a_bool();
 
     // L18: def a_str(self) -> str | None:
-    SNK_SMALL Optional<str> a_str();
+    SNK_SMALL Any a_str();
 
     // L21: def at(self, i: int) -> int | None:
     SNK_SMALL Optional<Int> at(Int i);

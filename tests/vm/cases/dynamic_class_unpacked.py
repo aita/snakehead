@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """`A, B = 0, 1` and `A = B = 0` in a class body of dynamic code."""
 
 

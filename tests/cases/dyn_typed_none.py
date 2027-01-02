@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """None where a hint allows it and where it does not, stored by dynamic code into the dicts, sets, lists and tuples of typed code: typed
 code would call a method of it (docs/differences.md)"""
 from __future__ import annotations

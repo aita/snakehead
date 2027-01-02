@@ -68,29 +68,10 @@ def last_line(text: str) -> str:
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
-    "dyn_typed_dict_changes",   # a dict[str, int] that typed code takes from dynamic code: a TypeError (docs/design/typed-tables.md)
-    "dyn_typed_none",   # what VM_LINES has
 }
 
-# The lines that the VM prints otherwise than the C++ path does (corpus_test.KNOWN_STDOUT), by the VM's: a value of another type in a
-# dict[str, int | None] or a dict[str, str | None] is an error when typed code reads it, and a dict with tuples or typed dicts in it is no
-# dynamic code's yet
+# The lines that the VM prints otherwise than the C++ path does (corpus_test.KNOWN_STDOUT), by the VM's (none now)
 VM_LINES: dict[str, dict[str, str]] = {
-    "dyn_typed_none": {
-        "many refused": "many ((1, 2), {'k': (1, 2)})",
-        "key (1, 2)": "key refused",
-        "t refused": "t ((None, 2), 'none', (None, 2))",
-        "t animal refused": "t animal (2, 't')",
-        "i wrong x": "i wrong refused",
-        "i wrong update None": "i wrong update refused",
-        "i wrong update kw None": "i wrong update kw refused",
-        "i wrong ior None": "i wrong ior refused",
-        "i wrong setdefault x": "i wrong setdefault refused",
-        "i float 1.5": "i float refused",
-        "s wrong 1": "s wrong refused",
-        "di refused": "di ({'k': 6}, 7)",
-        "text refused": "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)",
-    },
 }
 
 
@@ -330,7 +311,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
 
 
 # Calls that raise, each with keyword arguments: what the VM holds of one when it leaves by a jump
-RAISING_PROGRAM = """# snakehead: dynamic
+RAISING_PROGRAM = """# snakehead: mode=python
 class A:
     def method_of_a_long_name(self, a, b, *, c=1):
         return a
@@ -418,7 +399,7 @@ def one_program_check(snakehead: Path, out: Path) -> int:
     """A VM with the instructions and natives of one program's image (runtime/vm/build.py --uses, as a
     board's firmware for a program is built) runs that image, and refuses at load, by its name, an
     instruction or a native of another's."""
-    programs = {"one": "# snakehead: dynamic\nimport math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\ndef f(v, x):\n    v.insert(0, x)\n    return v.pop() + v.copy().pop()\nprint(f([1, 2], 5))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
+    programs = {"one": "# snakehead: mode=python\nimport math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\ndef f(v, x):\n    v.insert(0, x)\n    return v.pop() + v.copy().pop()\nprint(f([1, 2], 5))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
                 "native": "import math\nx = 2.25\nprint(math.cos(x))\n"}
     uses = out / "one_uses.hpp"
     for name, text in programs.items():
@@ -482,8 +463,7 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     return 0
 
 
-TYPED_DICT_PROGRAM = """# snakehead: dynamic
-class A:
+TYPED_DICT_CLASS = """class A:
     def __init__(self) -> None:
         self.d: dict[KEY, VALUE] = {FIRST: ONE}
 
@@ -496,6 +476,10 @@ class A:
     @property
     def p(self) -> list[dict[KEY, VALUE]]:
         return [self.d]
+"""
+
+TYPED_DICT_PROGRAM = """# snakehead: mode=python
+from typed_dict_class import A
 
 
 def f(a):
@@ -522,15 +506,15 @@ change(A())
 
 
 def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
-    """A typed dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
+    """A typed module's dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
     a value of another type is a TypeError, at the latest where typed code reads it."""
     src = out / "typed_dict.py"
     for key, value, first, second, one, two in (("int", "int", "1", "2", "3", "4"), ("str", "int", "'a'", "'b'", "3", "-4"), ("str", "float", "'a'", "'b'", "1.5", "2.0"),
                                                 ("str", "bool", "'a'", "'b'", "True", "False"), ("bool", "str", "True", "False", "'x'", "'y'")):
-        text = TYPED_DICT_PROGRAM
-        for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
-            text = text.replace(name, given)
-        src.write_text(text)
+        for to, text in ((src, TYPED_DICT_PROGRAM), (out / "typed_dict_class.py", TYPED_DICT_CLASS)):
+            for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
+                text = text.replace(name, given)
+            to.write_text(text)
         r = subprocess.run([str(snakehead), "run", str(src), "--build-dir", str(out / "run")],
                            capture_output=True, text=True, env=env, timeout=300)
         want = f"{{{first}: {one}}}\n" * 2 + f"[{{{first}: {one}}}]\n{{{first}: {one}, {second}: {two}}} {two.strip(chr(39))}\nrefused\n"
@@ -556,7 +540,7 @@ def repl_sessions(cmd: list[str], env: dict[str, str], out: Path) -> int:
     sessions = re.split(r"^=== ", (ROOT / "tests" / "vm" / "repl_sessions.txt").read_text(), flags=re.M)[1:]
     for session in sessions:
         name, text = session.split("\n", 1)
-        typed = ["--typed"] if name.startswith("typed: ") else []
+        typed = ["--mode=snakehead"] if name.startswith("typed: ") else []
         vm = subprocess.run(cmd + typed, input=text, capture_output=True, text=True, cwd=out, env=env, timeout=600)
         py = subprocess.run([sys.executable, "-i", "-q", "-I"], input=text, capture_output=True, text=True, cwd=out, timeout=60)
         printed, errors = prompt_output(vm)
@@ -627,10 +611,18 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
         {"m3.py": "from enum import Enum\nclass E(Enum):\n    A = 1\ndef same(e: E) -> bool: return e == E.A\n"},
         ("import m3\ne = m3.E.A\nm3.same(e), m3.E.A is e\n%reload m3\nm3.same(m3.E.A), m3.E.A is e, m3.E(1) is m3.E.A\n", ["(True, True)", "(True, False, True)"]),
         # (modules as values: one that another module of the session read, asked for names it does not write)
-        {"m4.py": "# snakehead: dynamic\nimport math\nx = math\ndef get(): return math\n", "m5.py": "k = 1\ndef f(): return k\n"},
+        {"m4.py": "# snakehead: mode=python\nimport math\nx = math\ndef get(): return math\n", "m5.py": "k = 1\ndef f(): return k\n"},
         ("import m4, m5\ny = m4.x\ny.floor(2.5)\nm4.get().ceil(2.5), y is m4.get()\ny.gcd(4, 6)\nz = m5\nz.f(), z.k\n", ["2", "(3, True)", "2", "(1, 1)"]),
         {"m5.py": "k = 2\ndef f(): return k * 10\n"},
         ("%reload m5\nz.f(), z.k, y.floor(3.5)\n", ["(20, 2, 3)"]),
+        # (the modes: a module that says none is taken in the prompt's where the prompt imports it itself)
+        {"n1.py": "import n2\ndef f(n: int) -> int: return n\nxs: list[int] = []\ndef g(x: float) -> float: return n2.g(x)\n",
+         "n2.py": "def g(x: float) -> float: return x\ndef h(n: int) -> int: return n\n",
+         "n3.py": "# snakehead: mode=snakehead\ndef f(n: int) -> int: return n\nxs: list[int] = []\ndef g(x: float) -> float: return x\n"},
+        ("import n1, n3\nn1.f('a'), n1.g(1)\nn1.xs.append('b')\nn1.xs\nn3.g(2)\nn3.f('a')\nn3.xs.append('b')\nn3.f([1])\nimport n2\nn2.h('a')\n"
+         "x: int = 'a'\nx\n%mode\n%mode n1\n%mode n2\n%mode n3\n%mode math\n%mode none\n",
+         ["('a', 1.0)", "['b']", "2.0", "TypeError: expected int, got str", "TypeError: expected int, got str", "TypeError: expected int, got list", "TypeError: expected int, got str",
+          "'a'", "python", "n1: python", "n2: snakehead", "n3: snakehead", "math: of the standard library", "%mode: there is no module none"]),
     ]
     with tempfile.TemporaryDirectory() as d:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)
@@ -671,13 +663,13 @@ def twins() -> int:
         parts = [ROOT / "stdlib" / f"_dyn_{name}.py", ROOT / "stdlib" / f"_dyn_{name}_async.py"]
         tree = ast.parse("\n".join(p.read_text(encoding="utf-8") for p in parts if p.exists()))
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
+        if name == "functools":
+            defined |= {"WRAPPER_ASSIGNMENTS", "WRAPPER_UPDATES"}
         if name == "types":   # (whose names are types that the module finds, too)
             defined |= {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
         defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
         defined -= {"KeysView", "ValuesView", "ItemsView", "odict_keys", "odict_values", "odict_items"}   # (what keys() and the others give)
-        if name == "snakehead_complex":
-            defined -= {"number"}   # (for _dyn_cmath.py, not a name of the program's)
-        defined -= {"mappingproxy"}   # (what Pattern.groupindex gives)
+        defined -= {"mappingproxy", "complex_number"}   # (what Pattern.groupindex gives)
         if defined != names:
             print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
             bad += 1

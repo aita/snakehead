@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Sets in dynamic code: CPython's table, so CPython's order (docs/design/microcontroller.md 9.8).
 def main():
     s = {1, 2, 3}

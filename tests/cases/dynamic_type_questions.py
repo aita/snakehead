@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """isinstance(x, T), type(x) and built-in types as values, of every kind of x."""
 import collections
 import enum

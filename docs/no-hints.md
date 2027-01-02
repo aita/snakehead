@@ -99,12 +99,12 @@ Give the values different names, write the union (`setting: int | str = 80`), or
 
 ## Dynamic code
 
-A line `# snakehead: dynamic` among the first lines of a module, before its first statement, lets its
+A line `# snakehead: mode=python` among the first lines of a module, before its first statement, lets its
 names hold values of any type, as in CPython:
 
 <!-- from: examples/dynamic.py -->
 ```python
-# snakehead: dynamic
+# snakehead: mode=python
 
 
 def describe(value):
@@ -123,8 +123,8 @@ int: 80
 str: eighty
 ```
 
-To do the same without editing the file, give `--dynamic` to `check`, `build` or `run`. It applies to
-every module of your program. `--dynamic=NAME,...` takes the named modules only.
+To do the same without editing the file, give `--mode=python` to `check`, `build` or `run`. It applies to
+every module of your program that does not say its [mode](options.md#the-language-mode) itself.
 
 A name that has one type keeps it, and compiles as before. One that holds a few types, as `setting` does, is a union
 of them. Only a name for which no type is found becomes an `Any`, whose type is looked at while the program runs. `check --report=types` counts them:
@@ -142,22 +142,66 @@ Dynamic code is not all of Python either: `eval()` and `exec()` take a text that
 typed code has are not there yet ([Differences](differences.md#not-yet)).
 
 
-### Hints that say nothing
+### Hints in dynamic code
 
-CPython reads no hint as a program runs, so one that Snakehead cannot make a type of does no harm there. In dynamic code such a
-hint counts as none: of `n: range`, or `xs: Iterable[str]` of a field, the whole hint of that name is dropped, and its type is looked
-for, as that of a name without a hint. So it is where a name with a hint is given an `Any` that cannot be read as its type
-(`words: list[list[bytes]]`, given a list whose items' type only the run knows). One that the program contradicts (`-> int` of a function that can end without a value, `n: int = "a"`) is an error.
+CPython reads no hint as a program runs, and neither does dynamic code: `def f(x: float)` given an int keeps the int, `n: int = None` is fine, and
+a value of any type goes where a hint says another. The types are found as those of a program without hints, so a hint makes a program neither
+faster nor slower. What `if TYPE_CHECKING:` holds is left out, and so are type arguments (`Box[int]` is `Box`).
 
-In a program that loads modules while it runs, so does a hint of its dynamic code that says the items of a list (`rows: list[list[int]]`, `by: dict[str, list[int]]`) where such a module may get at that list: a `list[int]` would
-be a copy of the list that the module has. Inside a `Callable[[list[int]], int]` that list alone becomes an `Any`. The hint of a list that no loaded module can get at binds as in any program, and one that went still says what to
-expect: a list made there is stored by what its items are until another value goes in, and loops over it are as fast. Hints that name a type parameter (`list[T]`) stay, as does that of a name whose list a typed module is given and
-keeps; and all of them do where the program compiles with them alone.
+Two things read hints as the program runs, here as in CPython: `functools.singledispatch` (`@f.register` on a def whose first parameter has one), and
+a class that is made of its fields, a dataclass, a `NamedTuple` or a `TypedDict`. The hint of such a field is taken as a guess at its type, which makes it
+fast, and dropped where the program gives the field a value that is not shown to be of that type: the field then holds any value.
+`snakehead check --report=types` names each one that was dropped.
 
-Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
-TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.
+Where a Protocol of a typed module is asked for (the `write(self, s: str) -> int` of what `snakehead.log` writes to), the methods of the class given
+keep their hints, as it is by them that the class fits; not one with a `float` in them.
 
-Some programs run although a type checker refuses their hints. Dynamic code takes them where the value decides:
+`Final` and `@final` hold no one to anything either; a frozen dataclass is frozen. A fixed width (`x: i32`) is the one hint that would change what is
+computed, so it is an error here.
+
+**Typed code goes by the hints of a dynamic module that it uses.** In the module they are comments; what typed code gets of a function, a method, an
+attribute or a variable there has the type that the hint says, and is tested as it comes:
+
+```python
+# lib.py
+# snakehead: mode=python
+def parse(text: str) -> int:
+    return int(text) if text.isdigit() else text
+```
+
+```python
+# app.py
+import lib
+
+print(lib.parse("3") + 1)      # 4
+print(lib.parse("three") + 1)  # TypeError: expected int, got str
+```
+
+Without a hint it is an `Any`, which typed code narrows first.
+
+The other way, a value that dynamic code gives to a hint of typed code is tested there. Where it is known before the run that it does not fit
+(`lib.typed("a")` of a `def typed(n: int)`), that is the warning `always-raises`, and a `TypeError` when it runs.
+
+**Hints of dynamic code still bind, for now**, where typed code needs them to know what something is: a generic class or function of the dynamic module
+(`Box[int]`), a method that a typed class overrides, a decorator or a class attribute that typed code uses. If the program does not compile without
+them, the hints of the names that typed code uses bind, and every other stays a comment, in the same module too. These bind then:
+
+- a class that typed code names (`lib.Box`, `from lib import Box`): its type parameters, bases, fields and methods;
+- a function that it names and that has type parameters, a decorator, or `Callable`, `TypeIs`, `TypeGuard` or `Self` in its hints;
+- what the hints, bases and decorators of those name in turn, also where it is from another module in python mode;
+- if that is not enough, every other function and variable that typed code names.
+
+They all bind in a program that a host calls, whose C++ has their types. A hint that Snakehead
+cannot make a type of (`n: range`) counts as none there, and so does that of a name given an `Any` that cannot be read as its type
+(`words: list[list[bytes]]`, given a list whose items' type only the run knows). Any other keeps its meaning: `x: float` converts an int, one that the
+program contradicts (`n: int = "a"`) is an error, and a value of another type that only the run shows is a TypeError.
+
+In a program that loads modules while it runs, a hint that binds and says the items of a list (`rows: list[list[int]]`, `by: dict[str, list[int]]`) counts as none
+too where such a module may get at that list: a `list[int]` would be a copy of the list that the module has. Inside a `Callable[[list[int]], int]` that list alone becomes an `Any`.
+One that went still says what to expect: a list made there is stored by what its items are until another value goes in, and loops over it are as fast. Hints that name a type
+parameter (`list[T]`) stay, as does that of a name whose list a typed module is given and keeps; and all of them do where the program compiles with them alone.
+
+Some programs run although a type checker refuses their hints. Where hints bind, dynamic code takes these, and the value decides:
 
 - a `T | None` given where a hint says `T`: the hint is read as `T | None`, also the `T` of a `Callable[[T], None]`, a `list[T]` or a `tuple[T, int]`. A None passes, and what is done with it raises
   what CPython raises (`'NoneType' object has no attribute 'n'`), or nothing. So it is where a value comes of which nothing is known (`json.loads()`). So is a `None` that is written there: `def f(p: P = None)`, `self.p: P = None`, `f(None)`, `return None`;
@@ -182,7 +226,7 @@ program that most of them come from (`most types are lost here, 25 of the 62 Any
 
    <!-- from: examples/dynamic_warned.py -->
    ```python
-   # snakehead: dynamic, untyped-warnings=warn
+   # snakehead: mode=python, untyped-warnings=warn
    import json
 
    setting = json.loads("80")
@@ -195,9 +239,8 @@ program that most of them come from (`most types are lost here, 25 of the 62 Any
      hint: write its type, `setting: T`, or Any for T where any value is meant
    ```
 
-3. **Write a hint where it helps most**, on a parameter above all: what is computed from it often gets its
-   type back. A hint is kept: a value that cannot fit it is an error when you compile (`expected int, got str`), one
-   that may not is a `TypeError` when it runs. Where a value of any type is meant, write `Any`.
+3. **Write the hints, and take the marker out, where speed matters**: in typed code a hint binds, and everything it says is fast. In dynamic code a
+   hint says nothing, but one on a dataclass's field helps.
 4. **Build with `--release`** before you time anything. The default `dev` build is not optimised.
 
 `--pedantic` turns the `untyped` warning into an error, and also reports an `Any` that is used before its

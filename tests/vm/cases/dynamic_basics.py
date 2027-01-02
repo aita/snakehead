@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code (docs/design/microcontroller.md, 9.8): unannotated names are Any, used without
 # narrowing; each operation is checked when it runs, with CPython's results and errors.
 

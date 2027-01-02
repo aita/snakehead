@@ -1181,10 +1181,10 @@ text_in_list reads (dynamic): C_text_in_list_reads: heap (it escapes: stored in 
 text_in_list reads (dynamic): C_text_in_list_reads: heap (it escapes: stored in a literal at line 50)
 text_in_dataclass keeps (dynamic): C_text_in_dataclass_keeps: heap (it escapes: passed to D_text_in_dataclass_keeps(), which keeps it at line 54)
 text_in_dataclass keeps (dynamic): C_text_in_dataclass_keeps: frame
-text_in_dataclass keeps (dynamic): D_text_in_dataclass_keeps: frame
+text_in_dataclass keeps (dynamic): D_text_in_dataclass_keeps: heap (it escapes: passed to a built-in at line 54)
 text_in_dataclass reads (dynamic): C_text_in_dataclass_reads: heap (it escapes: passed to D_text_in_dataclass_reads(), which keeps it at line 54)
 text_in_dataclass reads (dynamic): C_text_in_dataclass_reads: frame
-text_in_dataclass reads (dynamic): D_text_in_dataclass_reads: frame
+text_in_dataclass reads (dynamic): D_text_in_dataclass_reads: heap (it escapes: passed to a built-in at line 54)
 sorted_key keeps (dynamic): N: heap (it escapes: stored in a literal at line 47)
 sorted_key reads (dynamic): N: heap (it escapes: stored in a literal at line 47)
 sorted_less keeps (dynamic): C_sorted_less_keeps: heap (it escapes: stored in a literal at line 50)

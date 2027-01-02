@@ -982,7 +982,7 @@ void f()
                 }(),
                 [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                  return f(a[0], a[1]); });  SNK_KEEP(tmp_43); SNK_CHECK_GC(115);
-        ::snk::_dyn_functools::reduce(tmp_43, h, py::dyn::omitted_value());
+        ::snk::_dyn_functools::reduce(tmp_43, h, tuple_of<Any>(), py::dyn::omitted_value());
                 SNK_DROP(tmp_43); SNK_CHECK_GC(115);
     } SNK_EXCEPT(ZeroDivisionError) {
         dynamic_itertools_of_generators::show("reduce", h, Any());  SNK_CHECK_GC(117);

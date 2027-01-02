@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """a = b = (1, x) without hints: one tuple, whatever takes it."""
 
 

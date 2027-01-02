@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -16,19 +17,18 @@ import snakehead;
 namespace snk::dynamic_hints_functions {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
 
 }  // namespace snk::dynamic_hints_functions
 
 export namespace snk::dynamic_hints_functions {
-
-inline constexpr const char* snk_file_ = "dynamic_hints_functions.py";
 
 // L8: class A:
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
+    Any dyn_attrs_{};
 
     // L9: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -41,6 +41,7 @@ struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str s{};
+    Any dyn_attrs_{};
 
     // L14: def __init__(self, s: str) -> None:
     SNK_SMALL void init_(str s);
@@ -52,11 +53,11 @@ struct B : Object {
 struct Task : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any fn{};
-    Any data{};
+    py::fn<Int(Int, std::variant<A*, B*>)> fn{};
+    std::variant<A*, B*> data{};
 
     // L19: def __init__(self, fn, data):
-    SNK_SMALL void init_(Any fn, Any data);
+    SNK_SMALL void init_(py::fn<Int(Int, std::variant<A*, B*>)> fn, std::variant<A*, B*> data);
 
     // L23: def run(self, x: int) -> int:
     SNK_SMALL Int run(Int x);
@@ -67,16 +68,16 @@ struct Task : Object {
 struct Sched;
 
 // L36: def fn(x: int, d: A) -> int:
-struct fn_closure_15 {
+struct fn_closure_3 {
     Sched* self_;
-    Int operator()(Int x, A* d);
+    Int operator()(Int x, std::variant<A*, B*> d);
     void trace_fields(py::Tracer& t) const;
 };
 
 // L44: def fn(x: int, d: B) -> int:
-struct fn_closure_16 {
+struct fn_closure_4 {
     Sched* self_;
-    Int operator()(Int x, B* d);
+    Int operator()(Int x, std::variant<A*, B*> d);
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -90,7 +91,8 @@ struct Sched : Object {
     // L28: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    template <class T> void make(T data, Any fn);
+    // L32: def make(self, data, fn) -> None:
+    SNK_SMALL void make(std::variant<A*, B*> data, py::fn<Int(Int, std::variant<A*, B*>)> fn);
 
     // L35: def make_a(self) -> None:
     void make_a();
@@ -158,53 +160,19 @@ struct Keeper : Object {
 };
 
 // L121: class Shelf[T]:
-template <class T>
 struct Shelf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items = snakehead::unfilled<snakehead::list<T>>();
+    list<Int> items = py::unfilled<list<Int>>();
 
     // L122: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L125: def each(self, fn: Callable[[T], None]) -> None:
-    void each(py::fn<void(T)> fn);
+    void each(py::fn<std::variant<Int, str, std::monostate>(Int)> fn);
 
     void trace_fields(py::Tracer& t) const;
 };
-
-// L122: def __init__(self) -> None:
-template <class T> SNK_SMALL void Shelf<T>::init_()
-{
-    SNK_DEF("__init__", 122, void);
-
-    this->items = py::stored<list<T>>(this, list<T>::to_fill());
-}
-
-// L125: def each(self, fn: Callable[[T], None]) -> None:
-template <class T> void Shelf<T>::each(py::fn<void(T)> fn)
-{
-    SNK_DEF("each", 125, void);
-
-    {
-        auto&& held = this->items;
-                SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held); SNK_KEEP(held);
-        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(126);
-            fn(x);  SNK_CHECK(127);
-        }
-    }
-}
-
-template <class T> void Shelf<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->items);
-}
-
-template <class T> const py::GcType Shelf<T>::gc_type{sizeof(Shelf<T>), &py::trace_object<Shelf<T>>,
-        nullptr, false, 0, &Shelf<T>::descriptor};
-template <class T> const py::Descriptor Shelf<T>::descriptor{"Shelf", nullptr, &Shelf<T>::gc_type,
-        "__main__", py::type_id("__main__", "Shelf"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Shelf<T>>};
 
 // L130: class Table:
 struct Table : Object {
@@ -216,7 +184,7 @@ struct Table : Object {
     SNK_SMALL void init_();
 
     // L134: def remove(self, k: int) -> str | None:
-    SNK_SMALL Optional<str> remove(Int k);
+    SNK_SMALL std::variant<Int, str, std::monostate> remove(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -229,49 +197,19 @@ inline bool snk_h_set_t{};
 inline list<Keeper*> ks = list<Keeper*>::of_object(nullptr);
 inline Keeper* bad{};
 inline Table* table{};
-inline Shelf<Int>* b{};
+inline Shelf* b{};
 inline list<Int> seen = list<Int>::of_object(nullptr);
-// L32: def make(self, data, fn) -> None:
-template <> inline void Sched::make<A*>(A* data, Any fn)
-{
-    SNK_DEF("make", 32, void);
-
-    this->tasks.append(py::init(py::make<Task>(), fn, py::box(data)));  SNK_GC_WITH(this);
-}
-// L32: def make(self, data, fn) -> None:
-template <> inline void Sched::make<B*>(B* data, Any fn)
-{
-    SNK_DEF("make", 32, void);
-
-    this->tasks.append(py::init(py::make<Task>(), fn, py::box(data)));  SNK_GC_WITH(this);
-}
 
 // L88: def cat(n: int, c: Cat) -> int:
-SNK_SMALL Int cat(Int n, Cat* c);
+SNK_SMALL Int cat(Int n, Base* c);
 
 // L93: def dog(n: int, d: Dog) -> int:
-SNK_SMALL Int dog(Int n, Dog* d);
+SNK_SMALL Int dog(Int n, Base* d);
 
 // L99: def inner(n: int, d: Dog) -> int:
-struct inner_closure_12 {
+struct inner_closure_2 {
     static constexpr bool made_anew = true;
-    Int operator()(Int n, Dog* d);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L102: nner
-struct lambda_closure_13 {
-    py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called;
-    Int operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L102: inner
-struct lambda_closure_14 {
-    static constexpr bool made_anew = true;
-    py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called);
+    Int operator()(Int n, Base* d);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -283,100 +221,20 @@ Keeper* one();
 SNK_SMALL Base* pick(Int i);
 
 // L151: def shown(x: int) -> int:
-SNK_SMALL Int shown(Int x);
-
-// L105: at
-struct lambda_closure_0 {
-    py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called;
-    Int operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L105: cat
-struct lambda_closure_1 {
-    static constexpr bool made_anew = true;
-    py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L105: og
-struct lambda_closure_2 {
-    py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called;
-    Int operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L105: dog
-struct lambda_closure_3 {
-    static constexpr bool made_anew = true;
-    py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L114: at
-struct lambda_closure_4 {
-    py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called;
-    Int operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L114: cat
-struct lambda_closure_5 {
-    static constexpr bool made_anew = true;
-    py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L143: able.remove
-struct lambda_closure_6 {
-    py::fn<Optional<str>(Int)> snk_u_ZuZusnakehead_called;
-    void operator()(Int snk_u_ZuZusnakehead_a0);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L143: table.remove
-struct lambda_closure_7 {
-    static constexpr bool made_anew = true;
-    py::fn<void(Int)> operator()(py::fn<Optional<str>(Int)> snk_u_ZuZusnakehead_called);
-
-    void trace_fields(py::Tracer&) const;
-};
+SNK_SMALL std::variant<Int, str, std::monostate> shown(Int x);
 
 // L146: lambda x:
-struct lambda_closure_8 {
+struct lambda_closure_0 {
     static constexpr bool made_anew = true;
-    void operator()(Int x);
+    std::variant<Int, str, std::monostate> operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L147: lambda x:
-struct lambda_closure_9 {
+struct lambda_closure_1 {
     static constexpr bool made_anew = true;
-    void operator()(Int x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L156: hown
-struct lambda_closure_10 {
-    py::fn<Int(Int)> snk_u_ZuZusnakehead_called;
-    void operator()(Int snk_u_ZuZusnakehead_a0);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L156: shown
-struct lambda_closure_11 {
-    static constexpr bool made_anew = true;
-    py::fn<void(Int)> operator()(py::fn<Int(Int)> snk_u_ZuZusnakehead_called);
+    std::variant<Int, str, std::monostate> operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };

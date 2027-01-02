@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method call and four field accesses: p.step(i & 3), n times."""
 import sys
 import time

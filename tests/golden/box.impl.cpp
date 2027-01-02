@@ -8,9 +8,6 @@
 module;
 
 #include <cstdint>
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module box;
@@ -20,60 +17,137 @@ import snakehead;
 namespace snk::box {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::ValueError, py::list, py::str;
 
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 8, void);
 
-    this->_level = py::stored<Optional<str>>(this, Optional<str>{py::some, "a"});
-    this->stores = 0;
+    this->_level = py::stored<Any>(this, py::box(str("a")));
+    this->stores = py::stored<Any>(this, py::box(Int(0)));
     this->anything = py::stored<Any>(this, Any());
 }
 
 // L14: def level(self) -> str | None:
-Optional<str> Box::level()
+Any Box::level()
 {
     return this->_level;
 }
 
 // L18: def level(self, value: str | None) -> None:
-void Box::snk_h_set_level(Optional<str> value)
+void Box::snk_h_set_level(Any value)
 {
-    SNK_DEF("level", 18, void);
-
-    if (value == "bad") {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(value, py::box(str("bad")), is_2))
+                break;
+            if (is_2) {
+                break;
+            }
+            const Any stores_2 = this->stores;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(stores_2, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(1);
+            py::quick_store<Any>(this, this->stores, py::box(real_4));
+            py::quick_store<Any>(this, this->_level, value);
+            return;
+        }
+        while (true) {
+            bool is_3 = false;
+            if (!py::dyn::quick_eq(value, py::box(str("bad")), is_3))
+                break;
+            if (is_3) {
+                break;
+            }
+            const Any stores_3 = this->stores;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(stores_3, py::box(Int(1)), sum_1))
+                break;
+            py::quick_store<Any>(this, this->stores, sum_1);
+            py::quick_store<Any>(this, this->_level, value);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"level", snk_file_, 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, value, (Any) aug_item21_8);
+    // L19: if value == "bad":
+    //          raise ValueError("no such level")
+    bool tmp_1 = py::dyn::eq(value, py::box(str("bad")));  SNK_CHECK_GC(19);
+    if (tmp_1) {
         // L20: raise ValueError("no such level")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no such level"))), 20);
     }
-    this->stores += 1;
-    this->_level = py::stored<Optional<str>>(this, value);
+    Any aug_item21_8 = this->stores;  SNK_KEEP(aug_item21_8);
+    aug_item21_8 = py::dyn::iadd(aug_item21_8, py::box(Int(1)));
+            SNK_KEEP(aug_item21_8); SNK_CHECK_GC(21);
+    this->stores = py::stored<Any>(this, aug_item21_8);
+    this->_level = py::stored<Any>(this, value);
 }
 
 // L25: def fixed(self) -> int:
-SNK_SMALL Int Box::fixed()
+SNK_SMALL Any Box::fixed()
 {
-    return 5;
+    SNK_DEF("fixed", 25, Any);
+
+    return py::box(Int(5));
 }
 
 // L31: def level(self) -> str | None:
-SNK_SMALL Optional<str> Loud::level()
+SNK_SMALL Any Loud::level()
 {
-    SNK_DEF("level", 31, Optional<str>);  SNK_ROOTS(this);
+    SNK_DEF("level", 31, Any);
 
-    return Optional<str>{py::some, "loud " + str(box::union_text_(this->_level))};
+    const py::call_level level_;  SNK_ROOTS(this);
+    // L32: return "loud " + str(self._level)
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->_level));
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
+    return py::box("loud " + tmp_1);
 }
 
 // L35: def level(self, value: str | None) -> None:
-SNK_SMALL void Loud::snk_h_set_level(Optional<str> value)
+SNK_SMALL void Loud::snk_h_set_level(Any value)
 {
-    this->stores += 10;
-    this->_level = py::stored<Optional<str>>(this, value);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any stores_2 = this->stores;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(stores_2, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(10);
+            py::quick_store<Any>(this, this->stores, py::box(real_4));
+            py::quick_store<Any>(this, this->_level, value);
+            return;
+        }
+        while (true) {
+            const Any stores_3 = this->stores;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(stores_3, py::box(Int(10)), sum_1))
+                break;
+            py::quick_store<Any>(this, this->stores, sum_1);
+            py::quick_store<Any>(this, this->_level, value);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"level", snk_file_, 35};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    const py::call_level level_;
+    Any aug_item36_8 = this->stores;  SNK_ROOTS(this, value, aug_item36_8);
+    aug_item36_8 = py::dyn::iadd(aug_item36_8, py::box(Int(10)));
+            SNK_KEEP(aug_item36_8); SNK_CHECK_GC(36);
+    this->stores = py::stored<Any>(this, aug_item36_8);
+    this->_level = py::stored<Any>(this, value);
 }
 
 // L48: def row(n: int) -> Any:
-Any row(Int n)
+Any row(Any n)
 {
     SNK_DEF("row", 48, Any);
 
@@ -81,12 +155,16 @@ Any row(Int n)
     // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
     list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
-    Int i_to_1 = n;
+            SNK_ROOTS(n, comp, i_from_1, (Any) tmp_1, (Int) tmp_2, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(49);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -97,8 +175,8 @@ Any row(Int n)
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
                 value_1 = py::box(i_big_1 * i_big_1);
             } else {
-                str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(49);
-                value_1 = py::box(tmp_1);
+                str tmp_3 = py::to_str(i_big_1);  SNK_CHECK(49);
+                value_1 = py::box(tmp_3);
             }
             comp.append(value_1);  SNK_CHECK(49);
         }
@@ -112,9 +190,9 @@ Any row(Int n)
             }
         }
     }
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
-            SNK_DROP(n, comp); SNK_CHECK(49); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
+            SNK_DROP(n, comp, tmp_1); SNK_CHECK(49); SNK_GC_WITH(tmp_4);
+    return tmp_4;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -145,13 +223,8 @@ const py::Descriptor Loud::descriptor{"box.Loud", &Box::descriptor, &Loud::gc_ty
         py::object_offset_of<Loud>, 1, py::ancestors<Box>};
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"_level", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->_level); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
-        static_cast<Box*>(o)->_level = py::stored<Optional<str>>(o, x); }, true},
-    {"stores", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->stores); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Box*>(o)->stores = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("_level", [](Object* o) -> Any* { return &static_cast<Box*>(o)->_level; }),
+    py::dyn::any_field("stores", [](Object* o) -> Any* { return &static_cast<Box*>(o)->stores; }),
     py::dyn::any_field("anything",
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->anything; }),
 };
@@ -161,12 +234,11 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::Field snk_dyn_Box_attrs_[] = {
-    {"level", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->level()); },
+    {"level", [](Object* o) -> Any { return static_cast<Box*>(o)->level(); },
         &py::dyn::property_set, false, nullptr, nullptr,
-        [](Object* o, const Any& v) { const auto x_ =
-        py::dyn::to_union<Optional<str>>(v, "str | None");
+        [](Object* o, const Any& v) { const auto x_ = v;
         if (!py::raised()) static_cast<Box*>(o)->snk_h_set_level(x_); }},
-    {"fixed", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->fixed()); },
+    {"fixed", [](Object* o) -> Any { return static_cast<Box*>(o)->fixed(); },
         &py::dyn::property_set},
 };
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
@@ -178,10 +250,9 @@ static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
 static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 // the names of class Loud for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Loud_attrs_[] = {
-    {"level", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Loud*>(o)->level()); },
+    {"level", [](Object* o) -> Any { return static_cast<Loud*>(o)->level(); },
         &py::dyn::property_set, false, nullptr, nullptr,
-        [](Object* o, const Any& v) { const auto x_ =
-        py::dyn::to_union<Optional<str>>(v, "str | None");
+        [](Object* o, const Any& v) { const auto x_ = v;
         if (!py::raised()) static_cast<Loud*>(o)->snk_h_set_level(x_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, nullptr, 0,

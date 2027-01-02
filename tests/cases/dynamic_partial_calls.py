@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
 
 import functools

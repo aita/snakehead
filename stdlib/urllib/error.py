@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Exception classes raised by urllib.
 
 The base exception class is URLError, which inherits from OSError.  It

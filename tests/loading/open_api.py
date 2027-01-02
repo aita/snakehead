@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+# snakehead: mode=python
 """Containers with a hint and without one, which a loaded module puts other things in (plugins/open_all.py)."""
 from dataclasses import dataclass, field
 
@@ -38,6 +39,15 @@ store = Store()
 
 def total(xs: list[int]) -> int:
     return len(xs)
+
+
+def doubled(x: int) -> int:
+    return x * 2
+
+
+class Later:
+    def __init__(self, n: int = None) -> None:
+        self.n: int = n
 
 
 def show() -> None:

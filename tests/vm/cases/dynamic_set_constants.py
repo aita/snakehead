@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Equal set constants of a module are one object in CPython, whose order each of them shows.
 def f():
     print({17, 9, 1})

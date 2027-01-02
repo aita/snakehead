@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pedantic_test: --config=lints.unchecked-any="warn"
 # pedantic_test: --config=lints.unchecked-any="off"
 # pedantic_test: --config=lints.untyped="off" --config=lints.unchecked-any="warn"

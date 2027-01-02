@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A tuple in a field that is read through a name of any type: one object, however often it is read.
 
 

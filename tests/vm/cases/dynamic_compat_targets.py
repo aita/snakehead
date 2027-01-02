@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # x[k] op= v and x.f op= v: the container and the key are evaluated once, before v, and v may bind
 # their names again
 class Box:

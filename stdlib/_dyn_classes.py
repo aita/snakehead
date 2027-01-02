@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What dynamic code asks of classes: C.__mro__, C.mro(), C.__bases__, C.__base__, C.__subclasses__(), a class's __dict__ and dir().
 
 A module of a program that asks such a thing says of each class, after its statement, what was written there

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """What xml.etree.ElementTree's iterparse() gives, and the events that a pull parser holds: classes of its own that a program
 meets without a name for them in that module.
 

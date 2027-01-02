@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 import kinds  # a typed module, whose Enums dynamic code holds, passes and gets back
 from kinds import Color, Level, Tag, Own, Box, all_colors, pair, count, opt, level, tag, text, is_color, back, apply
 c = Color.RED

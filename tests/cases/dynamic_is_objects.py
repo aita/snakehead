@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`is` and `is not` of two values of no known type: an object of a class is itself alone, whatever the other
 is, and a function, None, a bool and the lists of the program are as CPython has them."""
 

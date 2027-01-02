@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # `or` and `and` inside each other, 40 deep, in dynamic code, where each is statements of its own: the walk for what an
 # exception's text shows meets each once (it took 2**n steps, as soon as a value of the program may be any object).
 def pick(s):

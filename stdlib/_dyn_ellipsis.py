@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The built-in Ellipsis of dynamic code: a module that has `...` as a value imports it from here (Syntax.Small_forms)."""
 
 

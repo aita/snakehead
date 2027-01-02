@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Marked as dynamic code, though it is an ordinary module as well (shares_app.py)."""
 
 

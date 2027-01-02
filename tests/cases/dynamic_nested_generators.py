@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Generators made by a def inside a function: what they yield is inferred as a module's generator's is, and the ones of which
 # it is not (sent values, a result, several types) are as before.
 

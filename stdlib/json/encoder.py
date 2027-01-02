@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Implementation of JSONEncoder
 
 Plain values (None, bools, ints, floats, strs, lists and dicts of str keys) are encoded by

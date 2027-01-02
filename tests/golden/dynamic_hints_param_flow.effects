@@ -1,13 +1,29 @@
 Cell.__init__: noraise; noalloc
 Cell.get: noraise; noalloc
 Cell.swap: noraise; noalloc
+Cell$901.__init__: noraise; noalloc
+Cell$901.get: noraise; noalloc
+Cell$901.swap: noraise; noalloc
+Cell$902.__init__: noraise; noalloc
+Cell$902.get: noraise; noalloc
+Cell$902.swap: noraise; noalloc
+Cell$903.__init__: noraise; noalloc
+Cell$903.get: noraise; noalloc
+Cell$903.swap: noraise; noalloc
+Cell$904.__init__: noraise; noalloc
+Cell$904.get: noraise; noalloc
+Cell$904.swap: noraise; noalloc
 Left.__init__: noraise; noalloc
 Left.rank: noraise; may allocate: line 26 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Right.__init__: noraise; noalloc
 Right.rank: noraise; noalloc
 Loose.rank: noraise; noalloc
 Best.__init__: noraise; noalloc
-Best.offer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 runs a dynamic operation, which may do anything
+Best.offer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 calls Left.rank, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 26)
+Best$901.__init__: noraise; noalloc
+Best$901.offer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 48 runs a dynamic operation, which may do anything
+Best$902.__init__: noraise; noalloc
+Best$902.offer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 50 runs a dynamic operation, which may do anything
 fill: noraise; may allocate: line 61 allocates a Left object (it escapes: stored in a module variable at line 61)
 is_nothing: noraise; noalloc
 is_later: noraise; noalloc

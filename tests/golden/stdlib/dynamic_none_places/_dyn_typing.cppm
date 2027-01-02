@@ -7,10 +7,6 @@
 //
 // typing for dynamic code: TypeVar(), whose value only hints name
 //         (compiler/ocaml/src/syntax/twins.ml).
-module;
-
-#include "snakehead/check.hpp"
-
 export module _dyn_typing;
 
 import snakehead;
@@ -18,29 +14,5 @@ import snakehead;
 namespace snk::_dyn_typing {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str, py::tuple_of;
-
-}  // namespace snk::_dyn_typing
-
-export namespace snk::_dyn_typing {
-
-// L6: class TypeVar:
-struct TypeVar : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any snk_u_ZuZuname_Zu{};
-    Any dyn_attrs_{};
-
-    // L7: def __init__(self, name, *constraints, bound=None, covariant=False, contravariant=False,
-    //         infer_variance=False, default=None):
-    SNK_SMALL void init_(Any name, tuple_of<Any> _dyn_constraints, Any bound = Any(),
-            Any covariant = py::box(false), Any contravariant = py::box(false),
-            Any infer_variance = py::box(false), Any default_ = Any());
-
-    // L10: def __repr__(self):
-    SNK_SMALL str repr_();
-
-    void trace_fields(py::Tracer& t) const;
-};
 
 }  // namespace snk::_dyn_typing

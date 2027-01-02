@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """vars() of an object without hints: its attributes in the order they were first set."""
 class Base:
     def __init__(self, k):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code: defaults made when the def runs, built-in functions as values, methods that take other
 # parameters than those they override, super() with *args and **kwargs, a field set again below.
 S = object()

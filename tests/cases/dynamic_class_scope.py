@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What a comprehension or a lambda in a class body reads is the module's name, not the class's.
 from enum import Enum
 x = "g"

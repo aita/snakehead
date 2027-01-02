@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # next() of a generator expression, with a value for none and without.
 class T:
     def __init__(self, xs): self.xs = xs

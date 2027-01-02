@@ -15,14 +15,12 @@ module;
 export module dynamic_none_kinds;
 
 import snakehead;
-import _dyn_typing;
 import _enum;
 
 namespace snk::dynamic_none_kinds {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::fn, py::list,
-        py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -87,22 +85,23 @@ inline std::pair<Int, Optional<str>> as_tuple_(const NT* o) { return {o->a, o->b
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any m{};
+    dict<str, Optional<Int>> m = py::unfilled<dict<str, Optional<Int>>>();
     Optional<Int> al{};
     Optional<str> a{};
     Optional<Int> o{};
-    std::variant<double, Int, std::monostate> u{};
+    Optional<double> u{};
     Optional<std::pair<Int, str>> t{};
-    py::member<Color> e{};
-    fn<void(Int)> cb{};
+    Any e{};
+    Any cb{};
 
     // L23: def __init__(self, m: dict[str, int] = None, al: Alias = None, a: Any = None, o: object
     //         = None, u: Num = None, t: tuple[int, str] = None,) -> None:
-    void init_(Optional<dict<str, Int>> m = Optional<dict<str, Int>>{py::nothing},
+    SNK_SMALL void init_(Optional<dict<str, Optional<Int>>> m =
+            Optional<dict<str, Optional<Int>>>{py::nothing},
             Optional<Int> al = Optional<Int>{py::nothing},
-            Optional<str> a = Optional<str>{py::nothing}, Any o = Any(),
-            std::variant<double, Int, std::monostate> u =
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+            Optional<str> a = Optional<str>{py::nothing},
+            Optional<Int> o = Optional<Int>{py::nothing},
+            Optional<double> u = Optional<double>{py::nothing},
             Optional<std::pair<Int, str>> t = Optional<std::pair<Int, str>>{py::nothing});
 
     // L41: def add(self, k: str = None, **more: int) -> A:
@@ -114,13 +113,10 @@ struct A : Object {
 inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_NTZd_Zufields{};
-inline ::snk::_dyn_typing::TypeVar* T{};
 inline Color* snk_u_Zudyncls_ColorZd_RED{};
 inline bool snk_h_set_Zudyncls_ColorZd_RED{};
 inline A* a{};
-inline bool snk_h_set_a{};
 inline A* b{};
-inline bool snk_h_set_b{};
 inline Optional<Int> best = Optional<Int>{std::monostate{}};
 inline Int v{};
 inline bool snk_h_set_v{};
@@ -151,37 +147,12 @@ struct gen final : Generator<Optional<Int>, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L59: async def co(n: int = None) -> int:
-// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where
-//         next() resumes.
-struct co final : Generator<py::Awaitable*, py::NoneType, Optional<Int>> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    Optional<Int> n;
-
-    explicit co(Optional<Int> n = Optional<Int>{py::nothing});
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(py::Awaitable*& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(py::Awaitable*& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(py::Awaitable*& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
 // L48: def first(xs: list[T], default: T = None) -> T:
-Any first(Any xs, std::variant<double, Int, std::monostate> default_ =
-        std::variant<double, Int, std::monostate>{std::in_place_index<2>});
+std::variant<Int, str, std::monostate> first(Any xs,
+        Optional<Int> default_ = Optional<Int>{py::nothing});
 
 // L73: def rec(n: int, acc: list[int] = None) -> list[int]:
-list<Int> rec(Int n, Optional<list<Int>> acc = Optional<list<Int>>{py::nothing});
+Optional<list<Int>> rec(Int n, Optional<list<Int>> acc = Optional<list<Int>>{py::nothing});
 
 // L85: def find(d: dict[str, int], k: str = None) -> int:
 Optional<Int> find(dict<str, Int> d, Optional<str> k = Optional<str>{py::nothing});
@@ -190,14 +161,13 @@ Optional<Int> find(dict<str, Int> d, Optional<str> k = Optional<str>{py::nothing
 SNK_SMALL void upd();
 
 // L110: def take(n: int) -> int:
-SNK_SMALL Int take(Optional<Int> n);
+SNK_SMALL Int take(Any n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_ColorZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_NTZd_Zufields);
-    py::trace(tracer, T);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_RED);
     py::trace(tracer, a);
     py::trace(tracer, b);

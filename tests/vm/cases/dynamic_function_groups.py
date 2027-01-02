@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Functions of several shapes kept in one field: of other arities and results, closures, a bound method, built-ins, a class."""
 
 

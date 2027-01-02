@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # functools.wraps() copies a function's attributes, of its names and docstring those asked for
 import functools, contextlib
 def f():

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Built-ins of dynamic code as CPython's: sorted, sum, min, max, enumerate, zip (lazy over a
 # generator), list, tuple, any, all, reversed, iter, range objects, a built-in as a key, lambdas,
 # list.sort(key=, reverse=), printf-style % formatting and augmented assignments.

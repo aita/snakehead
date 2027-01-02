@@ -236,65 +236,73 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-39 21 def reduce(function, iterable, initial=_missing, /):
-43 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-50 21 def reduce(function, iterable, initial=_missing, /):
-54 23 try:
-56 24 it = iter(iterable)
-l 55 58
-60 26 raise TypeError("reduce() arg 2 must support iteration") from None
-l 59 63
-70 27 if initial is _missing:
-72 28 value = next(it, _missing)
-76 29 if value is _missing:
-79 30 raise TypeError("reduce() of empty iterable with no initial value")
-83 32 value = initial
-89 33 for element in it:
-92 34 value = function(value, element)
-94 33 for element in it:
-95 35 return value
-99 15 from _dyn_class_parts import attributes as _attributes
-103 16 from _dyn_docs import doc_of as _doc_of
-104 0 
-110 18 _missing = object()
-113 21 def reduce(function, iterable, initial=_missing, /):
-117 38 _kwd_mark = (object(),)
-120 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-127 15 from _dyn_class_parts import attributes as _attributes
+39 21 def reduce(function, iterable, /, *more, initial=_missing):
+44 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+52 21 def reduce(function, iterable, /, *more, initial=_missing):
+60 23 if more:
+64 24 if len(more) > 1:
+67 25 raise TypeError(f"reduce() takes at most 3 arguments ({len(more) + 2} given)")
+72 26 initial = more[0]
+74 27 try:
+76 28 it = iter(iterable)
+l 75 78
+80 30 raise TypeError("reduce() arg 2 must support iteration") from None
+l 79 83
+90 31 if initial is _missing:
+92 32 value = next(it, _missing)
+96 33 if value is _missing:
+99 34 raise TypeError("reduce() of empty iterable with no initial value")
+103 36 value = initial
+109 37 for element in it:
+112 38 value = function(value, element)
+114 37 for element in it:
+115 39 return value
+119 15 from _dyn_class_parts import attributes as _attributes
+123 16 from _dyn_docs import doc_of as _doc_of
+124 0 
+135 18 _missing = object()
+138 21 def reduce(function, iterable, /, *more, initial=_missing):
+142 42 _kwd_mark = (object(),)
+145 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+148 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+151 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+156 296 WRAPPER_UPDATES = ("__dict__",)
+159 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+168 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 164 def delegate_(it):
+32 171 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 167 for value in it:
-36 168 given = yield value
-45 169 if given is not None:
-46 170 it.send(given)  # (CPython's AttributeError)
-68 188 given = yield value
-91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 167 for value in it:
-121 171 return None
-125 172 given = None
-126 173 thrown = None
-127 174 while True:
-128 175 try:
-129 176 if thrown is not None:
-130 177 if not hasattr(it, "throw"):
-142 178 raise thrown
-152 179 value = it.throw(thrown)
-159 180 elif given is None:
-160 181 value = next(it)
-168 183 value = it.send(given)
+34 174 for value in it:
+36 175 given = yield value
+45 176 if given is not None:
+46 177 it.send(given)  # (CPython's AttributeError)
+68 195 given = yield value
+91 172 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 173 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 174 for value in it:
+121 178 return None
+125 179 given = None
+126 180 thrown = None
+127 181 while True:
+128 182 try:
+129 183 if thrown is not None:
+130 184 if not hasattr(it, "throw"):
+142 185 raise thrown
+152 186 value = it.throw(thrown)
+159 187 elif given is None:
+160 188 value = next(it)
+168 190 value = it.send(given)
 l 129 176
-178 185 return stop.value
+178 192 return stop.value
 l 177 180
-181 175 try:
-185 186 thrown = None
-188 187 try:
-197 190 if hasattr(it, "close"):
-200 191 it.close()
-203 192 raise
-207 187 try:
-211 194 thrown = e
+181 182 try:
+185 193 thrown = None
+188 194 try:
+197 197 if hasattr(it, "close"):
+200 198 it.close()
+203 199 raise
+207 194 try:
+211 201 thrown = e
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 33 54 def add(a, b, /):
 52 56 return a + b
@@ -474,19 +482,19 @@ f 1174 1184 169 fail
 f 1188 1195 181 text
 1198 185 def exceptions():
 1210 186 for e in (Known("s"), Below(2), Low("low"), KeyError("k"), FileNotFoundError(2, "none")):
-1248 187 try:
-1249 188 fail(e)
-l 1249 1250
-1251 190 caught = k
-1253 191 show(caught, caught.what)
-l 1251 1257
-1258 193 caught = v
-1259 194 show(caught)
-1261 195 print(text(caught), isinstance(caught, Low))
-l 1258 1264
-1265 197 show(o)
-1267 198 print(o.errno)
-l 1265 1269
+1249 187 try:
+1250 188 fail(e)
+l 1250 1251
+1252 190 caught = k
+1254 191 show(caught, caught.what)
+l 1252 1258
+1259 193 caught = v
+1260 194 show(caught)
+1262 195 print(text(caught), isinstance(caught, Low))
+l 1259 1265
+1266 197 show(o)
+1268 198 print(o.errno)
+l 1266 1270
 1273 199 try:
 1275 200 raise Below(None)
 l 1274 1277

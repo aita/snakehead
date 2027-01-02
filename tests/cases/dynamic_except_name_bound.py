@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The name of an except clause, which the program binds elsewhere too.
 def f(xs):
     e = 0

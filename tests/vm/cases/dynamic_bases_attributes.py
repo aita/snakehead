@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What is set on a class that is one of several bases, by its name, by cls and by type(self)."""
 class A:
     n = 0

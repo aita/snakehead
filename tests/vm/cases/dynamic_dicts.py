@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dicts of any keys in dynamic code: hashed and compared as CPython's (docs/design/microcontroller.md 9.8).
 def main():
     d = {1: "a", 2: "b"}

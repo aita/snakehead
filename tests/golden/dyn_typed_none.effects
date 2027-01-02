@@ -160,20 +160,20 @@ StrEnum.zfill: may raise AttributeError, TypeError, ValueError, IndexError, KeyE
 [dyn_typed_none.py]
 Animal.__init__: noraise; noalloc
 Animal.speak: noraise; noalloc
-Zoo.__init__: noraise; may allocate: line 24 allocates a dict
-Zoo.ro: may raise KeyError; noalloc
-Zoo.rt: may raise KeyError; noalloc
-Zoo.roo: may raise KeyError; noalloc
-Zoo.ri: may raise KeyError; may allocate: line 58 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
-Zoo.rs: may raise KeyError; noalloc
-Zoo.read: may raise KeyError, IndexError; may allocate: line 65 allocates a str
-Zoo.rdi: may raise KeyError; may allocate: line 68 makes an int that has no range (`self.di["k"]["k"]` is an element of plain int), which may be a big int, which allocates
-take: may raise KeyError; noalloc
-keep: may raise KeyError; noalloc
-take_o: noraise; noalloc
-keep_o: noraise; may allocate: line 86 stores into a dict, which can allocate
-take_l: may raise IndexError; noalloc
-keep_l: may raise IndexError; noalloc
+Zoo.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 runs a dynamic operation, which may do anything
+Zoo.ro: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything
+Zoo.rt: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 runs a dynamic operation, which may do anything
+Zoo.roo: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 runs a dynamic operation, which may do anything
+Zoo.ri: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 runs a dynamic operation, which may do anything
+Zoo.rs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 runs a dynamic operation, which may do anything
+Zoo.read: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 runs a dynamic operation, which may do anything
+Zoo.rdi: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 68 runs a dynamic operation, which may do anything
+take: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 72 runs a dynamic operation, which may do anything
+keep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 76 runs a dynamic operation, which may do anything
+take_o: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 81 runs a dynamic operation, which may do anything
+keep_o: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 85 runs a dynamic operation, which may do anything
+take_l: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 90 runs a dynamic operation, which may do anything
+keep_l: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 94 runs a dynamic operation, which may do anything
 put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 99 runs a dynamic operation, which may do anything
 nothing: noraise; noalloc
 anys: noraise; may allocate: line 108 allocates a list

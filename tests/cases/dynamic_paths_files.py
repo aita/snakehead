@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Files and directories by paths of no known type."""
 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
 d = tempfile.mkdtemp()

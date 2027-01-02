@@ -81,12 +81,12 @@ def types_imported(snakehead: str) -> int:
     """A class that a dynamic module's types name and it does not import: imported for the types alone."""
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        (t / "shapes.py").write_text("# snakehead: dynamic\nclass Ship:\n    def __init__(self, x):\n        self.x = x\n")
-        (t / "use.py").write_text("# snakehead: dynamic\nimport math\n\n\ndef move(s, n):\n    s.x += n\n    return math.gcd(s.x, 4)\n")
-        (t / "main.py").write_text("# snakehead: dynamic\nimport use\nimport shapes\n\nprint(use.move(shapes.Ship(1), 3))\n")
+        (t / "shapes.py").write_text("# snakehead: mode=python\nclass Ship:\n    def __init__(self, x):\n        self.x = x\n")
+        (t / "use.py").write_text("# snakehead: mode=python\nimport math\n\n\ndef move(s, n):\n    s.x += n\n    return math.gcd(s.x, 4)\n")
+        (t / "main.py").write_text("# snakehead: mode=python\nimport use\nimport shapes\n\nprint(use.move(shapes.Ship(1), 3))\n")
         shown = run([snakehead, "check", "--report=types", "main.py"], cwd=t).stdout
         run([snakehead, "annotate", "main.py"], cwd=t)
-        want = ("from __future__ import annotations\n# snakehead: dynamic\nimport math\nfrom typing import TYPE_CHECKING\n\n"
+        want = ("from __future__ import annotations\n# snakehead: mode=python\nimport math\nfrom typing import TYPE_CHECKING\n\n"
                 "if TYPE_CHECKING:\n    from shapes import Ship\n\n\n"
                 "def move(s: Ship, n: int) -> int:\n    s.x += n\n    return math.gcd(s.x, 4)\n")
         again = run([snakehead, "annotate", "--check", "main.py"], cwd=t)

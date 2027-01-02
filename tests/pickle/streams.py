@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What pickle.loads() makes of each stream of a file: tests/pickle_test.py runs it under CPython and Snakehead.
 
 The file holds each stream after its length, four bytes. A line for each: the value (or how long its text is, and a sum of

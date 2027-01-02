@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Calls of a stored-over name in the places an expression may be: loops, conditions, comprehensions, generators, in one another."""
 
 

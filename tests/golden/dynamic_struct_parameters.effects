@@ -23,6 +23,7 @@ $init: noraise; may allocate: line 241 allocates a dict
 [../../stdlib/math.py]
 $init: may raise ValueError; noalloc
 [../../stdlib/_dyn_math.py]
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 32 runs a dynamic operation, which may do anything
 [dynamic_struct_parameters.py]
 f: may raise UnicodeEncodeError, error, Exception, TypeError, AttributeError, OverflowError, BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 makes a function value, which allocates
 e: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, BaseException; may allocate: line 18 makes a function value, which allocates
@@ -40,5 +41,5 @@ w (line 27): noraise; noalloc
 nn (line 29): noraise; noalloc
 fmt (line 33): noraise; noalloc
 dd (line 32): may raise BaseException; may allocate: line 33 makes a function value, which allocates
-ii (line 35): may raise ValueError; noalloc
+ii (line 35): may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 36 calls $init, which runs a dynamic operation, which may do anything (line 32)
 lambda (line 39): noraise; noalloc

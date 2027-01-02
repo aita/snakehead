@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An operator of a standard class that does not take the other operand asks that one's reflected method, or is CPython's TypeError.
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A name that a def or a class statement binds and another statement too
 f1 = 1
 print(f1)

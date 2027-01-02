@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """raise x from y: both evaluated, then a class called and what is no exception refused, x first."""
 
 

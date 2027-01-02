@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`list[Any] | None` and `dict[str, Any] | None` whose items have no type found: the fields stay what is written."""
 from typing import Any
 

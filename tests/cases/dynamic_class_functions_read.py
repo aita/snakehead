@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # self.p of a function that the class body alone binds is bound to the object, however it is read; a constant is not.
 def function(self, x=1): return "function", type(self).__name__, x
 class Desc:

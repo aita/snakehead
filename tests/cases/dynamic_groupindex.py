@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Pattern.groupindex is a read-only mapping (CPython's mappingproxy)."""
 import re
 p = re.compile(r'(?P<a>x)(?P<b>y)(z)')

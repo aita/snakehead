@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An except clause unbinds its `as` name at its end, also where it was a local already: a read
 after the clause, after a loop holding it, in a handler around it, raises UnboundLocalError."""
 

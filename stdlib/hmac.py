@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 # mypy: disable-error-code="empty-body"
 """HMAC (Keyed-Hashing for Message Authentication) module.
 

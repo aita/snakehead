@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An Enum of dynamic code: a class whose members are objects, held by variables, containers and
 # attributes, and the class itself as a value (stdlib/_enum.py, Dynamic.enums).
 import enum

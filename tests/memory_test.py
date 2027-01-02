@@ -104,7 +104,7 @@ MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "h
         "group": "group = {k for k in range(8000)}", "line": "line = [k for k in range(65536)]", "wide": "wide = \"\u65e5\u672c\u8a9e\u00e9a\""}
 
 
-# a loop below a call made on a value of no known type (`# snakehead: dynamic`): each callee runs
+# a loop below a call made on a value of no known type (`# snakehead: mode=python`): each callee runs
 # work(), whose steps make a list of three each
 DYNAMIC_STEPS = 1500000
 DYNAMIC = {
@@ -118,7 +118,7 @@ DYNAMIC = {
     "bound_method_value": "held['m'](n)",
     "callable_object": "a(n)",
 }
-DYNAMIC_PROGRAM = f"""# snakehead: dynamic
+DYNAMIC_PROGRAM = f"""# snakehead: mode=python
 import sys
 
 

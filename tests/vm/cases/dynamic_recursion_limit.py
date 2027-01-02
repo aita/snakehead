@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """sys.setrecursionlimit() above 1000 and below: functions, callbacks, generators and an object's own ==, the depth there is
 again after each error. A depth that the machine's stack may not hold (docs/design/recursion-limit.md) answers with RecursionError

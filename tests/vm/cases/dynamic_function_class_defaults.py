@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Default values, other names of special methods, field(), and hooks that give attributes, in classes of functions."""
 from collections import Counter, deque
 from dataclasses import dataclass, field

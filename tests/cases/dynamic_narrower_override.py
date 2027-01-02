@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A method whose overrides give an object where another gives an object or None.
 class Task:
     def __init__(self, n):

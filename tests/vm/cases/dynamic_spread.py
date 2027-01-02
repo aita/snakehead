@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # *args and **kwargs of dynamic code: parameters, spread arguments, displays with * and **, and
 # CPython's errors of binding them.
 def f(a, *rest, k=1, **kw):

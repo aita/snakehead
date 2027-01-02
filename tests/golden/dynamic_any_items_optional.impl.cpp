@@ -11,7 +11,6 @@ module;
 
 #include <cstdint>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_any_items_optional;
@@ -21,15 +20,17 @@ import snakehead;
 namespace snk::dynamic_any_items_optional {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_any_items_optional.py";
 
 // L8: def __init__(self) -> None:
 SNK_SMALL void Row::init_()
 {
-    this->names = py::stored<Optional<list<Any>>>(this, Optional<list<Any>>{py::nothing});
-    this->table = py::stored<Optional<dict<str, Any>>>(this, Optional<dict<str, Any>>{py::nothing});
+    SNK_DEF("__init__", 8, void);
+
+    this->names = py::stored<Any>(this, Any());
+    this->table = py::stored<Any>(this, Any());
 }
 
 // L12: def fill(self, n):
@@ -47,9 +48,9 @@ Row* Row::fill(Int n)
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_ROOTS(this, n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_1, (Any) tmp_2, (Optional<list<Any>>) tmp_3,
-                    (list<Any>) comp_2, (Int) i_from_1_2, (Int) i_to_1_2,
-                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (str) value_1, (Any) tmp_4);
+                    (Int) i_big_1, (Any) tmp_1, (list<Any>) comp_2, (Int) i_from_1_2,
+                    (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
+                    (str) value_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -69,12 +70,7 @@ Row* Row::fill(Int n)
     }
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::box(comp)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("list[Any] | None")), py::box(&py::list_type),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Optional<list<Any>> tmp_3 = py::dyn::to_union<Optional<list<Any>>>(tmp_2, "list[Any] | None");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
-    this->names = py::stored<Optional<list<Any>>>(this, tmp_3);
+    this->names = py::stored<Any>(this, tmp_1);
     // L14: self.table = dict([("k" + str(i), None) for i in range(n)])
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Int i_from_1_2 = Int(0);
@@ -104,17 +100,9 @@ Row* Row::fill(Int n)
             }
         }
     }
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp_2)});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_4, py::box(str("dict[str, Any] | None")), py::box(&py::dict_type),
-            py::box(&py::none_type)});
-            SNK_DROP(n, comp, comp_2, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(14);
-            SNK_GC_WITH(tmp_5);
-    Optional<dict<str, Any>> tmp_6 =
-            py::dyn::to_union<Optional<dict<str, Any>>>(tmp_5, "dict[str, Any] | None");
-            SNK_CHECK(14); SNK_GC_WITH(tmp_6);
-    this->table = py::stored<Optional<dict<str, Any>>>(this, tmp_6);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp_2)});
+            SNK_DROP(n, comp, comp_2, tmp_1); SNK_CHECK(14); SNK_GC_WITH(tmp_2);
+    this->table = py::stored<Any>(this, tmp_2);
     return this;
 }
 
@@ -122,56 +110,46 @@ Row* Row::fill(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Row*) fill_1, (Int) snk_u, (Any) item_1, (Int) snk_u_1, (Any) item_2,
-            (Optional<list<Any>>) value_1);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_append_1{"append"};
+    py::stack<Row> row_obj;
 
     // L18: r = Row().fill(3)
-
-    Row* fill_1 = py::init(py::make<Row>())->fill(3);  SNK_KEEP(fill_1); SNK_CHECK(18);
+    Row* row_1 = py::init(py::make<Row>());  SNK_CHECK(18);
+            SNK_ROOTS((py::stack<Row>) row_obj, row_1, (Row*) fill_1, (Int) held19, (Any) held19_2,
+                    (Any) held19_3, (Int) held20, (Any) held20_2, (Any) held20_3);
+    Row* fill_1 = row_1->fill(3);  SNK_KEEP(fill_1); SNK_CHECK(18);
     dynamic_any_items_optional::r = py::stored_global<Row*>(fill_1);  SNK_CHECK(18);
     // L19: print(len(r.names), r.names[0], r.names[1:])
-    SNK_REQUIRE(py::not_none_or(dynamic_any_items_optional::r->names,
-            "object of type 'NoneType' has no len()"), 19);  SNK_GC();
-    Int snk_u = py::len(py::not_none(dynamic_any_items_optional::r->names));  SNK_KEEP(snk_u);
-    SNK_REQUIRE(py::not_none_or(dynamic_any_items_optional::r->names,
-            "'NoneType' object is not subscriptable"), 19);  SNK_GC();
-    Any item_1{};
-    SNK_REQUIRE(py::not_none(dynamic_any_items_optional::r->names).item(0, item_1), 19);
-            SNK_KEEP(item_1);
-    SNK_REQUIRE(py::not_none_or(dynamic_any_items_optional::r->names,
-            "'NoneType' object is not subscriptable"), 19);  SNK_GC();
-    py::print(snk_u, item_1,
-            py::box(py::not_none(dynamic_any_items_optional::r->names).slice(1,
-            py::int_constant<std::int64_t{9223372036854775807}>())));  SNK_CHECK_GC(19);
+    Int held19 = py::dyn::len(dynamic_any_items_optional::r->names);
+            SNK_KEEP(held19); SNK_CHECK(19);
+    Any held19_2 = py::dyn::getitem(dynamic_any_items_optional::r->names, py::box(Int(0)));
+            SNK_KEEP(held19_2); SNK_CHECK_GC(19);
+    Any held19_3 = py::dyn::getslice(dynamic_any_items_optional::r->names, py::box(Int(1)), Any(),
+            Any());  SNK_KEEP(held19_3); SNK_CHECK_GC(19);
+    py::print_in_turn(held19, held19_2, held19_3);  SNK_CHECK_GC(19);
     // L20: print(len(r.table), r.table["k1"], sorted(r.table))
-    SNK_REQUIRE(py::not_none_or(dynamic_any_items_optional::r->table,
-            "object of type 'NoneType' has no len()"), 20);  SNK_GC();
-    Int snk_u_1 = py::len(py::not_none(dynamic_any_items_optional::r->table));  SNK_KEEP(snk_u_1);
-    SNK_REQUIRE(py::not_none_or(dynamic_any_items_optional::r->table,
-            "'NoneType' object is not subscriptable"), 20);  SNK_GC();
-    Any item_2{};
-    SNK_REQUIRE(py::not_none(dynamic_any_items_optional::r->table).item("k1", item_2), 20);
-            SNK_KEEP(item_2);
-    SNK_REQUIRE(py::not_none_or(dynamic_any_items_optional::r->table,
-            "'NoneType' object is not iterable"), 20);  SNK_GC();
-    py::print(snk_u_1, item_2,
-            py::sorted(py::not_none(dynamic_any_items_optional::r->table).keys_view().list(),
-            false));  SNK_CHECK_GC(20);
-    // L21: r.names.append("x")
-    SNK_REQUIRE(py::not_none_attr_ok(dynamic_any_items_optional::r->names, "append"), 21);
-    py::not_none(dynamic_any_items_optional::r->names).append(py::box(str("x")));  SNK_CHECK_GC(21);
-    py::print(std::visit([](const auto& v) { return py::box(v); },
-            dynamic_any_items_optional::r->names));  SNK_CHECK_GC(22);
+    Int held20 = py::dyn::len(dynamic_any_items_optional::r->table);
+            SNK_KEEP(held20); SNK_CHECK(20);
+    Any held20_2 = py::dyn::getitem(dynamic_any_items_optional::r->table, py::box(str("k1")));
+            SNK_KEEP(held20_2); SNK_CHECK_GC(20);
+    Any held20_3 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_any_items_optional::r->table});
+            SNK_KEEP(held20_3); SNK_DROP(fill_1, row_1, held19_2, held19_3); SNK_CHECK_GC(20);
+    py::print_in_turn(held20, held20_2, held20_3);  SNK_DROP(held20_2, held20_3); SNK_CHECK_GC(20);
+    py::dyn::callmethod(site_append_1, dynamic_any_items_optional::r->names, {py::box(str("x"))});
+            SNK_CHECK_GC(21);
+    py::print(dynamic_any_items_optional::r->names);  SNK_CHECK_GC(22);
     SNK_TRY {
+                SNK_KEEP(row_obj);
         // L24: print(len(Row().names))
-        Optional<list<Any>> value_1 = py::init(py::make<Row>())->names;  SNK_KEEP(value_1);
-        SNK_REQUIRE(py::not_none_or(value_1, "object of type 'NoneType' has no len()"), 24);
-                SNK_GC();
-        py::print(py::len(py::not_none(value_1)));  SNK_DROP(value_1); SNK_GC();
+        Row* row_2 = py::init(row_obj.make());  SNK_CHECK_GC(24);
+        Int tmp_1 = py::dyn::len(row_2->names);  SNK_CHECK(24);
+        py::print(tmp_1);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(TypeError, e) {
         // L26: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
-        py::print(tmp_1);  SNK_CHECK_GC(26);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(26); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 
@@ -215,15 +193,8 @@ void Row::trace_fields(py::Tracer& t) const
 SNK_CLASS_TABLES(Row, "Row", "__main__");
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Row_fields_[] = {
-    {"names", [](Object* o) -> Any { return py::box(static_cast<Row*>(o)->names); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<list<Any>>>(v, "list[Any] | None"); if (py::raised()) return;
-        static_cast<Row*>(o)->names = py::stored<Optional<list<Any>>>(o, x); }},
-    {"table", [](Object* o) -> Any { return py::box(static_cast<Row*>(o)->table); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<dict<str, Any>>>(v, "dict[str, Any] | None");
-        if (py::raised()) return; static_cast<Row*>(o)->table =
-        py::stored<Optional<dict<str, Any>>>(o, x); }},
+    py::dyn::any_field("names", [](Object* o) -> Any* { return &static_cast<Row*>(o)->names; }),
+    py::dyn::any_field("table", [](Object* o) -> Any* { return &static_cast<Row*>(o)->table; }),
 };
 static const py::dyn::Param snk_dyn_Row_params1_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_Row_methods_[] = {

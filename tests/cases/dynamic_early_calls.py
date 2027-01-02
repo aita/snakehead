@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Functions that the module's top comes to by other ways: a method of a base, a registry, a property, an operator.
 def tried(f, *a):
     try:

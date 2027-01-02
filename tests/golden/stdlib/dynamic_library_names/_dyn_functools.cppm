@@ -31,7 +31,7 @@ import snakehead;
 namespace snk::_dyn_functools {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::tuple_of;
 
 }  // namespace snk::_dyn_functools
 
@@ -41,9 +41,15 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 inline Any ASSIGNED_{};
+inline Any NOT_SET_{};
+inline Any WRAPPER_ASSIGNMENTS{};
+inline Any WRAPPER_UPDATES{};
+inline Any snk_u_Zudyndef_wrapsZd_assigned{};
+inline Any snk_u_Zudyndef_wrapsZd_updated{};
 
-// L21: def reduce(function, iterable, initial=_missing, /):
-Any reduce(Any function, Any iterable, Any initial = Any::of_type(&py::dyn::omitted));
+// L21: def reduce(function, iterable, /, *more, initial=_missing):
+Any reduce(Any function, Any iterable, tuple_of<Any> _dyn_more,
+        Any initial = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -52,6 +58,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyndef_reduceZd_initial);
     py::trace(tracer, _kwd_mark);
     py::trace(tracer, ASSIGNED_);
+    py::trace(tracer, NOT_SET_);
+    py::trace(tracer, WRAPPER_ASSIGNMENTS);
+    py::trace(tracer, WRAPPER_UPDATES);
+    py::trace(tracer, snk_u_Zudyndef_wrapsZd_assigned);
+    py::trace(tracer, snk_u_Zudyndef_wrapsZd_updated);
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.

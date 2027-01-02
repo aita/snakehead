@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An object's default text where id, type and hex are imported.
 from dyntextnames_lib import *
 class K: pass

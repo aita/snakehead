@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class K:
     def __init__(self):
         self.kept = None

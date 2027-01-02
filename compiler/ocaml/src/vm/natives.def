@@ -47,6 +47,7 @@ arr.slice
 arr.tobytes
 arr.tolist
 arr.typecode
+at_exit = snakehead::at_exit
 attr.get
 attr.set
 b.add

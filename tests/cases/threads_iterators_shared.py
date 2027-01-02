@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Built-in iterators of values of one type that several threads step: each gets elements of theirs, and nothing worse."""
 
 from threading import Thread

@@ -414,19 +414,16 @@ The cost to a program that loads modules: a call of a method of an exported clas
 
 ## 13. What a module puts into the program's containers
 
-**[Decided]** by the owner (2026-12-30): types stay strict by default, and an option of the compiler makes the border behave as CPython's. Built for 0.5: the containers. The option's name is
-**[Proposed]**; arguments, variables, attributes and results belong to it too and are not built.
+The module's mode decides ([types-and-options.md](types-and-options.md), 8), on the VM and compiled to C++.
 
-- **By default** nothing becomes an `Any` silently. A container keeps the types of its hint, or without one those that the program puts in, and another value is a `TypeError`.
-- **`--open-exports[=NAME,...]`**, `open` in `[exports]`: the containers of the registered modules (`Syntax.Open_containers`: at a module's top, in a class's body, and what methods give `self`)
-  hold anything. Such a module is dynamic code, in which the inference already takes a name that a loaded module reaches as an `Any`, and local variables keep their types; the hints of its containers
-  are read as `Any`, and its others are checked. A typed module that does not compile so, because it uses an element without narrowing it, is dynamic code too (`Driver.Exports.with_users`).
-- **`--ignore-hints`** ([trust-hints.md](trust-hints.md), 7) is another question: it takes away every hint of a module, for programs whose hints are wrong.
-- A program without the option is loaded and compiled as if it were not there; with it, one that loads nothing or registers nothing is an error.
+- **A module in snakehead mode** keeps its types: a container has those of its hint, or without one those that the program puts in, and another value is a `TypeError`.
+- **One in python mode** takes anything, in its containers, its parameters, its fields and its variables. Its hints are left out as in a program that loads nothing (`Syntax.Plain_hints`),
+  and a name that a loaded module reaches is an `Any`. Typed code of the program narrows what it reads there.
+- The option `--open-exports`, which did so for the containers of modules that it named, is gone.
 
 ## 14. Lists that both sides hold
 
-**Decided** by the owner (2026-12-31): in dynamic code (the coming mode `python`) a list that the program and a loaded module both hold is changed by either, with no `TypeError`, as in CPython. Typed modules
+**Decided** by the owner (2026-12-31): in dynamic code (mode `python`) a list that the program and a loaded module both hold is changed by either, with no `TypeError`, as in CPython. Typed modules
 (the mode `snakehead`) stay as they are: a list is converted at their border, and a change that would not reach the other side is a `TypeError`.
 
 A `list[int]` and a list of dynamic code have different layouts ([dynamic-speed.md](dynamic-speed.md), 4), so what a `dict[int, list[str]]` of the program's was given by a module was a copy. The compiler makes no typed list
@@ -452,6 +449,9 @@ Single operations (`self.items[i]`, `self.items[i] = x`, `append`, `pop`, `len`,
   `Any` by an int of typed code, with no `Any` made of the index and the item; they are made in a program whose list hints went, for an `int` or a `float`. The JIT has all of it in stencils. And a method that returns `None`, a str or an object
   is called from dynamic code with no conversion of its result.
 - **Compiled**, a `FieldList` says at the place what its items are (`plain`), and quick functions ([quick-functions.md](quick-functions.md)) store an item, append one and take the last: a change waits to the end as a store of a field does, and no list is read after it.
+
+A module in python mode has no hints to drop, they are comments (`Syntax.Plain_hints`). What they say of a list's items is kept all the same (`Dropped_hints.note_said`), and is what 4 goes by: in a program that loads
+modules `xs: list[int] = [3]` is stored as one of ints, so that `Stack(xs)` of typed code, the program and the module have one list.
 
 `tests/loading/shares_app.py` has the forms, on the VM and compiled, with modules of both kinds.
 

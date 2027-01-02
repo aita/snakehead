@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """range(a, b) whose b runs code: a is read before it, and found to be no int after it."""
 
 

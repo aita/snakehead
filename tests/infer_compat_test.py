@@ -4,7 +4,7 @@
     python tests/infer_compat_test.py [--cpp] [NAME...]
 
 Each program of tests/infer_compat says in its first line in which modes it differs now ("# differs: typed dynamic"; typed:
-as it is, dynamic: with --dynamic), and in the second how. Each is run by CPython 3.14 (`python3.14`, or this Python if it
+as it is, dynamic: with --mode=python), and in the second how. Each is run by CPython 3.14 (`python3.14`, or this Python if it
 is one) and by the register VM, or with --cpp compiled. The test fails where one differs that is not said to, and where
 one that is said to agrees: the line is then to be changed, the program to go to tests/cases when none is left.
 """
@@ -29,7 +29,7 @@ def differs(case: Path, mode: str, cpp: bool) -> bool:
         program = Path(d) / "p.py"
         program.write_text(case.read_text(encoding="utf-8"), encoding="utf-8")
         env = {**os.environ, "PYTHONHASHSEED": "0", "SNAKEHEAD_HASH_SEED": "0"}
-        argv = [str(SNAKEHEAD), *(["run", "--native", "p.py"] if cpp else ["run", "p.py"]), *(["--dynamic"] if mode == "dynamic" else [])]
+        argv = [str(SNAKEHEAD), *(["run", "--native", "p.py"] if cpp else ["run", "p.py"]), *(["--mode=python"] if mode == "dynamic" else [])]
         ours = subprocess.run(argv, cwd=d, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL, check=False)
         cpython = subprocess.run([python, "p.py"], cwd=d, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL, check=False)
     return (ours.stdout, ours.returncode != 0) != (cpython.stdout, cpython.returncode != 0)

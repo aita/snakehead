@@ -35,80 +35,85 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 file dynamic_none_classes.cppm dynamic_none_classes.py
 52 9 class P:
 68 26 class D:
-104 34 class Base:
-118 42 class Below(Base):
-132 50 class Prop:
-161 74 def inner(z: int = None) -> int:
-178 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+93 34 class Base:
+107 42 class Below(Base):
+121 50 class Prop:
+150 74 def inner(z: int = None) -> int:
+167 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
 file dynamic_none_classes.impl.cpp dynamic_none_classes.py
-29 10 def __init__(self, n: int) -> None:
-31 11 self.n = n
-35 9 class P:
-f 36 62 9 __repr__
-g 75
-g 97
-103 35 def run(self, p: P = None) -> str:
-105 36 return "base" if p is None else "p"
-109 38 def get(self) -> int:
-111 39 return None
-115 43 def run(self, p: P = None) -> str:
-119 44 return super().run(p) + "!"
-f 116 120 43 run
-123 46 def get(self) -> int:
-125 47 return 4
-129 51 def __init__(self) -> None:
-131 52 self._v: int = 0
-135 55 def v(self) -> int:
-137 56 return self._v
-141 59 def v(self, v: int) -> None:
-143 60 self._v = v
-147 14 def num(i: int) -> int | None:
-149 15 return i if i > 0 else None
-153 18 def tried(f: Callable[[], object]) -> None:
-157 19 try:
-159 20 print("gives", f())
-l 158 161
-163 22 print(type(e).__name__, e)
-l 162 165
-f 154 166 18 tried
-168 74 def inner(z: int = None) -> int:
-170 75 return 0 if z is None else z
-174 73 def outer(k: int = None) -> None:
-179 74 def inner(z: int = None) -> int:
-183 77 print(inner(), inner(k), inner(None), inner(7))
-f 175 189 73 outer
-192 84 def cb(f: Callable[[int], int] = None) -> int:
-197 85 return -1 if f is None else f(None)
-f 193 206 84 cb
-209 91 def one(i: int) -> int:
-211 92 return 8 if i is None else i
-214 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
-220 5 from dataclasses import dataclass
-247 63 print(D(), D(1), D(b=None, g=None))
-262 64 for b in [Base(), Below()]:
-268 65 print(b.run(), b.run(None), b.run(P(1)), b.get())
-282 66 p = Prop()
-285 67 p.v = None
-288 68 print(p.v)
-291 69 p.v = 3
-294 70 print(p.v + 1)
-300 80 outer()
-301 81 outer(2)
-304 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+30 10 def __init__(self, n: int) -> None:
+32 11 self.n = n
+36 9 class P:
+f 37 63 9 __repr__
+76 35 def run(self, p: P = None) -> str:
+78 36 return "base" if p is None else "p"
+82 38 def get(self) -> int:
+84 39 return None
+88 43 def run(self, p: P = None) -> str:
+92 44 return super().run(p) + "!"
+f 89 93 43 run
+96 46 def get(self) -> int:
+98 47 return 4
+102 51 def __init__(self) -> None:
+104 52 self._v: int = 0
+108 55 def v(self) -> int:
+110 56 return self._v
+114 59 def v(self, v: int) -> None:
+116 60 self._v = v
+120 14 def num(i: int) -> int | None:
+139 15 return i if i > 0 else None
+f 121 141 14 num
+144 18 def tried(f: Callable[[], object]) -> None:
+149 19 try:
+151 20 print("gives", f())
+l 150 153
+155 22 print(type(e).__name__, e)
+l 154 157
+f 145 158 18 tried
+160 74 def inner(z: int = None) -> int:
+162 75 return 0 if z is None else z
+166 73 def outer(k: int = None) -> None:
+171 74 def inner(z: int = None) -> int:
+175 77 print(inner(), inner(k), inner(None), inner(7))
+f 167 181 73 outer
+184 84 def cb(f: Callable[[int], int] = None) -> int:
+190 85 return -1 if f is None else f(None)
+f 185 200 84 cb
+203 91 def one(i: int) -> int:
+207 92 return 8 if i is None else i
+f 204 208 91 one
+210 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+f 211 215 88 <lambda>
+218 5 from dataclasses import dataclass
+248 63 print(D(), D(1), D(b=None, g=None))
+259 64 for b in [Base(), Below()]:
+265 65 print(b.run(), b.run(None), b.run(P(1)), b.get())
+278 66 p = Prop()
+281 67 p.v = None
+284 68 print(p.v)
+287 69 p.v = 3
+290 70 print(p.v + 1)
+296 80 outer()
+297 81 outer(2)
+300 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+g 306
+307 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
 312 95 print(cb(one))
-f 221 314 1 <module>
-318 5 from dataclasses import dataclass
-g 404
-405 5 from dataclasses import dataclass
-g 408
-409 5 from dataclasses import dataclass
-g 497
-498 5 from dataclasses import dataclass
-g 502
-503 5 from dataclasses import dataclass
-g 515
-516 5 from dataclasses import dataclass
-g 520
-521 5 from dataclasses import dataclass
-g 538
-539 5 from dataclasses import dataclass
+g 318
+319 95 print(cb(one))
+f 219 323 1 <module>
+327 5 from dataclasses import dataclass
+g 413
+414 5 from dataclasses import dataclass
+g 417
+418 5 from dataclasses import dataclass
+g 469
+470 5 from dataclasses import dataclass
+g 474
+475 5 from dataclasses import dataclass
+g 487
+488 5 from dataclasses import dataclass
+g 492
+493 5 from dataclasses import dataclass
+g 510
+511 5 from dataclasses import dataclass

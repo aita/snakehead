@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """globals()[name], globals().get(name) and `name in globals()` of a name that only the run knows."""
 
 import sys

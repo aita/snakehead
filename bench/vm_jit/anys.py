@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Loops of dynamic code whose types no inference finds: each function is called with ints and with floats, or reads a
 list of both. Each part's seconds go to stderr as `part NAME: S s`, its result to stdout."""
 import sys

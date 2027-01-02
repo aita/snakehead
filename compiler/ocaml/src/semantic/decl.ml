@@ -19,6 +19,7 @@ let own_class_attr (c : cls) attr =
   match Hashtbl.find_opt pctx.module_globals c.cmod with
   | Some g -> (match Hashtbl.find_opt g (Dynamic.class_attr_global c.cname attr) with Some (GVar _) -> true | _ -> false)
   | None -> false
+let () = Stdmods.has_attribute := own_class_attr
 
 (* (such an attribute hides what the exception holds, as a constant of the class does) *)
 let held_by_exception (c : cls) f =
@@ -144,7 +145,8 @@ let dc_init_fields (d : cls) =
 let dc_init_params (d : cls) =
   List.map (fun f ->
       let pdefault = if f.fopts.ffactory <> None then Some factory_default else f.fdefault in
-      { pname = Syntax.Own_member.unmarked f.fname; pty = f.fty; pdefault; pvar = (let v = new_var f.fname f.fty in note_var v; Option.iter (Hashtbl.replace var_hints v.vid) (field_hint d f); v);   (* (always annotated) *)
+      { pname = Syntax.Own_member.unmarked f.fname; pty = f.fty; pdefault; (* (always annotated) *)
+        pvar = (let v = new_var f.fname f.fty in if f.fopts.finitvar || hinted_field d f then note_var v else Hashtbl.replace field_params v.vid f.fname; Option.iter (Hashtbl.replace var_hints v.vid) (field_hint d f); v);
         pkind = (if f.fopts.fkw_only then KwOnly else Positional) }) (dc_init_fields d)
 
 (* How many of them a call may pass by position (the others are keyword-only). *)
@@ -1131,7 +1133,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
        (* (by the names: a method that nothing is known to call is not declared) *)
        if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
          List.iter (fun (h, _) -> if Syntax.Attribute_hooks.above h bc.cname then
-             error loc "a class of typed code below %s, which has a %s, is not supported yet: mark the module as dynamic code (# snakehead: dynamic)" b h)
+             error loc "a class of typed code below %s, which has a %s, is not supported yet: mark the module as dynamic code (# snakehead: mode=python)" b h)
            Syntax.Attribute_hooks.methods;
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)
@@ -1503,7 +1505,7 @@ let declare_setter menv ~const cls (s : A.stmt) (f : A.funcdef) =
   | [ p ] when not (Implicit.is_placeholder p.pty || Implicit.is_placeholder g.msig.ret || equal_ty p.pty g.msig.ret) ->
     (* (one of them has the None that came to it: the other's hint too) *)
     if Wider_hints.any () then begin
-      if equal_ty p.pty (or_none g.msig.ret) then (match g.mast.body with st :: _ -> Option.iter widen_hint (Hashtbl.find_opt ret_hints (!cur_mod, st.sloc)) | [] -> ())
+      if equal_ty p.pty (or_none g.msig.ret) then Option.iter widen_hint (ret_hint_of !cur_mod g.mast.body)
       else if equal_ty g.msig.ret (or_none p.pty) then Option.iter widen_hint (Hashtbl.find_opt var_hints p.pvar.vid)
     end;
     error s.sloc "the setter of %s takes %s and its getter gives %s: not supported yet (the same type in both)" f.fname (ty_name p.pty) (ty_name g.msig.ret)
@@ -1622,7 +1624,7 @@ let factory_expr (v : A.expr) : A.expr =
 (* A dataclass field [f] of type [ty] with its default [d]: a constant, or field(...) with its
    options; [kw_default]: keyword-only unless field() says otherwise (kw_only=True on the
    class, or after KW_ONLY). *)
-let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty ~initvar ?hint (d : A.expr option) : field =
+let dc_field menv ~const ~kw_default ?(written = true) ?(tags = []) (f : string) (loc : A.loc) ty ~initvar ?hint (d : A.expr option) : field =
   let init = ref true and repr = ref true and compare = ref true and hash = ref None and kw = ref kw_default in
   let factory = ref None and default = ref None and meta = ref [] in
   let set_default (v : A.expr) =
@@ -1635,7 +1637,7 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
      | _ -> ());
     in_field_default := true;
     let x = Fun.protect ~finally:(fun () -> in_field_default := false) (fun () -> at_def_time (fun () -> const menv v)) in
-    default := Some (into ?hint true (fun () -> expect_ty v.loc ~target:ty x)) in
+    default := Some (into ?who:(if written then None else Some (Attr f)) ?hint written (fun () -> expect_ty v.loc ~target:ty x)) in
   (match d with
    | None -> ()
    | Some { desc = A.Call ({ desc = A.Name ("field", _); _ }, args, kws); loc = cl } when typing_name menv "field" ->
@@ -1968,7 +1970,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
           | _ -> ()
         end;
         let fld = { fname = f; fty = ty; fdefault = None; floc = loc; fopts = plain_fopts () } in
-        note_field ~ann cls.cmod fld;
+        if written_ann ann then note_field ~ann cls.cmod fld;
         (* a TypedDict is a dataclass: dc_fields_of makes its fields of these *)
         if td then own := !own @ [ fld ] else cls.fields <- cls.fields @ [ fld ];
         (match cls.ckind with
@@ -2072,8 +2074,8 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if tags <> [] && initvar then error ann.loc "an InitVar's Annotated extras are not supported";
         let ty = ann_ty menv ann in
         if List.exists (fun (g : field) -> g.fname = f) !own then error loc "field %s is defined twice" f;
-        let fld = dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~tags f loc ty ~initvar ?hint:(with_type ty (Wider_hints.of_hint !cur_mod whole)) d in
-        note_field ~ann:whole cls.cmod fld;
+        let fld = dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~written:(initvar || written_ann ann) ~tags f loc ty ~initvar ?hint:(with_type ty (Wider_hints.of_hint !cur_mod whole)) d in
+        if written_ann ann then note_field ~ann:whole cls.cmod fld;
         own := !own @ [ fld ];
         []
       | A.FunctionDef _ when (match cls.ckind with CKTypedDict _ -> true | _ -> false) ->
@@ -2237,9 +2239,7 @@ let wider_override (seen : signature) (bm : meth) (m : meth) =
         | Some q, Some p -> if more q.pty s.pty then hint q else if more s.pty q.pty then hint p
         | _ -> ()) seen.params;
     if more seen.ret m.msig.ret then
-      match bm.mast.body with
-      | st :: _ -> Option.iter widen_hint (Hashtbl.find_opt ret_hints (bm.mcls.cmod, st.sloc))
-      | [] -> ()
+      Option.iter widen_hint (ret_hint_of bm.mcls.cmod bm.mast.body)
   end
 
 (* Whether [m], a method of dynamic code, overrides [bm] ([seen]: its signature) with one whose only difference
@@ -2291,7 +2291,11 @@ let default_exprs (f : A.funcdef) =
    union). [dynamic]: [m] is a method of dynamic code, whose Any parameters take what can be boxed
    and whose Any result is read as [b]'s when it comes back (Types.dyn_to); [stars]: [m]'s *args has a hint (one without
    has no type while types are looked for, and a method that nothing gives one is made no function) *)
-let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
+let widens ?(dynamic = false) ?(library = false) ?(stars = true) (b : signature) (m : signature) =
+  (* (a list or a dict that the caller, which is typed code, gives a parameter of dynamic code: one of Anys made of it, as of any such value) *)
+  let rec container = function
+    | TList t | TSet t -> held t | TDict (k, v) -> held k && held v | _ -> false
+  and held t = unboxable t = None || container t in
   let n = List.length b.params in
   let fits ~target ty =
     let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
@@ -2305,10 +2309,13 @@ let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
   let rest (x : param) (y : param) = match x.pkind, x.pty, y.pkind, y.pty with
     | VarArgs, TTupleOf x, VarArgs, TTupleOf y -> fits ~target:y x
     | _ -> false in
+  (* (def handle_charref(self, data) for the library's handle_charref(self, name), as where the types are the same: not a name that the other gives another
+     parameter, which a call by keyword would mix up) *)
+  let renamed (y : param) = not (List.exists (fun (p : param) -> p.pname = y.pname) b.params) in
   List.length m.params >= n
   && List.for_all (fun (p : param) -> plain p || (p.pkind = VarArgs && List.length m.params = n && p == List.nth b.params (n - 1))) b.params
   && List.for_all2 (fun (x : param) (y : param) ->
-      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
+      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && (x.pname = y.pname || (library && dynamic && renamed y)))) && (fits ~target:y.pty x.pty || (dynamic && y.pty = TAny && container x.pty)))
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && stars && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
@@ -2399,6 +2406,25 @@ let behind_bridges (cls : cls) (b : cls) (bm : meth) (m : meth) =
   let made = own m.mname in
   cls.methods <- List.concat_map (fun x -> if x == m then made @ [ renamed ] else [ x ]) cls.methods;
   renamed
+
+(* The bridges that Protocols of typed code want over methods of dynamic code's classes (Types.want_bridge) *)
+let protocol_bridges classes =
+  if Hashtbl.length Types.wanted_bridges > 0 then
+    List.iter (fun ((cls : cls), _, _) ->
+        List.iter (fun (m : meth) ->
+            match Hashtbl.find_opt Types.wanted_bridges (cls.cmod, cls.cname, m.mname) with
+            | None -> ()
+            | Some (md, name, shape) ->
+              let seen = match shape with
+                | Some s -> Some s
+                | None -> Option.bind (List.find_opt (fun (p : cls) -> p.cmod = md && p.cname = name) !all_classes)
+                            (fun p -> Option.map (fun (pm : meth) -> pm.msig) (find_method p m.mname)) in
+              match seen with
+              | Some seen when not (overrides_signature seen m.msig) && not (is_class_level m) && m.mast.type_params = [] && cls.tparams = []
+                               && not (Hashtbl.mem overloads (meth_key m)) && not (is_user_property m)
+                               && widens ~dynamic:true ~stars:(match m.mast.fargs.vararg with Some x -> x.annotation <> None | None -> true) seen m.msig ->
+                ignore (make_bridge cls seen m)
+              | _ -> ()) cls.methods) classes
 
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
@@ -2507,6 +2533,7 @@ let overrides classes =
                   if fits then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
                           && not (Hashtbl.mem overloads (meth_key bm)) && (cls.tparams = [] || Hashtbl.mem dynamic_mods cls.cmod) && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod)
+                            ~library:(match Hashtbl.find_opt mod_files bm.mcls.cmod with Some f -> Stdmods.in_dir f | None -> false)
                                 ~stars:(match m.mast.fargs.vararg with Some x -> x.annotation <> None | None -> true) seen m.msig then make_bridge cls seen m
                   else if seen.ret = TFloat && m.msig.ret = TInt && overrides_signature { seen with ret = TInt } m.msig then
                     error m.mloc "%s overrides %s.%s, which gives a float, with one that gives an int: not supported, as CPython keeps the int where the call through %s has a float here; write -> float, and float(...) of what it returns"
@@ -2561,6 +2588,7 @@ let overrides classes =
   if not !Dynamic.found_more then hooks_called classes;
   Dynamic.found_more := false;
   (* (another method's error may be one the next load has not) *)
+  protocol_bridges classes;
   try overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again
 
 (* The generic methods of a standard module's classes for dynamic code, which looks a method up by name

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # `for` over values of unknown type: lists read live, sets and dicts that change size, iterators, errors
 import gc
 

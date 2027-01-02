@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The names of functions made at a module's top, in no function: a lambda, a def in a block.
 def shown(f):
     return repr(f).split(" at ")[0]

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """_flags: Flag and IntFlag in dynamic code, beside _enum's Enum.
 
 A class derived from one has its members in `__members__`, as an Enum's, and what a Flag knows of them

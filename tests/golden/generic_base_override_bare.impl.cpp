@@ -10,6 +10,7 @@
 // base's own calls find it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_base_override_bare;
@@ -21,12 +22,58 @@ namespace snk::generic_base_override_bare {
 namespace py = snakehead;
 using py::Int, py::list, py::str;
 
+constexpr const char* snk_file_ = "generic_base_override_bare.py";
+
+// L8: def __init__(self) -> None:
+SNK_SMALL void Base::init_()
+{
+    SNK_DEF("__init__", 8, void);
+
+    this->xs = py::stored<list<Int>>(this, list<Int>::to_fill());
+}
+
+// L11: def _put(self, item: T) -> None:
+void Base::_put(Int item)
+{
+    this->xs.append(item);
+}
+
+// L14: def put(self, item: T) -> None:
+SNK_SMALL void Base::put(std::int64_t item)
+{
+    SNK_DEF("put", 14, void);  SNK_ROOTS(this);
+
+    _put(py::small(item));  SNK_CHECK_GC(15);
+}
+
+// L8: def __init__(self) -> None:
+SNK_SMALL void snk_u_BaseZd901::init_()
+{
+    SNK_DEF("__init__", 8, void);
+
+    this->xs = py::stored<list<str>>(this, list<str>::to_fill());
+}
+
+// L11: def _put(self, item: T) -> None:
+void snk_u_BaseZd901::_put(str item)
+{
+    this->xs.append(item);
+}
+
+// L14: def put(self, item: T) -> None:
+SNK_SMALL void snk_u_BaseZd901::put(str item)
+{
+    SNK_DEF("put", 14, void);  SNK_ROOTS(this);
+
+    _put(item);  SNK_CHECK_GC(15);
+}
+
 // L23: def _put(self, item):
 SNK_SMALL void Numbers::_put(Int item)
 {
     SNK_DEF("_put", 23, void);  SNK_ROOTS(this, item);
 
-    Base<Int>::_put(item + 1);  SNK_DROP(item); SNK_GC();
+    Base::_put(item + 1);  SNK_DROP(item); SNK_GC();
 }
 
 // L28: def _put(self, item):
@@ -34,7 +81,23 @@ SNK_SMALL void Texts::_put(str item)
 {
     SNK_DEF("_put", 28, void);  SNK_ROOTS(this, item);
 
-    Base<str>::_put(item + "!");  SNK_DROP(item); SNK_GC();
+    snk_u_BaseZd901::_put(item + "!");  SNK_DROP(item); SNK_GC();
+}
+
+// L33: def shown(self, key: K, value: V) -> str:
+str Pairs::shown(str key, Int value)
+{
+    return "?";
+}
+
+// L36: def text(self, key: K, value: V) -> str:
+SNK_SMALL str Pairs::text(str key, std::int64_t value)
+{
+    SNK_DEF("text", 36, str);  SNK_ROOTS(this, key);
+
+    // L37: return "<" + self.shown(key, value) + ">"
+    str shown_1 = shown(key, py::small(value));  SNK_DROP(key); SNK_CHECK(37); SNK_GC_WITH(shown_1);
+    return py::format("<", shown_1, ">");
 }
 
 // L41: def shown(self, key, value):
@@ -101,37 +164,73 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
+void Base::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->xs);
+}
+
+SNK_CLASS_TABLES(Base, "Base", "__main__");
+
+void snk_u_BaseZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->xs);
+}
+
+const py::GcType snk_u_BaseZd901::gc_type{sizeof(snk_u_BaseZd901),
+        &py::trace_object<snk_u_BaseZd901>, nullptr, false, 0, &snk_u_BaseZd901::descriptor};
+const py::Descriptor snk_u_BaseZd901::descriptor{"Base", nullptr, &snk_u_BaseZd901::gc_type,
+        "__main__", py::type_id("__main__", "Base$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_BaseZd901>};
+
+void Middle::trace_fields(py::Tracer& t) const
+{
+    snk_u_BaseZd901::trace_fields(t);
+}
+
+const py::GcType Middle::gc_type{sizeof(Middle), &py::trace_object<Middle>,
+        snk_u_BaseZd901::gc_type.finalize, false, 0, &Middle::descriptor};
+const py::Descriptor Middle::descriptor{"Middle", &snk_u_BaseZd901::descriptor, &Middle::gc_type,
+        "__main__", py::type_id("__main__", "Middle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Middle>, 1, py::ancestors<snk_u_BaseZd901>};
+
 void Numbers::trace_fields(py::Tracer& t) const
 {
-    Base<Int>::trace_fields(t);
+    Base::trace_fields(t);
 }
 
 const py::GcType Numbers::gc_type{sizeof(Numbers), &py::trace_object<Numbers>,
-        Base<Int>::gc_type.finalize, false, 0, &Numbers::descriptor};
-const py::Descriptor Numbers::descriptor{"Numbers", &Base<Int>::descriptor, &Numbers::gc_type,
+        Base::gc_type.finalize, false, 0, &Numbers::descriptor};
+const py::Descriptor Numbers::descriptor{"Numbers", &Base::descriptor, &Numbers::gc_type,
         "__main__", py::type_id("__main__", "Numbers"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Numbers>, 1, py::ancestors<Base<Int>>};
+        py::object_offset_of<Numbers>, 1, py::ancestors<Base>};
 
 void Texts::trace_fields(py::Tracer& t) const
 {
-    Middle<str>::trace_fields(t);
+    Middle::trace_fields(t);
 }
 
-const py::GcType Texts::gc_type{sizeof(Texts), &py::trace_object<Texts>,
-        Middle<str>::gc_type.finalize, false, 0, &Texts::descriptor};
-const py::Descriptor Texts::descriptor{"Texts", &Middle<str>::descriptor, &Texts::gc_type,
-        "__main__", py::type_id("__main__", "Texts"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Texts>, 2, py::ancestors<Base<str>, Middle<str>>};
+const py::GcType Texts::gc_type{sizeof(Texts), &py::trace_object<Texts>, Middle::gc_type.finalize,
+        false, 0, &Texts::descriptor};
+const py::Descriptor Texts::descriptor{"Texts", &Middle::descriptor, &Texts::gc_type, "__main__",
+        py::type_id("__main__", "Texts"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Texts>, 2, py::ancestors<snk_u_BaseZd901, Middle>};
+
+void Pairs::trace_fields(py::Tracer&) const {}
+
+const py::GcType Pairs::gc_type{sizeof(Pairs), nullptr, nullptr, false, 0, &Pairs::descriptor};
+const py::Descriptor Pairs::descriptor{"Pairs", nullptr, &Pairs::gc_type, "__main__",
+        py::type_id("__main__", "Pairs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pairs>};
 
 void Own::trace_fields(py::Tracer& t) const
 {
-    Pairs<str, Int>::trace_fields(t);
+    Pairs::trace_fields(t);
 }
 
-const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>,
-        Pairs<str, Int>::gc_type.finalize, false, 0, &Own::descriptor};
-const py::Descriptor Own::descriptor{"Own", &Pairs<str, Int>::descriptor, &Own::gc_type, "__main__",
+const py::GcType Own::gc_type{sizeof(Own), nullptr, Pairs::gc_type.finalize, false, 0,
+        &Own::descriptor};
+const py::Descriptor Own::descriptor{"Own", &Pairs::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Own>, 1, py::ancestors<Pairs<str, Int>>};
+        py::object_offset_of<Own>, 1, py::ancestors<Pairs>};
 
 }  // namespace snk::generic_base_override_bare

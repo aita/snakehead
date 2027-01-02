@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Coroutines that a program without an event loop drives itself, with send(), throw() and close(), in dynamic code
 (compiler/ocaml/src/syntax/coroutines.ml): an `async def` is a generator function, and what a call of it gives is one of these around the generator.
 """

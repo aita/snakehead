@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """difflib.SequenceMatcher over strs and lists of few letters, with junk, popular elements and nans, and what it keeps of b."""
 
 import difflib

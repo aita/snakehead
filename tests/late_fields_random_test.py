@@ -92,7 +92,7 @@ class Program:
         return [f"    show(lambda: {o}.{f})"]
 
     def text(self) -> str:
-        out = ["# snakehead: dynamic", "class A:", "    def __init__(self, x):", "        self.x = x", ""]
+        out = ["# snakehead: mode=python", "class A:", "    def __init__(self, x):", "        self.x = x", ""]
         for m in ("m0", "m1"):
             out += self.method(m)
         out += ["    def __repr__(self):", "        return 'A(' + repr(self.x) + ')'", "", "", "class B(A):", *self.method("m2"), *self.method("m1"), ""]

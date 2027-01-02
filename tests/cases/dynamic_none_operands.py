@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The index of a place that may be None is evaluated before None raises, and once.
 class S:
     def __init__(self):

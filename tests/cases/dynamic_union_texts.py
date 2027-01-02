@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A value of a class, or None, or a value of another type: its text is made as an Any's, whose __str__ may raise."""
 
 

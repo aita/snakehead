@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A class with the name of one of another module that has an __init_subclass__.
 import dynhooknames_lib
 from dynhooknames_lib import Plug as P2

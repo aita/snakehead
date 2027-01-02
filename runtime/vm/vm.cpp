@@ -1294,7 +1294,8 @@ struct VClass {
     // whether a field or a class attribute of it hides a method of a base (hidden_methods): 0 no, 1 yes, -1 not asked yet
     mutable std::int8_t covers = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
-    std::vector<std::pair<std::uint32_t, Word>> defaults;
+    struct Default { std::uint32_t field; Word value; std::uint32_t type; };   // (type: the constant's, where the field holds an Any; else 0xffffffff)
+    std::vector<Default> defaults;
     bool exception = false;
     std::size_t field_offset = 0;   // where the fields start in the object
     // a class deriving from a host class: its objects are the glue's C++ objects (the host's,
@@ -1947,8 +1948,10 @@ void trace_frames(Tracer& t, Word* file, std::uint32_t used, const Frame* stack,
             trace_frame_generator(t, stack[fi]);
 #endif
 }
+Word exit_work{};   // what a program's end runs (snakehead::at_exit)
 void trace_register_file(Tracer& t, void*) noexcept
 {
+    mark_raw(t, exit_work);
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
 #if !defined(SNAKEHEAD_GC_MINI)
@@ -3391,6 +3394,7 @@ constexpr NativeEntry native_table[] = {
         close_dropped_now();   // (a generator dropped inside a try or a with: its cleanups run here)
         snakehead::detail::run_cleanups(false);
         *r = wp(nullptr); NE},
+    {"at_exit", NV(x) exit_work = a[0]; *r = wp(nullptr); NE},
     {"heap.freeze", NV(x)
         {
             const snakehead::detail::PauseTimer pause;
@@ -7105,11 +7109,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         }
         const std::uint32_t ndf = r.u32();
         for (std::uint32_t j = 0; j < ndf && r.error == nullptr; j++) {
-            const std::uint32_t k = r.u32(), kc = r.u32();
-            if (k >= nfl || kc > im->consts.size())
+            const std::uint32_t k = r.u32(), kc = r.u32(), kt = r.u32();
+            if (k >= nfl || kc > im->consts.size() || (kt != 0xffffffff && kt >= im->types.size()))
                 r.error = "a class default out of range";
             else
-                c->defaults.emplace_back(k, kc == 0 ? Word{} : im->consts[kc - 1]);
+                c->defaults.push_back({k, kc == 0 ? Word{} : im->consts[kc - 1], kt});
         }
         for (std::uint32_t j = 0; j < nfl; j++) {
             if (c->fields[j] == "<set>" && c->set_slot < 0)
@@ -7551,9 +7555,9 @@ bool read_field(Object* o, std::uint32_t i, Word* out)
         *out = fields_of(o)[i];
         return true;
     }
-    for (const auto& [k, w] : class_of(o)->defaults)
+    for (const auto& [k, w, kt] : class_of(o)->defaults)
         if (k == i) {
-            *out = w;
+            *out = kt == 0xffffffff ? w : box_dynamic(w, class_of(o)->image, kt);
             return true;
         }
     return false;
@@ -10004,6 +10008,17 @@ int run(Image* image, bool program)
         std::_Exit(interrupted ? snakehead::detail::interrupted_exit() : status);
     }
 #endif
+    if (program && exit_work.u != 0) {   // (atexit's: stdlib/atexit.py)
+        const Word work = exit_work;
+        exit_work.u = 0;
+        (void)call_value(work, nullptr, 0);
+        if (raised())
+            (void)take_raised();
+        if (stopped() != Fatal::none) {
+            restart();
+            return 2;
+        }
+    }
     // the generators left suspended where a cleanup waits: at a program's end all of them (after
     // the report, as CPython closes them once the traceback lets go of the frames); after a
     // REPL chunk the ones nothing reaches any more

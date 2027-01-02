@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A function that returns a value on some paths returns None where it runs past its end.
 
 

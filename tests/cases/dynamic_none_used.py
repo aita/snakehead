@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A name that None comes to, used and then asked whether it is None: loops, handlers, branches and functions inside that change it.
 from __future__ import annotations
 

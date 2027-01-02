@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The same of dynamic code, whose formats are read when it runs.
 import struct
 

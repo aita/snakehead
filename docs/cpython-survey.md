@@ -24,7 +24,7 @@ A method becomes a program of its own: the module-level definitions it uses, the
 its class, and its body with each assertion written as a plain check that prints a line where it
 does not hold. assertRaises prints the exception's class and text, so that an error with another
 text is seen too. It is checked as a typed module; where it does not type (nearly always: CPython's
-tests have no hints), it is run as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2).
+tests have no hints), it is run as dynamic code (`# snakehead: mode=python`, SPEC.md 3.2).
 
 CPython runs the same program first. 1226 of the 5518 methods are left out: their program does
 not pass there (it needs unittest itself, a subprocess, a file, a warning), or the method is marked as

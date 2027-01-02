@@ -10,9 +10,6 @@
 // half way, sent values, and None in its place.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_yield_from_iter;
@@ -24,30 +21,6 @@ namespace snk::dynamic_yield_from_iter {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
         py::str;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
 
 }  // namespace snk::dynamic_yield_from_iter
 
@@ -82,17 +55,17 @@ struct Loud : Tree {
 };
 
 inline Any snk_u_Zudyndef_makeZd_cls{};
+inline Any it{};
 inline Any x{};
 inline bool snk_h_set_x{};
-inline Iterator<Int>* it{};
-inline Generator<Int, Int, Int>* g{};
+inline Generator<Int, py::NoneType, Int>* g{};
 inline Tree* deep{};
 inline Int i{};
 inline bool snk_h_set_i{};
 
 // L38: def sent(t: Tree) -> Generator[int, int, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct snk_u_sent final : Generator<Int, Int, Int> {
+struct snk_u_sent final : Generator<Int, py::NoneType, Int> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -242,8 +215,8 @@ Tree* make(Int lo, Int hi, Any cls = Any::of_type(&py::dyn::omitted));
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyndef_makeZd_cls);
-    py::trace(tracer, x);
     py::trace(tracer, it);
+    py::trace(tracer, x);
     py::trace(tracer, g);
     py::trace(tracer, deep);
     py::trace(tracer, i);

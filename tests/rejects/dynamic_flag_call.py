@@ -1,5 +1,5 @@
 # error: 7:12: Flag(...) is supported as NAME = Flag("NAME", names) at a module's top: write a class statement
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import Flag
 
 

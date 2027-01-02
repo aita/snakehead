@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A dict that typed code took as a dict[str, Any] takes no key but a str from then on (docs/differences.md)."""
 
 import givendicts_typed as t

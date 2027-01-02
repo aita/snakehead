@@ -216,6 +216,9 @@ let cls (c : cls) =
           (* an Any inside (list[Any], dict[str, Any]): the same, its repr has none either *)
           error f.floc "%s, printed, has a field of Any (a %s): narrow the field before printing the class (its generated __repr__ has no text for an Any)" c.cname (ty_name t)
         | _ -> ()) c.dfields;
+  (* (a TypedDict's too; dynamic code has one) *)
+  if c.printed && is_typeddict c && Hashtbl.length Types.dynamic_mods = 0 then
+    List.iter (fun f -> if f.fty = TAny then error f.floc "%s, printed, has a field of Any: narrow the field before printing the dict (its repr has no text for an Any)" c.cname) c.fields;
   List.iter (fun f -> match f.fdefault with Some d -> outside ~top:false d | None -> ()) c.fields;
   (* a class made in two phases has its __init__ as the method init_ (every class with one but a
      value struct, which has none of its own) *)

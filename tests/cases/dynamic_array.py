@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Values of dynamic code given to array.array(), and arrays kept where the type is known only as the program runs."""
 import array
 

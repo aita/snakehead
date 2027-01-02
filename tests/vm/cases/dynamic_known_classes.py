@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A method called and an attribute read or stored by its name, where few classes of the program have the name: what hides a method, what a
 # subclass changes, a field that is not there yet, and values of no such class
 

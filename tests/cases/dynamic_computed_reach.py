@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # getattr() and setattr() of names that are computed: what they reach has the values that they give, and a class that they do not reach keeps its types.
 import functools
 

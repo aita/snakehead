@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """The headers of HTTP: what http.client's HTTPMessage and wsgiref have of CPython's package email. Not a module of CPython's.
 
 A message here has headers alone, no body: the mapping of names to values, whose names are found in any case, the values that

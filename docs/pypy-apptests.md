@@ -34,7 +34,7 @@ about 8 minutes on 4 cores, the VM's a little over one.
 
 ## Where the C++ path differs from the VM
 
-Each program begins with `# snakehead: dynamic` unless it is typed.
+Each program begins with `# snakehead: mode=python` unless it is typed.
 
 **A `dict` whose values are `None`** does not compile, typed or dynamic, once `len()` is taken:
 
@@ -94,7 +94,7 @@ on C++, and its `__qualname__` likewise.
 
 ## Wrong results that nothing announces
 
-Each program below begins with `# snakehead: dynamic` unless it says otherwise. Found through the
+Each program below begins with `# snakehead: mode=python` unless it says otherwise. Found through the
 tests that differ on the register VM, and reduced by hand.
 
 **`tee` of a `tee` iterator** (typed code too, both paths):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A keyword argument named self or cls: the method has its own already, unless it takes it by position alone."""
 
 

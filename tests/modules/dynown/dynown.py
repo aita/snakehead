@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Objects of dynamic classes below a typed one, which have a value of their own over its method: typed code calls it too."""
 from tb import T, use
 

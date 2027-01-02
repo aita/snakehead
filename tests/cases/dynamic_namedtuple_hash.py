@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The hash of a namedtuple is that of the tuple of its fields, however its class and its fields are."""
 import collections
 import typing

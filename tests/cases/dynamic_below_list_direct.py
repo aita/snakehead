@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What is done with an object of a class below list, by the list that it holds, and where a class has another method for it.
 
 

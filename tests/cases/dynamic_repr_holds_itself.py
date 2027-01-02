@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """tests/cases/repr_holds_itself.py without hints, and with sets: set(...) and frozenset(...)."""
 
 

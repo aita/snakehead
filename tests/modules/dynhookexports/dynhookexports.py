@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An __init_subclass__ of a class that a module between gives on, by a star import and by another name.
 import dynhookexports_mid as nm, dynhookexports_mid
 from dynhookexports_mid import Middle, Plug as Pl

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse, groupby, islice,
 pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the others are
 the typed module's, which take Anys as they are.

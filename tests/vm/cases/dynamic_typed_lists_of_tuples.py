@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """A list that typed code makes of tuples of any length, given to dynamic code: its tuples are tuples there."""
 import struct

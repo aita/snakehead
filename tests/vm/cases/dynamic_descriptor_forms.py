@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Descriptors given to a class by another name of their class, two at once, in an if, by setattr(); what vars() and __getattr__ see of them
 import sys
 class D:

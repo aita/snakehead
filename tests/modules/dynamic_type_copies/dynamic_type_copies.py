@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import shapes
 from shapes import Other, Row, Wide, told, width
 from shapes import doubled as twice

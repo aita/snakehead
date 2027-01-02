@@ -168,6 +168,7 @@ JOBS = [
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
+        py("tools/unicodedata_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
         py("tools/private_names.py", "--check"),
         py("compiler/polypact/generate.py", "--check"),

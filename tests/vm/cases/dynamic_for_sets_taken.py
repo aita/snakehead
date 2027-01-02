@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A set that typed code takes while a `for` of dynamic code walks it: the walk goes on in its order, or sees its size change
 def keep(s: set[int]) -> int:
     s.discard(1000)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
 
 

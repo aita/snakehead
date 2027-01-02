@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Several calls that return None, as values in one statement."""
 
 

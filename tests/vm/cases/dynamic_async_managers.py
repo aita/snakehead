@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # asynccontextmanager, async comprehensions in expressions, async generators as methods
 import types
 from contextlib import asynccontextmanager

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # a caught exception as a value: returned, printed, as str, repr and an f-string, in containers
 
 

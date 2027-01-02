@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The part of unittest that CPython's tests of the ported modules use, as dynamic code: the
 assertions of TestCase. tests/cpython_lib_test.py puts it beside a test program, which calls each
 test method itself (dynamic code has no list of a class's methods)."""

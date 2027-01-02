@@ -6,8 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <string>
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -21,36 +19,11 @@ namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::fn, py::list, py::str,
         py::tuple_of;
 
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
-
 }  // namespace snk::dynamic_none_hints
 
 export namespace snk::dynamic_none_hints {
 
-struct P;
-P* pick(Int i);
+Any pick(Int i);
 
 // L9: class P:
 struct P : Object {
@@ -65,7 +38,7 @@ struct P : Object {
     SNK_SMALL void init_(Int n);
 
     // L13: def next(self, by: int) -> int:
-    SNK_SMALL Optional<Int> next(Int by);
+    SNK_SMALL Any next(Int by);
 
     // L9: class P:
     str repr_();
@@ -82,7 +55,7 @@ struct Shape : Object {
     virtual str name(P* p);
 
     // L21: def find(self, i: int) -> P:
-    virtual P* find(Int i);
+    virtual Any find(Int i);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -96,7 +69,7 @@ struct Round : Shape {
     SNK_SMALL str name(P* p) override;
 
     // L29: def find(self, i: int) -> P:
-    SNK_SMALL P* find(Int i) override;
+    SNK_SMALL Any find(Int i) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -123,35 +96,29 @@ struct Box : Object {
 struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<P> a{};
-    Optional<Int> b{};
+    Any a{};
+    Any b{};
 
     // (the __init__ @dataclass generates)
-    void init_(P* a, Optional<Int> b);
-    inline void init_fresh_(P* a, Optional<Int> b)
+    void init_(Any a, Any b);
+    inline void init_fresh_(Any a, Any b)
     {
-        this->a.fresh(a);
-        this->b = py::stored_fresh<Optional<Int>>(this, b);
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
     }
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
-
-    // (object.__str__: its __repr__)
-    str str_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any d{};
 inline Box* b{};
-inline Pair* d{};
 inline list<Shape*> shapes = list<Shape*>::of_object(nullptr);
 inline Shape* s{};
 inline bool snk_h_set_s{};
 
 // L101: def all_of(n: int) -> Iterator[P]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct all_of final : Generator<P*, py::NoneType, py::NoneType> {
+struct all_of final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -161,28 +128,28 @@ struct all_of final : Generator<P*, py::NoneType, py::NoneType> {
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
-    P* pick_1 = nullptr;
+    Any pick_1;
 
     explicit all_of(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(P*& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(P*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(P*& out) override;
+    bool next(Any& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L50: def tried(f: Callable[[], object]) -> None:
-void tried(fn<Any()> f);
+void tried(Any f);
 
 // L57: def pick(i: int) -> P | None:
-SNK_SMALL P* pick(Int i);
+SNK_SMALL Any pick(Int i);
 
 // L61: def num(i: int) -> int | None:
 SNK_SMALL Optional<Int> num(Int i);
@@ -191,16 +158,16 @@ SNK_SMALL Optional<Int> num(Int i);
 SNK_SMALL Optional<str> word(Int i);
 
 // L69: def returned(i: int) -> P:
-SNK_SMALL P* returned(Int i);
+SNK_SMALL Any returned(Int i);
 
 // L73: def given(p: P, q: P, k: int = 0) -> int:
-SNK_SMALL Optional<Int> given(P* p, P* q, Optional<Int> k = Optional<Int>{py::some, 0});
+SNK_SMALL Any given(Any p, Any q, Any k = py::box(Int(0)));
 
 // L78: def many(*ps: P) -> int:
-Optional<Int> many(tuple_of<P*> ps);
+Any many(tuple_of<Any> ps);
 
 // L82: def local(i: int) -> int:
-Optional<Int> local(Int i);
+Any local(Int i);
 
 // L89: def text(s: str) -> int:
 SNK_SMALL Int text(Optional<str> s);
@@ -209,7 +176,7 @@ SNK_SMALL Int text(Optional<str> s);
 SNK_SMALL str joined(Optional<str> s);
 
 // L97: def half(x: float) -> float:
-SNK_SMALL double half(Optional<double> x);
+SNK_SMALL double half(Optional<Int> x);
 
 // L106: def each(xs: list[P | None], f: Callable[[P], None]) -> None:
 void each(list<P*> xs, fn<void(P*)> f);
@@ -218,23 +185,7 @@ void each(list<P*> xs, fn<void(P*)> f);
 void show(P* p);
 
 // L115: def give(f: Callable[[int], P], i: int) -> P:
-SNK_SMALL P* give(fn<P*(Int)> f, Int i);
-
-// L151: lambda:
-struct lambda_closure_28 {
-    Shape* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L151: lambda:
-struct lambda_closure_29 {
-    Shape* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
+SNK_SMALL Any give(fn<Any(Int)> f, Int i);
 
 // L151: lambda:
 struct lambda_closure_30 {
@@ -252,24 +203,8 @@ struct lambda_closure_31 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L152: lambda:
-struct lambda_closure_32 {
-    Shape* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L152: lambda:
-struct lambda_closure_33 {
-    Shape* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
 // L153: lambda:
-struct lambda_closure_34 {
+struct lambda_closure_32 {
     Shape* s;
     Any operator()();
 
@@ -287,7 +222,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L119: lambda:
+// L120: lambda:
 struct lambda_closure_1 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -295,7 +230,7 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L119: lambda:
+// L121: lambda:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -303,7 +238,7 @@ struct lambda_closure_2 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L120: lambda:
+// L122: lambda:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -311,7 +246,7 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L121: lambda:
+// L123: lambda:
 struct lambda_closure_4 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -319,7 +254,7 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L122: lambda:
+// L124: lambda:
 struct lambda_closure_5 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -327,7 +262,7 @@ struct lambda_closure_5 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L123: lambda:
+// L125: lambda:
 struct lambda_closure_6 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -335,7 +270,7 @@ struct lambda_closure_6 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L124: lambda:
+// L126: lambda:
 struct lambda_closure_7 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -343,7 +278,7 @@ struct lambda_closure_7 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L125: lambda:
+// L127: lambda:
 struct lambda_closure_8 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -351,7 +286,7 @@ struct lambda_closure_8 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L126: lambda:
+// L128: lambda:
 struct lambda_closure_9 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -359,7 +294,7 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L127: lambda:
+// L128: lambda:
 struct lambda_closure_10 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -375,7 +310,7 @@ struct lambda_closure_11 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L128: lambda:
+// L129: lambda:
 struct lambda_closure_12 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -383,7 +318,7 @@ struct lambda_closure_12 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L128: lambda:
+// L129: lambda:
 struct lambda_closure_13 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -399,7 +334,7 @@ struct lambda_closure_14 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L129: lambda:
+// L130: lambda:
 struct lambda_closure_15 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -407,7 +342,7 @@ struct lambda_closure_15 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L129: lambda:
+// L130: lambda:
 struct lambda_closure_16 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -423,7 +358,7 @@ struct lambda_closure_17 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L130: lambda:
+// L131: lambda:
 struct lambda_closure_18 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -431,7 +366,7 @@ struct lambda_closure_18 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L130: lambda:
+// L131: lambda:
 struct lambda_closure_19 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -455,7 +390,7 @@ struct lambda_closure_21 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L133: lambda:
+// L132: lambda:
 struct lambda_closure_22 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -463,7 +398,7 @@ struct lambda_closure_22 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L135: lambda:
+// L132: lambda:
 struct lambda_closure_23 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -471,7 +406,7 @@ struct lambda_closure_23 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L136: lambda:
+// L133: lambda:
 struct lambda_closure_24 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -479,7 +414,7 @@ struct lambda_closure_24 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L142: lambda:
+// L135: lambda:
 struct lambda_closure_25 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -487,7 +422,7 @@ struct lambda_closure_25 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L143: lambda:
+// L136: lambda:
 struct lambda_closure_26 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -495,8 +430,24 @@ struct lambda_closure_26 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L146: lambda:
+// L142: lambda:
 struct lambda_closure_27 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L143: lambda:
+struct lambda_closure_28 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L146: lambda:
+struct lambda_closure_29 {
     static constexpr bool made_anew = true;
     Any operator()();
 
@@ -506,8 +457,8 @@ struct lambda_closure_27 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, b);
     py::trace(tracer, d);
+    py::trace(tracer, b);
     py::trace(tracer, shapes);
     py::trace(tracer, s);
 }

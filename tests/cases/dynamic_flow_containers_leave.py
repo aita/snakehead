@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Objects that reach a library's code inside a container, whose operators' methods it calls with operands that the program's own
 # operators never have (docs/design/flow-types.md, 3).
 import functools

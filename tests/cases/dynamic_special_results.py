@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A __len__ below 0 and a __float__ that gives an int, in dynamic code: CPython's errors, where the value
 # was taken as it is.
 from typing import Any

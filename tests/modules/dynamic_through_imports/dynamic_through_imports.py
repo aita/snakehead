@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names that another module of the program imports and does not define, read through it as in CPython. The rest of the
 program has its types all the same."""
 import clock

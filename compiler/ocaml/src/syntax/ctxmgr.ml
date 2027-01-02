@@ -125,6 +125,20 @@ let rec map_expr f (e : A.expr) : A.expr =
 and map_args f (a : A.arguments) =
   { a with defaults = List.map (map_expr f) a.defaults; kw_defaults = List.map (Option.map (map_expr f)) a.kw_defaults }
 
+(* The annotations of [s] and of what it holds, each by [f] *)
+let rec map_hints f (s : A.stmt) : A.stmt =
+  let hint = Option.map f in
+  let arg (a : A.arg) = { a with annotation = hint a.annotation } in
+  match s.s with
+  | A.FunctionDef fd ->
+    let a = fd.fargs in
+    let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                         kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
+    { s with s = A.FunctionDef { fd with fargs; returns = hint fd.returns; body = List.map (map_hints f) fd.body } }
+  | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (map_hints f) c.cbody } }
+  | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, f h, v, simple) }
+  | _ -> Ast_walk.map_blocks (List.map (map_hints f)) s
+
 let rec map_stmt f (s : A.stmt) : A.stmt =
   let m = map_expr f and b = List.map (map_stmt f) in
   let mo = Option.map m in

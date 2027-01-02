@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """object() is equal to itself only, in every place that compares."""
 
 

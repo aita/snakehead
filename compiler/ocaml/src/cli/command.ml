@@ -44,12 +44,10 @@ type opts = {
   mutable objects : bool;  (** prebuild --objects *)
   mutable library_cpp : string option;  (** prebuild -X library-cpp=KIND *)
   mutable unit : bool;  (** prebuild -X unit *)
-  mutable typed_repl : bool;  (** repl --typed *)
   mutable libs : string option;  (** the comment's c-libs; the project's c-libs in [build] otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** the comment's int; the project's int in [build] otherwise *)
   mutable threads : bool;  (** whether the comment or --config says how threads are compiled *)
-  mutable open_exports : Semantic.Project.modules option;  (** the comment's open-exports; the project's open in [exports] otherwise *)
-  mutable dynamic : Semantic.Project.modules option;  (** --dynamic; the project's dynamic in [build] otherwise *)
+  mutable mode : Syntax.Dialect.t option;  (** --mode: of what neither a file nor the project says; of the REPL's prompt *)
   mutable from_hir : bool;  (** -X from-hir *)
   mutable analyse : bool;  (** emit hir -X from-hir -X analyse *)
   mutable check : bool;  (** fmt, annotate, stubgen --check *)
@@ -69,14 +67,6 @@ let jobs_count n =
   match int_of_string_opt n with
   | Some k when k > 0 -> k
   | _ -> raise (Syntax.Options.Wrong ("--jobs takes a number of jobs, not " ^ n))
-
-(* --dynamic, --dynamic=NAME[,NAME] *)
-let modules_option name = function
-  | None -> Some Semantic.Project.Every
-  | Some names ->
-    match Semantic.Project.dynamic_named names with
-    | Named [] -> raise (Syntax.Options.Wrong (Printf.sprintf "%s= takes the names of modules: %s=NAME[,NAME]" name name))
-    | d -> Some d
 
 (* --color: auto, always or never *)
 let paint how =
@@ -120,11 +110,9 @@ let rec take ?(comment = false) o (option : Syntax.Options.t) value =
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
   | "analyse" -> o.analyse <- true
-  | "typed" -> o.typed_repl <- true
   | "int" -> o.int_size <- Syntax.Int_mode.size_of_text text
   | "native-bits" -> Syntax.Int_mode.native_bits := int_of_string text
-  | "dynamic" -> o.dynamic <- modules_option "--dynamic" value
-  | "open-exports" -> o.open_exports <- modules_option "open-exports" value
+  | "mode" -> o.mode <- Syntax.Dialect.of_name text
   | "threads" -> o.threads <- true; Syntax.Threads.racy := text = "racy"
   | "threads-always" -> o.threads <- true; Syntax.Threads.always := true
   | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
@@ -176,7 +164,7 @@ let no_options () =
   { bin = None; files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None;
     cpp_options = []; runtime = None; profile = None; configured = []; pgo = false; bolt = false; pgo_generate = None; separate_methods = false; static_cxx = false;
     ast_compare = false; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
-    jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
+    jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; libs = None; int_size = None; threads = false; mode = None;
     from_hir = false; analyse = false; check = false; diff = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
     given = []; from_comment = [] }
 
@@ -260,14 +248,14 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
   let open Syntax.Options in
   let of_program = ref (List.map (fun (g, v) -> (g, v, "the command line")) o.given) in
   let said about = List.exists (fun (g, _, _) -> subject g = about) !of_program in
-  let add xs = of_program := !of_program @ List.filter (fun (g, _, _) -> g.name = "dynamic" || not (said (subject g))) xs in
+  let add xs = of_program := !of_program @ List.filter (fun (g, _, _) -> g.name = "mode" || not (said (subject g))) xs in
   add (List.map (fun (g, v) -> (g, v, "--config")) o.configured);
   add (List.map (fun w -> (w.option, w.value, Printf.sprintf "%s:%d" file w.loc.line)) o.from_comment);
   let own_words = Hashtbl.fold (fun _ ws all -> ws @ all) modules [] in
   add (List.map (fun (g, v) ->
       let from = Option.value (Option.map Filename.basename project.pfile) ~default:"" in
       (* (a module may say otherwise, for itself) *)
-      (g, v, if g.name <> "dynamic" && List.exists (fun w -> subject w.option = subject g) own_words then from ^ ", for the other modules" else from)) project.given);
+      (g, v, if g.name <> "mode" && List.exists (fun w -> subject w.option = subject g) own_words then from ^ ", for the other modules" else from)) project.given);
   let of_all about = List.exists (fun (g, _, _) -> subject g = about) !of_program in
   let of_modules = List.concat_map (fun (m : Hir.module_) ->
       let display = Option.value (Hashtbl.find_opt Hir.mod_files m.mod_name) ~default:m.file in
@@ -275,7 +263,7 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
       if standard then [] else
       List.filter_map (fun w ->
           let about = subject w.option in
-          if w.option.scope <> Of_module || (about <> "dynamic" && List.exists (fun (g, _) -> subject g = about) (o.given @ o.configured)) then None
+          if w.option.scope <> Of_module || (about <> "mode" && List.exists (fun (g, _) -> subject g = about) (o.given @ o.configured)) then None
           else Some (w.option, w.value, Printf.sprintf "%s:%d, for that module" display w.loc.line)) (Option.value (Hashtbl.find_opt modules display) ~default:[])) p.modules in
   let of_modules = List.filter (fun (g, v, _) -> not (is_default g v) || of_all (subject g)) of_modules in
   List.iter (fun (g, v, from) -> if g.scope <> Machine && (not (is_default g v) || List.exists (fun (h, _, _) -> h == g) of_modules) then print_endline (Printf.sprintf "%-28s %s" (shown g.name v) from))
@@ -291,7 +279,7 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
   List.iter (fun (r : Semantic.Project.override) ->
       let says name = print_endline (Printf.sprintf "%-28s %s, for %s" name from (String.concat ", " r.modules)) in
       let switch name = Option.iter (fun on -> says (if on then name else name ^ "=off")) in
-      switch "dynamic" r.o_dynamic; switch "pedantic" r.o_pedantic;
+      Option.iter (fun d -> says ("mode=" ^ Syntax.Dialect.name d)) r.o_mode; switch "pedantic" r.o_pedantic;
       List.iter (fun (tag, mode) -> says (Printf.sprintf "%s-warnings=%s" (Syntax.Diag.tag_name tag) (Syntax.Diag.mode_name mode))) (List.rev r.o_lints)) project.overrides
 
 (* gc = "mini" and gc = "generational" of a program compiled to C++: every unit is built with the collector's macro
@@ -343,7 +331,7 @@ let annotate o : unit =
     Syntax.Threads.racy := project.racy; Semantic.Relations.host_threads := project.host_threads;
     take_comment o ~uses:(fun about -> about = "host-threads") file;
     Syntax.Int_mode.set (match o.int_size, project.int_size with Some s, _ | None, Some s -> s | None, None -> Syntax.Int_mode.Big) in
-  let changed = Driver.Annotate.run ?project:o.project ?dynamic:o.dynamic ~prepare ~check:o.check ~diff:o.diff o.files in
+  let changed = Driver.Annotate.run ?project:o.project ?mode:o.mode ~prepare ~check:o.check ~diff:o.diff o.files in
   if (o.check || o.diff) && changed > 0 then
     prerr_endline (Printf.sprintf "%d file%s would be annotated" changed (if changed = 1 then "" else "s"));
   exit (if (o.check || o.diff) && changed > 0 then 1 else 0)
@@ -436,7 +424,7 @@ let repl o : unit =
   (match file with
    | Some f when not (Sys.file_exists f) || Sys.is_directory f -> failwith ("can't open file '" ^ f ^ "'")
    | _ -> ());
-  (match List.find_opt (fun ((g : Syntax.Options.t), _) -> g.scope = Of_module && g.name <> "dynamic") o.given with
+  (match List.find_opt (fun ((g : Syntax.Options.t), _) -> g.scope = Of_module && g.name <> "mode") o.given with
    | Some (g, v) -> let g = Syntax.Options.as_given g v in failwith (Printf.sprintf "%s: the REPL gives no warnings; `snakehead check %s FILE` does" g g)
    | None -> ());
   let near = match file with Some f -> f | None -> Filename.concat (Sys.getcwd ()) "repl.py" in
@@ -450,7 +438,7 @@ let repl o : unit =
     failwith "gc = \"incremental\": --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has";
   use_shvm project;
   let project = if o.device <> None then project else Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
-  Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program:(match file with Some f -> f :: o.args | None -> []) ()
+  Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(o.mode <> Some Syntax.Dialect.Snakehead) ~program:(match file with Some f -> f :: o.args | None -> []) ()
 
 (* snakehead prebuild [NAME...]: what the first runs, builds and checks would make: the VM and the standard library for modules that
    programs load, the library's C++ that development builds share, a whole check of packages (docs/design/check-cache.md, 5) *)
@@ -818,7 +806,7 @@ let of_program cmd o =
     List.iter (fun n -> if gives o n then no ("-X " ^ n) "is of emit cpp") [ "dump-cpp-tree"; "value-classes" ];
   if o.analyse && not (cmd = "hir" && o.from_hir) then no "-X analyse" "goes with emit hir -X from-hir (a program just checked is analysed)";
   if o.from_hir && o.int_size <> None then no "int" "is of a program's check: its HIR says what int is";
-  if o.from_hir && o.dynamic <> None then no "--dynamic" "is of a program's check: its HIR says which modules are dynamic code";
+  if o.from_hir && o.mode <> None then no "--mode" "is of a program's check: its HIR says what each module is written in";
   if o.against <> None && not o.lib then no "--against" "is of a module for a program to load: build --lib --vm --against APP.exports FILE";
   (* (not where it writes a file, or asks a CPython that may be another next time) *)
   if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
@@ -851,8 +839,7 @@ let of_program cmd o =
   (* (what emit writes is for a build of the user's own, whose size is that of a release: a board's) *)
   let project = if cmd = "cpp" && project.profile = None then { project with small = (Semantic.Project.choose_profile project "release").small } else project in
   if o.pgo && not project.release then failwith (Printf.sprintf "--pgo measures an optimised build, and the profile %s does not optimise" (fst project.built));
-  let project = match o.dynamic with Some d -> { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python d project.dialects } | None -> project in
-  let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
+  let project = { project with dialects = { project.dialects with of_command = o.mode } } in
   Semantic.Project.set_lints project;
   if program = None then begin
     if project.host_threads then Semantic.Relations.host_threads := true;

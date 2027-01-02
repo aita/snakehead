@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """copy.deepcopy makes lists, dicts and sets of its own for the fields of the copy, which take what is put into them; the fields of a
 class that nothing copies keep their types."""
 import copy

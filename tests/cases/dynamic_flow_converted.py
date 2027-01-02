@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Values that come out of dynamic code and go to names that were seen with one type: ints and bools and floats stay what
 they are, an object stays the same object, and None is None."""
 

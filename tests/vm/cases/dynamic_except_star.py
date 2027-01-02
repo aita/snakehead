@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import sys
 def show(e, d=0):
     print("  " * d, type(e).__name__, e, "|", repr(e.__context__), repr(e.__cause__), e.__suppress_context__)

@@ -12,8 +12,8 @@ class Tree: heap
 def two_types(flag: bool) -> tuple[list[float | int | str | None], list[float | int | str | None], list[float | int | str | None]]: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def mixed() -> list[str]: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, StopIteration; may allocate
 def sent() -> list[Any]: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, StopIteration; may allocate
-def closed(log: list[int]) -> tuple[int, int, int | str]: may raise BaseException, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate; escapes log
-def thrown() -> Any: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, StopIteration; may allocate
+def closed(log: list[int]) -> Any: may raise BaseException, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes log
+def thrown() -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def result() -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def given_away(n: int) -> Callable[[], Iterator[tuple[int, str]]]: may raise RecursionError; may allocate; escapes n
 def unused() -> int: may raise RecursionError; may allocate
@@ -40,4 +40,4 @@ def powers_gen(k: int) -> Iterator[int]: generator; may raise KeyboardInterrupt,
 def gen_gen9(n: int) -> Iterator[int]: generator; may raise ZeroDivisionError, KeyboardInterrupt, RecursionError; noalloc; escapes n
 def $init() -> None: may raise BaseException, ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise BaseException, ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 9941d259d1f4a0a6d36921cea1de3cd9
+cpp-interface 38e31e0bc77ee0bc2ee8a0980e39fff6

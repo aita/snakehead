@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Objects of classes that have no field, made and given back by a method small enough to be done in place."""
 
 

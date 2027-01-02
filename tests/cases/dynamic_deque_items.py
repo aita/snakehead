@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """deques of items of several types."""
 from collections import deque
 d = deque(maxlen=3)

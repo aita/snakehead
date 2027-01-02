@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pedantic_test: --config=lints.untyped="warn"
 # pedantic_test: --config=lints.unchecked-any="off"
 # The program of untyped.py with a hint where it reports a name: no name is left to report, and what is done with the

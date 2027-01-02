@@ -6,9 +6,7 @@
 // does not read like the Python.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_generic_class;
@@ -18,80 +16,47 @@ import snakehead;
 namespace snk::dynamic_generic_class {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Object, py::str;
 
 }  // namespace snk::dynamic_generic_class
 
 export namespace snk::dynamic_generic_class {
 
 // L7: class Box[T]:
-template <class T>
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    T v{};
+    std::int64_t v{};
 
     // L8: def __init__(self, v: T) -> None:
-    SNK_SMALL void init_(T v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L11: def get(self) -> T:
-    SNK_SMALL T get();
+    SNK_SMALL std::int64_t get();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L8: def __init__(self, v: T) -> None:
-template <class T> SNK_SMALL void Box<T>::init_(T v)
-{
-    this->v = py::stored<T>(this, v);
-}
+// L7: class Box[T]:
+struct snk_u_BoxZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str v{};
 
-// L11: def get(self) -> T:
-template <class T> SNK_SMALL T Box<T>::get()
-{
-    return this->v;
-}
+    // L8: def __init__(self, v: T) -> None:
+    SNK_SMALL void init_(str v);
 
-template <class T> void Box<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->v);
-}
+    // L11: def get(self) -> T:
+    SNK_SMALL str get();
 
-template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
-        nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Box<T>>};
+    void trace_fields(py::Tracer& t) const;
+};
 
 // L15: def second(box: Box[Any], y: Any) -> Any:
-SNK_SMALL Int second(Box<Any>* box, Int y);
+SNK_SMALL std::int64_t second(Box* box, std::int64_t y);
 
 // L19: def inside(box: Box[Any]) -> Any:
-SNK_SMALL std::variant<double, Int, str> inside(Box<Any>* box);
+SNK_SMALL str inside(snk_u_BoxZd901* box);
 
 // dynamic_generic_class.py's top, which the initialisation runs.
 void snk_h_top();

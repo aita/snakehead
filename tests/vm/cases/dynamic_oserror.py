@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """args, and an OSError's errno, strerror and filename, read of an exception in an untyped name."""
 
 

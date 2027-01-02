@@ -39,7 +39,7 @@ export namespace snk::_dyn_functools {
 
 struct singledispatch;
 
-// L199: lambda f:
+// L203: lambda f:
 struct lambda_closure_0 {
     singledispatch* self_;
     Any cls;
@@ -47,7 +47,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L168: class singledispatch:
+// L172: class singledispatch:
 // Transforms a function into a generic function, which can have different behaviours depending upon
 //         the
 // type of its first argument.
@@ -60,21 +60,21 @@ struct singledispatch : Object {
     Any _snk_found{};
     Any dyn_attrs_{};
 
-    // L172: def __init__(self, func):
+    // L176: def __init__(self, func):
     SNK_SMALL void init_(Any func);
 
-    // L178: def dispatch(self, cls):
+    // L182: def dispatch(self, cls):
     Any dispatch(Any cls);
 
-    // L192: def register(self, cls, func=None):
+    // L196: def register(self, cls, func=None):
     // Registers an implementation for the class: register(cls, func), or the decorator
     //         @register(cls).
     Any register_(Any cls, Any func = Any());
 
-    // L204: def __call__(self, *args, **kw):
+    // L208: def __call__(self, *args, **kw):
     Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw);
 
-    // L209: def __repr__(self):
+    // L213: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -84,6 +84,11 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 inline Any ASSIGNED_{};
+inline Any NOT_SET_{};
+inline Any WRAPPER_ASSIGNMENTS{};
+inline Any WRAPPER_UPDATES{};
+inline Any snk_u_Zudyndef_wrapsZd_assigned{};
+inline Any snk_u_Zudyndef_wrapsZd_updated{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -92,6 +97,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyndef_reduceZd_initial);
     py::trace(tracer, _kwd_mark);
     py::trace(tracer, ASSIGNED_);
+    py::trace(tracer, NOT_SET_);
+    py::trace(tracer, WRAPPER_ASSIGNMENTS);
+    py::trace(tracer, WRAPPER_UPDATES);
+    py::trace(tracer, snk_u_Zudyndef_wrapsZd_assigned);
+    py::trace(tracer, snk_u_Zudyndef_wrapsZd_updated);
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.

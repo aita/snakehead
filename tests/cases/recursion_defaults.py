@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Functions that pass a parameter with a default on to themselves: a None that no call replaces, a tuple that grows."""
 
 

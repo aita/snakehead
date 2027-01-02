@@ -89,7 +89,7 @@ if __name__ == "__main__":
 """
 
 MARKED = CASES / "marked.txt"
-MARKED_HEAD = """# snakehead: dynamic
+MARKED_HEAD = """# snakehead: mode=python
 from __future__ import annotations
 from typing import Any
 import json
@@ -221,7 +221,7 @@ def main() -> int:
         def operation(job: tuple[int, str, bool, bool]) -> str | None:
             """What is wrong with the answer for an operation, in typed code and in dynamic code with the option."""
             k, code, allowed, in_typed = job
-            for mark, options in (("# typed", []), ("# snakehead: dynamic", ['--config=lints.unchecked-any="error"'])):
+            for mark, options in (("# typed", []), ("# snakehead: mode=python", ['--config=lints.unchecked-any="error"'])):
                 if not (options or in_typed):
                     continue
                 path = Path(tmp) / f"op{k}.py"

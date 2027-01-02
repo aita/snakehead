@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An iterator of dynamic code given to a function of itertools is walked as far as the function goes: what else holds it goes on there.
 import functools
 import heapq

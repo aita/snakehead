@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_dataclass_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_dataclass_attributes
 
@@ -49,6 +49,18 @@ struct L : Object {
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const L* snk_h_other) const;
+
+    // L10: class L:
+    bool snk_u_ZuZult_Zu(Any other);
+
+    // L10: class L:
+    bool snk_u_ZuZule_Zu(Any other);
+
+    // L10: class L:
+    bool snk_u_ZuZugt_Zu(Any other);
+
+    // L10: class L:
+    bool snk_u_ZuZuge_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -92,20 +104,11 @@ struct G : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int h{};
-    list<Int> xs{};
+    Any xs{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int h, list<Int> xs);
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
-
-    // (object.__str__: its __repr__)
-    str str_();
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const G* snk_h_other) const;
+    void init_(Int h, Any xs);
 
     void trace_fields(py::Tracer& t) const;
 };

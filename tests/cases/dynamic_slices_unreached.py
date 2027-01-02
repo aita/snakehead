@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A slice given to a class of the program beside a method that nothing calls, whose body cannot be compiled.
 import re
 R = re.compile("[a]")

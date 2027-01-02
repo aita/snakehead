@@ -1,11 +1,11 @@
 snakehead-interface 1
 module dynamic_list_narrowed (dynamic_list_narrowed.py)
 imports bisect heapq _dyn_bisect _dyn_heapq
-def change(xs: Any, v: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes xs, v
-def $ov200_refuses(xs: Any, v: int | None) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, v
+def change(xs: list[float | int | None], v: int) -> None: may raise TypeError, IndexError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes xs, v
+def $ov200_refuses(xs: list[float | int | None], v: int | None) -> int: may raise TypeError, RecursionError; may allocate; escapes v
 def $ov250_refuses(xs: tuple[int, int], v: int) -> None: may raise TypeError; noalloc
 def heaps() -> None: may raise TypeError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, OverflowError, ValueError, RecursionError; may allocate
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def main() -> None: may raise TypeError, IndexError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 1b75cf829e2ed74357034111862467be
+cpp-interface b572d45ccb1f69f4474bf0d54077bfa3

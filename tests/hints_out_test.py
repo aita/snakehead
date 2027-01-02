@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The tests' programs with their hints taken out are the same programs (SPEC.md 3.2): each runs as
-dynamic code (--dynamic) and prints what CPython prints.
+dynamic code (--mode=python) and prints what CPython prints.
 
     python tests/hints_out_test.py [--native N --seed S] [--cc clang] [--build DIR] [--print-gaps] [NAME ...]
 
@@ -32,13 +32,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 FOLDERS = ("corpus", "cases", "vm/cases", "infer")
-GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
 # (in both back ends)
 GAPS = {
     "cases/closures_in_frame": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
-    "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
@@ -69,55 +67,27 @@ GENERIC = "a generic function or class with hand-written type parameters, given 
 DECORATED = "a decorator on a method, which needs its hints"
 GENERATOR_HINT = "a generator, a @contextmanager function or an __iter__ whose result must be written"
 NO_ANY = "a value no Any holds yet"
-NEVER = "assert_never(), which needs the types that were taken out"
 TYPING_VALUE = "a type written as a value: typing's names, a class in a class"
-CLASS_ATTRIBUTE = "a class attribute whose use needs its declaration"
 REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/memoryview_bytes", "cases/memoryview_cast", "cases/mmap_unix", "cases/std_mmap",
         "cases/threads_memoryview", "cases/threads_mmap", "cases/threads_views_released"), MEMORYVIEW),
     **dict.fromkeys((
-        "cases/assignment_expr_constrained", "cases/bytes_unions",
-        "cases/callable_objects_kinds", "cases/class_declared_fields", "cases/class_slots",
-        "cases/functions_by_type", "cases/generator_generic",
-        "cases/generic_base", "cases/generic_base_match",
-        "cases/generic_base_members", "cases/generic_base_operators", "cases/generic_class_bounds",
-        "cases/generic_class_constrained", "cases/generic_constrained_branches",
-        "cases/generic_constrained_closure", "cases/generic_constrained_collected",
-        "cases/generic_constrained_shapes", "cases/generic_optional_param",
-        "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion", "cases/generic_union_nested_match",
-        "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
-        "cases/isinstance_generic_below", "cases/nested_class_namedtuple", "cases/quick_stores_of_a_field",
-        "cases/special_methods_generic",
-        "cases/std_collections_more",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
         "cases/threads_unshared", "cases/threads_unshared_fixed", "cases/threads_unshared_function",
-        "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
-    **dict.fromkeys((
-        "cases/decorators_methods", "cases/decorators_methods_overrides",
-        "cases/decorators_paramspec_state", "cases/identity_keys",
-        "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
+        "cases/threads_unshared_more"), GENERIC),
+    "cases/threads_cache": DECORATED,
     **dict.fromkeys((
         "cases/genexp_stop_consumer",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
-        "cases/features_structural", "cases/jobs_generic", "cases/os_files",
+        "cases/jobs_generic",
         "cases/std_csv_sniffer",
         "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
-    **dict.fromkeys((
-        "cases/attr_narrowing", "cases/exhausted_cases", "cases/if_covers_every_value",
-        "cases/type_statement"), NEVER),
-    **dict.fromkeys((
-        "cases/literals", "cases/nested_classes",
-        "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
-    "cases/class_constants": CLASS_ATTRIBUTE,
-    "cases/functools_reduce_initial": "reduce(initial=...)",
+    "cases/nested_classes": TYPING_VALUE,
     "cases/slice_objects": "isinstance() of a slice",
-    "cases/std_counted_args": "reduce(initial=...)",
-    "cases/typing_self_more": "add_note() of an Any",
-    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic", "cases/value_classes_generic"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}
@@ -163,7 +133,7 @@ class Strip(ast.NodeTransformer):
 def stripped(path: Path) -> str | None:
     """The program without its hints; None where it has none to take out."""
     source = path.read_text(encoding="utf-8")
-    if "# snakehead: dynamic" in source[:400] or "def " not in source:
+    if "# snakehead: mode=python" in source[:400] or "def " not in source:
         return None
     try:
         text = ast.unparse(ast.fix_missing_locations(Strip().visit(ast.parse(source))))
@@ -197,9 +167,9 @@ def expected(program: Path) -> bytes | None:
 def outcome(program: Path, want: bytes, cc: str | None) -> tuple[str, str]:
     """'same', 'differs' or 'refused', and why; compiled with [cc], or on the VM."""
     if cc is None:
-        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--build-dir", program.stem + "_vm"]
+        command = [SNAKEHEAD, "run", program.name, "--mode=python", "--build-dir", program.stem + "_vm"]
     else:
-        command = [SNAKEHEAD, "run", "--native", program.name, "--dynamic", "--cc", cc, '--config=profile.dev.debug="none"', "--build-dir", program.stem + "_" + cc]
+        command = [SNAKEHEAD, "run", "--native", program.name, "--mode=python", "--cc", cc, '--config=profile.dev.debug="none"', "--build-dir", program.stem + "_" + cc]
     _, out, err = run([*command], program.parent, timeout=600)
     if out == want:
         return "same", ""

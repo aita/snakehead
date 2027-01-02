@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A class below list: its items by what is appended, stored, added and given, whoever does it.
 
 

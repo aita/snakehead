@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # As dynlists.py, of the lists that a tuple holds
 import tl
 

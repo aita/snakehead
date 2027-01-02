@@ -7,6 +7,13 @@ file dyn_typed_none_sets.cppm dyn_typed_none_sets.py
 70 23 "update": lambda z: z.some.update([None]),
 78 24 "ior": lambda z: ior(z.some, {None}),
 86 25 "field": lambda z: setattr(z, "some", {None}),
+94 23 "update": lambda z: z.some.update([None]),
+102 24 "ior": lambda z: ior(z.some, {None}),
+110 25 "field": lambda z: setattr(z, "some", {None}),
+118 22 "add": lambda z: z.some.add(None),
+126 23 "update": lambda z: z.some.update([None]),
+134 24 "ior": lambda z: ior(z.some, {None}),
+142 25 "field": lambda z: setattr(z, "some", {None}),
 file dyn_typed_none_sets.impl.cpp dyn_typed_none_sets.py
 0 40 main()
 27 8 def __init__(self, n: str) -> None:
@@ -18,29 +25,50 @@ f 34 42 13 __init__
 64 18 s |= x
 f 46 65 17 ior
 68 29 def main() -> None:
-74 30 for name, f in CASES.items():
-78 31 z = Zoo()
-79 32 try:
-80 33 f(z)
-82 34 print(name, len(z.some))
-l 80 84
-85 36 print(name, "refused")
-l 85 86
-89 30 for name, f in CASES.items():
-f 69 90 29 main
-92 22 "add": lambda z: z.some.add(None),
-f 93 99 22 <lambda>
-101 23 "update": lambda z: z.some.update([None]),
-f 102 109 23 <lambda>
-111 24 "ior": lambda z: ior(z.some, {None}),
-f 112 121 24 <lambda>
-123 25 "field": lambda z: setattr(z, "some", {None}),
-f 124 136 25 <lambda>
-139 21 CASES = {
-f 140 160 1 <module>
-183 29 def main() -> None:
-188 40 main()
-g 226
-227 40 main()
-g 246
-247 40 main()
+83 30 for name, f in CASES.items():
+88 31 z = Zoo()
+89 32 try:
+90 33 f(z)
+92 34 print(name, len(z.some))
+l 90 94
+95 36 print(name, "refused")
+l 95 96
+f 69 99 29 main
+101 22 "add": lambda z: z.some.add(None),
+f 102 114 22 <lambda>
+116 23 "update": lambda z: z.some.update([None]),
+f 117 129 23 <lambda>
+131 24 "ior": lambda z: ior(z.some, {None}),
+f 132 146 24 <lambda>
+148 25 "field": lambda z: setattr(z, "some", {None}),
+f 149 160 25 <lambda>
+162 23 "update": lambda z: z.some.update([None]),
+f 163 175 23 <lambda>
+177 24 "ior": lambda z: ior(z.some, {None}),
+f 178 192 24 <lambda>
+194 25 "field": lambda z: setattr(z, "some", {None}),
+f 195 206 25 <lambda>
+208 22 "add": lambda z: z.some.add(None),
+f 209 221 22 <lambda>
+223 23 "update": lambda z: z.some.update([None]),
+f 224 236 23 <lambda>
+238 24 "ior": lambda z: ior(z.some, {None}),
+f 239 253 24 <lambda>
+255 25 "field": lambda z: setattr(z, "some", {None}),
+f 256 267 25 <lambda>
+270 21 CASES = {
+g 288
+289 21 CASES = {
+g 295
+296 21 CASES = {
+g 302
+303 21 CASES = {
+g 309
+310 21 CASES = {
+f 271 316 1 <module>
+339 29 def main() -> None:
+344 40 main()
+g 396
+397 40 main()
+g 416
+417 40 main()

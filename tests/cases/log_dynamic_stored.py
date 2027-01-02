@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """snakehead.log's methods, whose names the program stores elsewhere: a Logger takes no attribute, so that they are called as they are."""
 from snakehead import log
 

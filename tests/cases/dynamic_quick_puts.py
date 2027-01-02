@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The quick way of a function that stores into a list (docs/design/quick-functions.md): the store waits for the last
 # test, and what comes after it reads no item.
 

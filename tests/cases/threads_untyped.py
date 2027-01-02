@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
 from threading import Lock, Thread
 

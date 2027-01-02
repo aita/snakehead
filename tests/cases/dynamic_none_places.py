@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # None where a hint of dynamic code says another type, by the ways that are not a plain call: an item of a list, a dict or a tuple, a
 # property, a type parameter, functions in a table, *args and **kwargs, an abstract method.
 from __future__ import annotations

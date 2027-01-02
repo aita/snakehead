@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Generic socket server classes.
 
 This module tries to capture the various aspects of defining a server:

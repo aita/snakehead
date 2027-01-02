@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What dynamic code gives a typed function of the library that takes any iterable: its items, their types and its changes."""
 
 import bisect

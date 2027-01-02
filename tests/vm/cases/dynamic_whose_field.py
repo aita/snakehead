@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An attribute that one class of the program has, read and stored on objects of any kind: one of another class is given it, and others say AttributeError."""
 
 

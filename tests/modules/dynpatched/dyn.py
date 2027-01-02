@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     def run(self) -> str: return "method"
     def text(self): return "t"

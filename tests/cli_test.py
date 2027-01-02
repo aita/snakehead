@@ -446,10 +446,22 @@ def object_collisions(snakehead: Path) -> int:
     return failed
 
 
-def dynamic_option(snakehead: Path) -> int:
-    """--dynamic takes every module of the program as dynamic code, --dynamic=NAMES and the project
-    file's dynamic in [build] those named, with no line `# snakehead: dynamic` in them; not the standard
-    library's. A build made with it is made again without it."""
+def metadata(snakehead: Path) -> int:
+    """importlib.metadata finds a package's directory beside the program that runs from its source, as CPython does."""
+    program = ROOT / "tests" / "metadata" / "dynmetadata.py"
+    want = subprocess.run([sys.executable, program.name], capture_output=True, text=True, cwd=program.parent, stdin=subprocess.DEVNULL).stdout
+    failed = 0
+    for options in ([], ["--native"]):
+        r = subprocess.run([str(snakehead), "run", *options, program.name], capture_output=True, text=True, cwd=program.parent, stdin=subprocess.DEVNULL)
+        if r.returncode != 0 or r.stdout != want or not want:
+            print(f"FAIL importlib.metadata {options}: exit {r.returncode}\n{r.stdout}{r.stderr}")
+            failed += 1
+    return failed
+
+
+def mode_option(snakehead: Path) -> int:
+    """--mode=python and the project file's mode in [build] take every module of the program as dynamic code that does not say
+    its mode itself; not the standard library's. A build made with it is made again without it."""
     failed = 0
     refused = "error: expected int, got str"
 
@@ -466,27 +478,26 @@ def dynamic_option(snakehead: Path) -> int:
                                   "print(mixed(1), lib.mixed(2), json.dumps([1, \"a\"]))\n", encoding="utf-8")
         (t / "lib.py").write_text("def mixed(x):\n    y = 0\n    y = \"t\"\n    y = [y]\n    return [x, y]\n", encoding="utf-8")
         run("app.py:8:5: " + refused, "check", "app.py", ok=False)
-        run("app.py: ok", "check", "app.py", "--dynamic")
-        run("app.py: ok", "check", "app.py", "--dynamic=app,lib")
-        run("app.py:8:5: " + refused, "check", "app.py", "--dynamic=lib", ok=False)
-        run("lib.py:3:5: " + refused, "check", "app.py", "--dynamic=app", ok=False)
-        run("the program has no module nope (it has lib, app)", "check", "app.py", "--dynamic=nope", ok=False)
-        run("takes the names of modules", "check", "app.py", "--dynamic=", ok=False)
-        run("", "annotate", "app.py", "--check", "--dynamic")
+        run("app.py: ok", "check", "app.py", "--mode=python")
+        run("app.py:8:5: " + refused, "check", "app.py", "--mode=snakehead", ok=False)
+        run("--mode takes snakehead or python, not dynamic", "check", "app.py", "--mode=dynamic", ok=False)
+        run("mode=system is not in this version yet: a module is written in snakehead or python", "check", "app.py", "--mode=system", ok=False)
+        run("there is no option --dynamic any more: write --mode=python", "check", "app.py", "--dynamic", ok=False)
+        run("", "annotate", "app.py", "--check", "--mode=python")
         for name, command in (("cpp", ["emit", "cpp"]), ("vm", ["build", "--vm"]), ("hir", ["emit", "hir"])):
-            run("", *command, "app.py", "--dynamic", "-o", str(t / f"out.{name}"))
+            run("", *command, "app.py", "--mode=python", "-o", str(t / f"out.{name}"))
         marked = [m["name"] for m in json.loads((t / "out.hir").read_text(encoding="utf-8"))["modules"] if m["dynamic"]]
         if "lib" not in marked or "app" not in marked or "json._scan" in marked:   # (a typed module of the library's)
-            print(f"FAIL --dynamic: the dynamic modules are {marked}")
+            print(f"FAIL --mode=python: the dynamic modules are {marked}")
             failed += 1
         if shutil.which("clang++"):
-            run("[1, ['s']] [2, ['t']] [1, \"a\"]", "run", "--native", "app.py", "--dynamic")
+            run("[1, ['s']] [2, ['t']] [1, \"a\"]", "run", "--native", "app.py", "--mode=python")
             run(refused, "run", "app.py", ok=False)
-        (t / "snakehead.toml").write_text('[build]\ndynamic = ["app", "lib"]\n', encoding="utf-8")
+        (t / "snakehead.toml").write_text('[build]\nmode = "python"\n', encoding="utf-8")
         run("app.py: ok", "check", "app.py")
-        run("app.py:8:5: " + refused, "check", "app.py", "--dynamic=lib", ok=False)
-        (t / "snakehead.toml").write_text('[build]\ndynamic = true\n', encoding="utf-8")
-        run("app.py: ok", "check", "app.py")
+        app = (t / "app.py").read_text(encoding="utf-8")
+        (t / "app.py").write_text("# snakehead: mode=snakehead\n" + app, encoding="utf-8")
+        run("app.py:9:5: " + refused, "check", "app.py", "--mode=python", ok=False)
     return failed
 
 
@@ -793,7 +804,8 @@ def main() -> int:
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)
-    failed += dynamic_option(args.snakehead)
+    failed += mode_option(args.snakehead)
+    failed += metadata(args.snakehead)
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)

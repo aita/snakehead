@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
 from functools import cache, lru_cache
 

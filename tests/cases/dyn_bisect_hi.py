@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # hi=-1 is the whole list, as CPython's C bisect reads it (stdlib/_dyn_bisect.py); typed code has the
 # same (stdlib/bisect.py, tests/cases/std_bisect.py).
 import bisect

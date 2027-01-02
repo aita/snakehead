@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A set of strs in dynamic code: their hashes are CPython's under the same seed, which the tests set."""
 
 print({"a" + "b", "c", 3}, {3, "c", "ab"})

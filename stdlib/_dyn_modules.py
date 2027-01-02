@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A module as a value of dynamic code (Module_values): an object that gives the module's names."""
 
 

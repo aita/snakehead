@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A name that a class's body may leave without a value, or deletes."""
 class C:
     n = 0

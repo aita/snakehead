@@ -22,14 +22,16 @@ def sets(b: Any, x: Any) -> Any: may raise TypeError, AttributeError, ValueError
 def sets2(b: Any, x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes b, x
 def dels(b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes b
 def dels2(b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes b
-def join_typed(xs: list[bytes]) -> bytes: may raise RecursionError; may allocate; escapes xs
+def join_typed(xs: list[Any]) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes xs
 def opt(x: bytes | None) -> str: may raise RecursionError; may allocate
-def either(x: bytes | int | str) -> str: may raise ValueError, RecursionError; may allocate
+def $ov200_either(x: bytes) -> str: may raise RecursionError; may allocate
+def $ov250_either(x: str) -> str: may raise RecursionError; may allocate
+def $ov300_either(x: int) -> str: may raise ValueError, RecursionError; may allocate
 def pair(x: tuple[bytes, int]) -> str: may raise ValueError, RecursionError; may allocate
-def rest(xs: tuple[bytes, ...]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def rest(xs: tuple[Any, ...]) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
 def make(k: int) -> bytes: may raise ValueError, RecursionError; may allocate; escapes k
 def parts() -> list[bytes]: may raise ValueError, RecursionError; may allocate
 def run(b: Any) -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes b
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt, MemoryError; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface b5cf275afc9010a791979fae345ed182
+cpp-interface 62719bd175af14a37d9aeff12b1eb21c

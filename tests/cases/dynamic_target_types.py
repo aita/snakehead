@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Names bound in a tuple of targets or by a for, whose later values give them their type; a class's numbers read by its name.
 
 

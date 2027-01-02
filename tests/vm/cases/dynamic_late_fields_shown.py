@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes that no __init__ sets, in a program that asks for all of an object: they stay in its dictionary, which has their order
 import copy
 

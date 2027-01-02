@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A diamond: super() and __init__ go by the order of the object's class."""
 class A:
     def __init__(self, **kw):

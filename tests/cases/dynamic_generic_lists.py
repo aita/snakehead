@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A list of no known type given to a generic function of a standard module."""
 import random
 class D:

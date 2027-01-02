@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What the VM does not run yet is a TypeError, never another value: a function of dynamic code given as a Callable of typed
 # code, and a def in a loop whose default is the loop's variable, called through an Any
 from collections.abc import Callable

@@ -54,7 +54,7 @@ def make_image(compiler: Path, folder: Path) -> tuple[bytes, dict[tuple[str, str
             lines += ["    try:", f"        print(repr({name}{call}))", "    except (TypeError, ZeroDivisionError) as e:"]
             lines += ["        print(type(e).__name__)"]
     path = folder / "programs.py"
-    path.write_text("# snakehead: dynamic\n" + text[text.index("def ") :].split("def timed(")[0] + "\n".join([*lines, "", "", "main()", ""]))
+    path.write_text("# snakehead: mode=python\n" + text[text.index("def ") :].split("def timed(")[0] + "\n".join([*lines, "", "", "main()", ""]))
     done = subprocess.run([compiler, "run", path], capture_output=True, text=True, timeout=100)
     if done.returncode != 0:
         raise SystemExit(done.stderr[-2000:])

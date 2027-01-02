@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # an argument of a print() over several lines raises: the traceback names its own line
 class R:
     def __init__(self, n):

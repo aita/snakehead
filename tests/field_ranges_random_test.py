@@ -263,7 +263,7 @@ class Gen:
         int_, node, none = ("", "", "") if dynamic else (": int", ': "Node"', " -> None")
         value = "" if dynamic else " -> int"
         if dynamic:
-            self.put(0, "# snakehead: dynamic")
+            self.put(0, "# snakehead: mode=python")
         if threads:
             self.put(0, "from threading import Thread")
         self.put(0, "class Node:")

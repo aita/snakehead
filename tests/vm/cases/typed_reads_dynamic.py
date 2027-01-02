@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists of tuples and unions with one, read by dynamic code from typed fields and functions."""
 
 

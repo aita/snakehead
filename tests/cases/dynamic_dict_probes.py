@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # As dict_display_probes.py, of dynamic code's dicts.
 class K:
     def __init__(self, x, h):

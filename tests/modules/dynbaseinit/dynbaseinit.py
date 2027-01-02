@@ -1,5 +1,5 @@
 """Base.__init__(self, *args, **kw) in dynamic code: the arguments are bound to the typed base's parameters when it runs."""
-# snakehead: dynamic
+# snakehead: mode=python
 from base_kw import B
 
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """tee() of an iterator that tee() gave: a copy of it, which leaves the iterator where it is."""
 
 from collections.abc import Iterator

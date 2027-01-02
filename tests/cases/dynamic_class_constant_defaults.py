@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A method's default that is a constant of its class, assigned again later in the body and from outside."""
 
 

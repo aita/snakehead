@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # expect: member order does not match _order_:
 # expect-cpython: TypeError
 # expect-cpython-line: any

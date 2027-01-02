@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """colorsys for dynamic code (compiler/ocaml/src/syntax/twins.ml): an int that a function gives back as it got it stays one, as in
 CPython, where the typed module's parameters are floats.
 

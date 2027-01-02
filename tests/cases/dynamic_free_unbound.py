@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 def f(c):
     def rd():
         return e

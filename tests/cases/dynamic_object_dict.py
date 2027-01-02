@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """x.__dict__ and vars(x) held, read, written through, and updated from keywords."""
 class C:
     def __init__(self, a): self.a = a; self.b = "x"

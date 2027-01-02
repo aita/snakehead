@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A mapping pattern asks the built-in len(), also where the program has a len() of its own."""
 
 

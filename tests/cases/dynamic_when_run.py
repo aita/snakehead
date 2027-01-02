@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """** of ints with a negative exponent and a SystemExit's code, whose types are known only when they run, in a module
 that nothing else makes dynamic code."""
 

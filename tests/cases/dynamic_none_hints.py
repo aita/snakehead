@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # None where a hint of dynamic code says another type: it passes, as in CPython, and what is done with it there says what is wrong
 # (parameters, results, locals, fields, a dataclass, overrides, functions given as values).
 from dataclasses import dataclass

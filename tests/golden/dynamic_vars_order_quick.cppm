@@ -31,16 +31,16 @@ inline constexpr char reflect_pool_[] = "w\000y\000tags\000s\000";
 
 export namespace snk::dynamic_vars_order_quick {
 
-Int _snk_factory_Point_tags();
+Any _snk_factory_Point_tags();
 
 // L9: @dataclass
 // L10: class Point:
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Int y{};
-    Int tags{};
+    Any w{};
+    Any y{};
+    Any tags{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_[2]{};  
             // a bit for each field that may be read before it is set, then its default bits
@@ -50,7 +50,7 @@ struct Point : Object {
     Point();
 
     // (the __init__ @dataclass generates)
-    void init_(Int y, Int tags);
+    void init_(Any y, Any tags);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -60,9 +60,9 @@ struct Point : Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType Point_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Point_members_[] =
         {{0, py::MemberKind::Field, 1165, &Point_types_[0],
         static_cast<std::uint32_t>(offsetof(Point, w) - py::object_offset_of<Point>), 0, 0, 0, 0,
@@ -119,7 +119,7 @@ inline constexpr py::TypeTable Some_table_{reflect_pool_, Some_members_, Some_by
 #endif
 
 // L10: ass Point:
-SNK_SMALL Int _snk_factory_Point_tags();
+SNK_SMALL Any _snk_factory_Point_tags();
 
 // L23: def names(p):
 list<Any> names(Some* p);

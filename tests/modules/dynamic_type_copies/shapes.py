@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Functions that the modules around it call with several types."""
 
 

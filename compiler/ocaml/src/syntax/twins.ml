@@ -20,14 +20,15 @@ let names = [
   ("heapq", [ "heappush"; "heappop"; "heapify"; "heapreplace"; "heappushpop"; "nsmallest"; "nlargest"; "merge";
              "heappush_max"; "heappop_max"; "heapify_max"; "heapreplace_max"; "heappushpop_max" ]);
   ("bisect", [ "bisect"; "bisect_left"; "bisect_right"; "insort"; "insort_left"; "insort_right" ]);
-  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key"; "wraps"; "update_wrapper"; "singledispatch" ]);
+  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key"; "wraps"; "update_wrapper"; "singledispatch"; "WRAPPER_ASSIGNMENTS"; "WRAPPER_UPDATES" ]);
   ("operator", [ "lt"; "le"; "eq"; "ne"; "ge"; "gt"; "add"; "sub"; "mul"; "truediv"; "floordiv"; "mod"; "neg"; "pos"; "abs"; "and_"; "or_"; "xor";
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "purge"; "escape" ]);
   ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager"; "asynccontextmanager"; "AsyncGeneratorContextManager"; "aclosing"; "ExitStack" ]);
-  ("math", [ "prod" ]);
+  ("math", [ "prod"; "sumprod" ]);
+  ("queue", [ "Queue"; "LifoQueue"; "PriorityQueue"; "SimpleQueue" ]);
   ("string", [ "Template"; "Formatter" ]);
   ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
   ("colorsys", [ "rgb_to_yiq"; "yiq_to_rgb"; "rgb_to_hls"; "hls_to_rgb"; "rgb_to_hsv"; "hsv_to_rgb" ]);
@@ -53,6 +54,7 @@ let home twin n = match List.assoc_opt twin second_part with Some (second, ns) w
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let m = match List.find_opt (fun (_, (second, _)) -> second = m) second_part with Some (first, _) -> first | None -> m in
+  if m = "_importlib_metadata" then "importlib.metadata" else
   let n = String.length prefix in
   if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "_dyn_coroutines" || m = "_dyn_modules" || m = "snakehead_complex" || m = "snakehead_groups" then "builtins" else   (* (the built-in slice, Ellipsis, complex and exception groups) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
@@ -66,7 +68,7 @@ let of_std m = Option.map (fun ns -> (prefix ^ m, List.map Module_stores.setter 
 let by_module = [ "collections"; "re" ]
 
 (* whether its classes are generic in typed code *)
-let generic m = m = "collections" || m = "re"
+let generic m = m = "collections" || m = "re" || m = "queue"
 
 (* The typed function that the call of the other form's is where the types of all it is given are known (Check.typed_first): the
    module and its name. Of functions alone: an object of a class has one form in the whole program. (The decorators and

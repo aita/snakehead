@@ -1,81 +1,182 @@
 snakehead-sourcemap 1
 file dynamic_hints_param_flow.cppm dynamic_hints_param_flow.py
-28 8 class Cell[T]:
-47 9 def __init__(self, v: T) -> None:
-49 10 self.v = v
-53 12 def get(self) -> T:
-55 13 return self.v
-59 15 def swap(self, v: T) -> T:
-61 16 old = self.v
-62 17 self.v = v
-63 18 return old
-78 21 class Left:
-93 29 class Right:
-108 37 class Loose:
-119 42 class Best[T]:
-135 43 def __init__(self, first: T) -> None:
-137 44 self.top = first
-141 46 def offer(self, x: T) -> Any:
-150 47 r = x.rank(self.top)
-163 48 if r == "loose":
-165 49 return r
-169 50 if r > 0:
-171 51 self.top = x
-173 52 return r
-f 142 174 46 offer
+25 8 class Cell[T]:
+115 21 class Left:
+130 29 class Right:
+145 37 class Loose:
+156 42 class Best[T]:
 file dynamic_hints_param_flow.impl.cpp dynamic_hints_param_flow.py
-22 22 def __init__(self, n: int) -> None:
-24 23 self.n = n
-28 25 def rank(self, other: "Left") -> int:
-30 26 return self.n - other.n
-34 30 def __init__(self, s: str) -> None:
-36 31 self.s = s
-40 33 def rank(self, other: "Right") -> int:
-42 34 return len(self.s) - len(other.s)
-46 38 def rank(self, other):
-48 39 return "loose"
-52 59 def fill(n: int) -> None:
-56 61 LATER = Left(n)
-f 53 57 59 fill
-60 64 def is_nothing(x: Left | None) -> bool:
-62 65 return NOTHING == x
-66 68 def is_later(x: Left | None) -> bool:
-68 69 return LATER == x
-72 55 NOTHING: Left | None = None
-78 56 LATER: Left | None = None
-80 72 a: Cell[float] = Cell(1.5)
-82 73 b: Cell[int] = Cell(7)
-83 74 c: Cell[list[int]] = Cell([1, 2])
-85 75 d: Cell[str] = Cell("x")
-87 76 e: Cell[bool] = Cell(True)
-98 77 print(
-111 86 got = c.get()
-113 87 got.append(3)
-116 88 print(c.get(), c.swap([9]), c.get())
-121 90 p = Best(Left(3))
-123 91 q = Best(Right("abc"))
-125 92 r = Best(Loose())
-136 94 p.offer(Left(5)),
-138 95 p.top.n,
-139 96 p.offer(Left(1)),
-141 97 q.offer(Right("z")),
-143 98 q.offer(Right("long")),
-145 99 q.top.s,
-146 100 r.offer(Loose()),
-148 93 print(
-151 103 one = Left(1)
-152 104 print(is_nothing(one), is_nothing(None), is_later(None), is_later(one))
-156 105 fill(4)
-157 106 print(is_nothing(None), is_later(None), is_later(LATER), LATER is not None)
-f 73 161 1 <module>
-165 55 NOTHING: Left | None = None
-g 223
-224 55 NOTHING: Left | None = None
-g 227
-228 55 NOTHING: Left | None = None
-g 249
-250 55 NOTHING: Left | None = None
-g 253
-254 55 NOTHING: Left | None = None
-g 269
-270 55 NOTHING: Left | None = None
+24 9 def __init__(self, v: T) -> None:
+26 10 self.v = v
+30 12 def get(self) -> T:
+32 13 return self.v
+36 15 def swap(self, v: T) -> T:
+38 16 old = self.v
+39 17 self.v = v
+40 18 return old
+44 9 def __init__(self, v: T) -> None:
+46 10 self.v = v
+50 12 def get(self) -> T:
+52 13 return self.v
+56 15 def swap(self, v: T) -> T:
+58 16 old = self.v
+59 17 self.v = v
+60 18 return old
+64 9 def __init__(self, v: T) -> None:
+66 10 self.v = v
+70 12 def get(self) -> T:
+72 13 return self.v
+76 15 def swap(self, v: T) -> T:
+78 16 old = self.v
+79 17 self.v = v
+80 18 return old
+84 9 def __init__(self, v: T) -> None:
+86 10 self.v = v
+90 12 def get(self) -> T:
+92 13 return self.v
+96 15 def swap(self, v: T) -> T:
+98 16 old = self.v
+99 17 self.v = v
+100 18 return old
+104 9 def __init__(self, v: T) -> None:
+106 10 self.v = v
+110 12 def get(self) -> T:
+112 13 return self.v
+116 15 def swap(self, v: T) -> T:
+118 16 old = self.v
+119 17 self.v = v
+120 18 return old
+124 22 def __init__(self, n: int) -> None:
+126 23 self.n = n
+130 25 def rank(self, other: "Left") -> int:
+132 26 return self.n - other.n
+136 30 def __init__(self, s: str) -> None:
+138 31 self.s = s
+142 33 def rank(self, other: "Right") -> int:
+144 34 return len(self.s) - len(other.s)
+148 38 def rank(self, other):
+150 39 return "loose"
+154 43 def __init__(self, first: T) -> None:
+156 44 self.top = first
+160 46 def offer(self, x: T) -> Any:
+186 47 r = x.rank(self.top)
+189 48 if r == "loose":
+191 49 return r
+193 50 if r > 0:
+194 51 self.top = x
+196 52 return r
+f 161 197 46 offer
+200 43 def __init__(self, first: T) -> None:
+202 44 self.top = first
+206 46 def offer(self, x: T) -> Any:
+211 47 r = x.rank(self.top)
+214 48 if r == "loose":
+216 49 return r
+218 50 if r > 0:
+219 51 self.top = x
+221 52 return r
+f 207 222 46 offer
+225 43 def __init__(self, first: T) -> None:
+227 44 self.top = first
+231 46 def offer(self, x: T) -> Any:
+255 47 r = x.rank(self.top)
+256 48 if r == "loose":
+257 49 return r
+262 50 if r > 0:
+264 51 self.top = x
+266 52 return r
+f 232 267 46 offer
+270 59 def fill(n: int) -> None:
+274 61 LATER = Left(n)
+f 271 275 59 fill
+278 64 def is_nothing(x: Left | None) -> bool:
+280 65 return NOTHING == x
+284 68 def is_later(x: Left | None) -> bool:
+286 69 return LATER == x
+290 55 NOTHING: Left | None = None
+295 56 LATER: Left | None = None
+297 72 a: Cell[float] = Cell(1.5)
+298 73 b: Cell[int] = Cell(7)
+300 74 c: Cell[list[int]] = Cell([1, 2])
+302 75 d: Cell[str] = Cell("x")
+304 76 e: Cell[bool] = Cell(True)
+315 77 print(
+328 86 got = c.get()
+330 87 got.append(3)
+332 88 print(c.get(), c.swap([9]), c.get())
+337 90 p = Best(Left(3))
+339 91 q = Best(Right("abc"))
+341 92 r = Best(Loose())
+352 94 p.offer(Left(5)),
+354 93 print(
+355 95 p.top.n,
+356 96 p.offer(Left(1)),
+358 97 q.offer(Right("z")),
+360 98 q.offer(Right("long")),
+362 93 print(
+363 99 q.top.s,
+364 100 r.offer(Loose()),
+366 93 print(
+367 94 p.offer(Left(5)),
+368 96 p.offer(Left(1)),
+369 97 q.offer(Right("z")),
+370 98 q.offer(Right("long")),
+371 100 r.offer(Loose()),
+373 103 one = Left(1)
+374 104 print(is_nothing(one), is_nothing(None), is_later(None), is_later(one))
+378 105 fill(4)
+379 106 print(is_nothing(None), is_later(None), is_later(LATER), LATER is not None)
+f 291 383 1 <module>
+387 55 NOTHING: Left | None = None
+g 528
+529 55 NOTHING: Left | None = None
+g 532
+533 55 NOTHING: Left | None = None
+g 535
+536 55 NOTHING: Left | None = None
+g 557
+558 55 NOTHING: Left | None = None
+g 561
+562 55 NOTHING: Left | None = None
+g 564
+565 55 NOTHING: Left | None = None
+g 596
+597 55 NOTHING: Left | None = None
+g 602
+603 55 NOTHING: Left | None = None
+g 605
+606 55 NOTHING: Left | None = None
+g 634
+635 55 NOTHING: Left | None = None
+g 638
+639 55 NOTHING: Left | None = None
+g 641
+642 55 NOTHING: Left | None = None
+g 666
+667 55 NOTHING: Left | None = None
+g 670
+671 55 NOTHING: Left | None = None
+g 673
+674 55 NOTHING: Left | None = None
+g 698
+699 55 NOTHING: Left | None = None
+g 702
+703 55 NOTHING: Left | None = None
+g 724
+725 55 NOTHING: Left | None = None
+g 728
+729 55 NOTHING: Left | None = None
+g 744
+745 55 NOTHING: Left | None = None
+g 764
+765 55 NOTHING: Left | None = None
+g 768
+769 55 NOTHING: Left | None = None
+g 792
+793 55 NOTHING: Left | None = None
+g 796
+797 55 NOTHING: Left | None = None
+g 823
+824 55 NOTHING: Left | None = None
+g 827
+828 55 NOTHING: Left | None = None

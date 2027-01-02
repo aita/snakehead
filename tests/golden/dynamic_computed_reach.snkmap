@@ -11,31 +11,39 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-39 21 def reduce(function, iterable, initial=_missing, /):
-43 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-50 21 def reduce(function, iterable, initial=_missing, /):
-54 23 try:
-56 24 it = iter(iterable)
-l 55 58
-60 26 raise TypeError("reduce() arg 2 must support iteration") from None
-l 59 63
-70 27 if initial is _missing:
-72 28 value = next(it, _missing)
-76 29 if value is _missing:
-79 30 raise TypeError("reduce() of empty iterable with no initial value")
-83 32 value = initial
-89 33 for element in it:
-92 34 value = function(value, element)
-94 33 for element in it:
-95 35 return value
-99 15 from _dyn_class_parts import attributes as _attributes
-103 16 from _dyn_docs import doc_of as _doc_of
-104 0 
-110 18 _missing = object()
-113 21 def reduce(function, iterable, initial=_missing, /):
-117 38 _kwd_mark = (object(),)
-120 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-127 15 from _dyn_class_parts import attributes as _attributes
+39 21 def reduce(function, iterable, /, *more, initial=_missing):
+44 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+52 21 def reduce(function, iterable, /, *more, initial=_missing):
+60 23 if more:
+64 24 if len(more) > 1:
+67 25 raise TypeError(f"reduce() takes at most 3 arguments ({len(more) + 2} given)")
+72 26 initial = more[0]
+74 27 try:
+76 28 it = iter(iterable)
+l 75 78
+80 30 raise TypeError("reduce() arg 2 must support iteration") from None
+l 79 83
+90 31 if initial is _missing:
+92 32 value = next(it, _missing)
+96 33 if value is _missing:
+99 34 raise TypeError("reduce() of empty iterable with no initial value")
+103 36 value = initial
+109 37 for element in it:
+112 38 value = function(value, element)
+114 37 for element in it:
+115 39 return value
+119 15 from _dyn_class_parts import attributes as _attributes
+123 16 from _dyn_docs import doc_of as _doc_of
+124 0 
+135 18 _missing = object()
+138 21 def reduce(function, iterable, /, *more, initial=_missing):
+142 42 _kwd_mark = (object(),)
+145 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+148 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+151 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+156 296 WRAPPER_UPDATES = ("__dict__",)
+159 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+168 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_computed_reach.cppm dynamic_computed_reach.py
 58 7 class Visitor:
 108 27 class Node:
@@ -161,35 +169,35 @@ g 689
 729 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
 g 733
 734 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
-f 445 752 1 <module>
-756 4 import functools
-g 897
-898 4 import functools
-g 900
-901 4 import functools
-g 903
-904 4 import functools
-g 906
-907 4 import functools
-g 909
-910 4 import functools
-g 942
-943 4 import functools
-g 977
-978 4 import functools
-g 981
-982 4 import functools
-g 1012
-1013 4 import functools
-g 1015
-1016 4 import functools
-g 1037
-1038 4 import functools
-g 1040
-1041 4 import functools
-g 1043
-1044 4 import functools
-g 1059
-1060 4 import functools
-g 1081
-1082 4 import functools
+f 445 753 1 <module>
+757 4 import functools
+g 898
+899 4 import functools
+g 901
+902 4 import functools
+g 904
+905 4 import functools
+g 907
+908 4 import functools
+g 910
+911 4 import functools
+g 943
+944 4 import functools
+g 978
+979 4 import functools
+g 982
+983 4 import functools
+g 1013
+1014 4 import functools
+g 1016
+1017 4 import functools
+g 1038
+1039 4 import functools
+g 1041
+1042 4 import functools
+g 1044
+1045 4 import functools
+g 1060
+1061 4 import functools
+g 1082
+1083 4 import functools

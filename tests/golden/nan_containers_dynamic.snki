@@ -9,12 +9,12 @@ class Vec: heap dataclass frozen
 class Box: heap dataclass
   field w: float
   dataclass eq repr; init(w: float)
-def _decorated_half(x: float) -> float: may allocate
-def _decorated_pair(x: float, n: int) -> int: may allocate; escapes n
+def _decorated_half(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def _decorated_pair(x: Any, n: Any) -> Any: may allocate; escapes n
 def dicts(n: float) -> None: may raise KeyError, IndexError, RecursionError, UnicodeEncodeError, ValueError, TypeError; may allocate; escapes n
 def sets(n: float) -> None: may raise UnicodeEncodeError, ValueError, KeyError, RecursionError; may allocate; escapes n
 def lists(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
 def main() -> None: may raise ValueError, TypeError, AttributeError, KeyError, IndexError, RecursionError, UnicodeEncodeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 538a3c7b47751894da7412bf44dd1d18
+cpp-interface ca45e06c676aa3611b6cfb3c49630790

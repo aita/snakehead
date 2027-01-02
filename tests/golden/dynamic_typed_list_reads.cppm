@@ -45,12 +45,12 @@ struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<str> ss = py::unfilled<list<str>>();
-    list<Int> xs = py::unfilled<list<Int>>();
+    Any xs{};
     list<double> fs = py::unfilled<list<double>>();
-    list<C*> cs = py::unfilled<list<C*>>();
+    Any cs{};
 
     // L15: def __init__(self):
-    SNK_SMALL void init_();
+    void init_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -61,7 +61,7 @@ inline T* t{};
 void use(Any l, Int n);
 
 // L51: def nums(l):
-void nums(list<Int> l);
+void nums(Any l);
 
 // L62: def fail(l):
 void fail(Any l);

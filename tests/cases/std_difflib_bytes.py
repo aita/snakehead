@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # difflib.diff_bytes: unified and context diffs of lines of bytes, against CPython.
 import difflib
 

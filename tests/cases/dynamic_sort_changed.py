@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A key function or an __lt__ that changes the list being sorted.
 def grow(xs):
     def key(x):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A module of the program's as a value: its variables are read each time, and another module's read of it is the same object."""
 import helper
 import other

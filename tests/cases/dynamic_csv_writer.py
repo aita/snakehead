@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """csv.writer and DictWriter given rows of values of any types."""
 import csv, io
 b = io.StringIO(); w = csv.writer(b)

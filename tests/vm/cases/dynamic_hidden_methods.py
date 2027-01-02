@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A base's method that a field, a class attribute or a nearer class's method hides
 def f(x):
     return ("f", x)

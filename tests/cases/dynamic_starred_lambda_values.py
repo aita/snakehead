@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A lambda with *args held in a local, called at once, and at the top.
 def f(o):
     g = lambda *a, k=o + 1: (a, k)

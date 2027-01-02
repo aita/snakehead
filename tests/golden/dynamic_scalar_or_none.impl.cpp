@@ -34,54 +34,27 @@ SNK_SMALL void Held::init_(Any v)
 }
 
 // L9: def an_int(self) -> int | None:
-SNK_SMALL Optional<Int> Held::an_int()
+SNK_SMALL Any Held::an_int()
 {
-    SNK_DEF("an_int", 9, Optional<Int>);
-
-    const py::call_level level_;  SNK_ROOTS(this);
-    // L10: return self.v
-    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(this->v, "int | None");
-            SNK_CHECK(10); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    return this->v;
 }
 
 // L12: def a_float(self) -> float | None:
-SNK_SMALL Optional<double> Held::a_float()
+SNK_SMALL Any Held::a_float()
 {
-    SNK_DEF("a_float", 12, Optional<double>);
-
-    const py::call_level level_;  SNK_ROOTS(this);
-    // L13: return self.v
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {this->v, py::box(str("float | None")), py::box(&py::float_type),
-            py::box(&py::none_type)});  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
-    Optional<double> tmp_2 = py::dyn::to_union<Optional<double>>(tmp_1, "float | None");
-            SNK_CHECK(13); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    return this->v;
 }
 
 // L15: def a_bool(self) -> bool | None:
-SNK_SMALL Optional<bool> Held::a_bool()
+SNK_SMALL Any Held::a_bool()
 {
-    SNK_DEF("a_bool", 15, Optional<bool>);
-
-    const py::call_level level_;  SNK_ROOTS(this);
-    // L16: return self.v
-    Optional<bool> tmp_1 = py::dyn::to_union<Optional<bool>>(this->v, "bool | None");
-            SNK_CHECK(16); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    return this->v;
 }
 
 // L18: def a_str(self) -> str | None:
-SNK_SMALL Optional<str> Held::a_str()
+SNK_SMALL Any Held::a_str()
 {
-    SNK_DEF("a_str", 18, Optional<str>);
-
-    const py::call_level level_;  SNK_ROOTS(this);
-    // L19: return self.v
-    Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(this->v, "str | None");
-            SNK_CHECK(19); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    return this->v;
 }
 
 // L21: def at(self, i: int) -> int | None:
@@ -135,11 +108,10 @@ void main()
     Held* s = py::init(py::make<Held>(), py::box(str("ab")));  SNK_GC_WITH(v, i, f, b, s);
             SNK_ROOTS((py::stack<Held>) held_obj, (py::stack<Held>) held_obj_1,
                     (py::stack<Held>) held_obj_2, v, i, f, b, s, (Held*) n,
-                    (std::variant<double, Int>) total, (Int) k, (Optional<Int>) part_none_left5,
-                    (Optional<double>) a_float_1, (py::shadow::ErasedWide) held,
-                    (Optional<Int>) _dyn_v_42_4, (Optional<Int>) an_int_2, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-                    (Optional<Int>) at_1, (str) print_arg0, (Optional<Int>) an_int_3);
+                    (std::variant<double, Int>) total, (Int) k, (Any) snk_u_1, (Any) snk_u,
+                    (Optional<Int>) x, (py::shadow::ErasedWide) held, (Optional<Int>) _dyn_v_42_4,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (Optional<Int>) at_1, (str) print_arg0);
     Held* n = py::init(py::make<Held>(), Any());  SNK_KEEP(n); SNK_GC(); SNK_KEEP(held_obj);
     Held* xs = py::init(held_obj.make(),
             py::box(list<Any>{py::box(Int(1)), Any(), py::box(Int(2))}));  SNK_GC();
@@ -152,78 +124,72 @@ void main()
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
             k = k_i_1;  SNK_KEEP(k);
             // L31: total += i.an_int() + f.a_float() * 2
-            double tmp_1 = py::num::to_float(total);  SNK_CHECK(31);
-            Optional<Int> part_none_left5 = i->an_int();  SNK_KEEP(part_none_left5); SNK_CHECK(31);
-            Optional<double> a_float_1 = f->a_float();  SNK_KEEP(a_float_1); SNK_CHECK(31);
-            SNK_REQUIRE(py::not_none_or(a_float_1,
-                    "unsupported operand type(s) for *: 'NoneType' and 'int'"), 31);
-            double part_none_right5 = py::not_none(a_float_1) * 2.0;
-            SNK_REQUIRE(py::not_none_or(part_none_left5,
-                    "unsupported operand type(s) for +: 'NoneType' and 'float'"), 31);
-                    SNK_DROP(a_float_1);
-            double value_1{};
-            SNK_REQUIRE(py::to_float(py::not_none(part_none_left5), value_1), 31);
-                    SNK_DROP(part_none_left5);
-            double part_none_right5_result = value_1 + part_none_right5;
-            double part_none_left5_result = part_none_right5_result;
-            total = std::variant<double, Int>{std::in_place_index<0>,
-                    tmp_1 + part_none_left5_result};  SNK_KEEP(total);
+            Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, total);
+                    SNK_KEEP(snk_u_1);
+            Any snk_u = i->an_int();  SNK_KEEP(snk_u);
+            Any tmp_1 = py::dyn::mul(f->a_float(), py::box(Int(2)));  SNK_CHECK(31);
+            Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(31);
+            Any tmp_3 = py::dyn::iadd(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(31);
+            total = py::num::read(tmp_3);  SNK_KEEP(total); SNK_CHECK(31);
             // L32: if b.a_bool():
             //          found += 1
-            Optional<bool> tested32_11 = b->a_bool();  SNK_CHECK(32);
-            bool test_answer32_11 = py::truthy(tested32_11);
-            if (test_answer32_11) {
+            bool tmp_4 = py::dyn::truth(b->a_bool());  SNK_CHECK(32);
+            if (tmp_4) {
                 found += 1;
             }
-            // L34: if s.a_str() == "ab" and n.a_str() is None:
-            //          found += 1
-            Optional<str> a_str_1 = s->a_str();  SNK_CHECK(34);
-            if (a_str_1 == "ab") {
-                Optional<str> a_str_2 = n->a_str();  SNK_CHECK(34);
-                if (a_str_2 == none) {
-                    found += 1;
-                }
-            }
-            bool value_3;
+            bool value_2;
             bool quick_2 = false;
-            if (py::quick_room(1)) {
-                while (!quick_2) {
-                    const Any v_1 = n->v;
-                    if (!(v_1.is_none() || v_1.type() == &py::int_type))
+            while (!quick_2) {
+                const Any v_1 = s->v;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(v_1, py::box(str("ab")), is_1))
+                    break;
+                if (is_1) {
+                    const Any v_2 = n->v;
+                    if (v_2.is_none()) {
+                        value_2 = true;
+                        quick_2 = true;
                         break;
-                    if (!(v_1.is_none() || v_1.type() == &py::int_type))
-                        break;
-                    if (v_1.is_none())
-                        break;
-                    value_3 = false;
+                    }
+                    value_2 = false;
                     quick_2 = true;
                     break;
                 }
+                value_2 = false;
+                quick_2 = true;
+                break;
             }
             if (!quick_2) {
-                Optional<Int> an_int_1 = n->an_int();  SNK_CHECK(36);
-                bool and_1 = an_int_1 == none;
-                if (and_1) {
-                    Optional<double> a_float_2 = n->a_float();  SNK_CHECK(36);
-                    and_1 = a_float_2 == none;
+                bool tmp_5 = py::dyn::eq(s->a_str(), py::box(str("ab")));  SNK_CHECK(34);
+                value_2 = tmp_5 && n->a_str().is_none();
+            }
+            if (value_2) {
+                found += 1;
+            }
+            bool value_3;
+            bool quick_3 = false;
+            while (!quick_3) {
+                const Any v_3 = n->v;
+                if (v_3.is_none()) {
+                    value_3 = true;
+                    quick_3 = true;
+                    break;
                 }
-                if (and_1) {
-                    Optional<bool> a_bool_1 = n->a_bool();  SNK_CHECK(36);
-                    and_1 = a_bool_1 == none;
-                }
-                value_3 = and_1;
+                value_3 = false;
+                quick_3 = true;
+                break;
+            }
+            if (!quick_3) {
+                value_3 = n->an_int().is_none() && n->a_float().is_none() && n->a_bool().is_none();
             }
             if (value_3) {
                 found += 1;
             }
-            Optional<Int> x = xs->at(k % 3);  SNK_CHECK(38);
+            Optional<Int> x = xs->at(k % 3);  SNK_KEEP(x); SNK_CHECK(38);
             if (x != none) {
-                // L40: total += x
-                double value_4{};
-                SNK_REQUIRE(py::to_float(*x, value_4), 40);
-                total = std::variant<double, Int>{std::in_place_index<0>,
-                        *std::get_if<0>(&total) + value_4};  SNK_KEEP(total);
+                total = py::num::add(total, *x);  SNK_KEEP(total); SNK_CHECK(40);
             }
+                    SNK_DROP(x);
         }
     }
     py::print(dynamic_scalar_or_none::union_text_(total), found);  SNK_CHECK_GC(41);
@@ -238,11 +204,7 @@ void main()
         for (Optional<Int> _dyn_v_42_4 : held) {  SNK_KEEP(_dyn_v_42_4); SNK_GC_POLL(42);
             v = std::visit([](const auto& v) { return py::box(v); }, _dyn_v_42_4);
                     SNK_KEEP(v, held_obj_1);
-            // L43: print(Held(v).an_int(), end=" ")
-            Optional<Int> an_int_2 = py::init(held_obj_1.make(), v)->an_int();
-                    SNK_KEEP(an_int_2); SNK_CHECK(43);
-            py::print_with(" ", " ", dynamic_scalar_or_none::union_text_(an_int_2));
-                    SNK_DROP(an_int_2); SNK_CHECK(43);
+            py::print_with(" ", " ", py::init(held_obj_1.make(), v)->an_int());  SNK_CHECK(43);
         }
     }
     py::print();  SNK_GC();
@@ -254,21 +216,21 @@ void main()
     //              except (IndexError, KeyError) as e:
     //                  print(type(e).__name__, e, end=" ")
     //          print()
-    Any tmp_2 =
+    Any tmp_6 =
             py::box(
             list<Any>{
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }())), Any()});
-            SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))});
-            SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            SNK_KEEP(tmp_6); SNK_GC();
+    Any tmp_7 = py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))});
+            SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(0)), py::box(Int(1)), py::box(Int(1)), Any()});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
+            SNK_KEEP(tmp_8); SNK_DROP(b, f, i, s, total); SNK_CHECK_GC(45);
     {
-        auto&& held_2 = list<Any>{tmp_2, tmp_3, tmp_4};  SNK_KEEP(held_2);
+        auto&& held_2 = list<Any>{tmp_6, tmp_7, tmp_8};  SNK_KEEP(held_2);
         for (Any _dyn_v_45_4 : held_2) {  SNK_GC_WITH(_dyn_v_45_4); SNK_POLL(45);
             v = _dyn_v_45_4;  SNK_KEEP(v, held_obj_2);
             Held* h = py::init(held_obj_2.make(), v);
@@ -292,16 +254,15 @@ void main()
             py::print();
         }
     }
+            SNK_DROP(v);
     SNK_TRY {
         // L54: print(1 + n.an_int())
-        Optional<Int> an_int_3 = n->an_int();  SNK_KEEP(an_int_3); SNK_CHECK(54);
-        SNK_REQUIRE(py::not_none_or(an_int_3,
-                "unsupported operand type(s) for +: 'int' and 'NoneType'"), 54);  SNK_GC();
-        py::print(1 + py::not_none(an_int_3));  SNK_DROP(an_int_3); SNK_CHECK_GC(54);
+        Any tmp_9 = py::dyn::add(py::box(Int(1)), n->an_int());  SNK_CHECK(54); SNK_GC_WITH(tmp_9);
+        py::print(tmp_9);  SNK_CHECK_GC(54);
     } SNK_EXCEPT(TypeError, e) {
         // L56: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_CHECK(56); SNK_GC_WITH(tmp_5);
-        py::print(tmp_5);  SNK_CHECK_GC(56);
+        str tmp_10 = py::exception_str(e);  SNK_CHECK(56); SNK_GC_WITH(tmp_10);
+        py::print(tmp_10);  SNK_CHECK_GC(56);
     } SNK_END_TRY
 }
 
@@ -358,16 +319,16 @@ static const py::dyn::Method snk_dyn_Held_methods_[] = {
         return Any(); }},
     {"an_int", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::boxed(static_cast<Held*>(o)->an_int()); }},
+         return static_cast<Held*>(o)->an_int(); }},
     {"a_float", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::boxed(static_cast<Held*>(o)->a_float()); }},
+         return static_cast<Held*>(o)->a_float(); }},
     {"a_bool", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::boxed(static_cast<Held*>(o)->a_bool()); }},
+         return static_cast<Held*>(o)->a_bool(); }},
     {"a_str", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::boxed(static_cast<Held*>(o)->a_str()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Held*>(o)->a_str();
+        }},
     {"at", snk_dyn_Held_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();

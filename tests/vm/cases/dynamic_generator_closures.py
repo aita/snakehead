@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Closures made in generator expressions and in nested generator functions, which share the loop's variable
 import contextlib
 

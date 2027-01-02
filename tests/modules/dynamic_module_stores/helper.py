@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A module whose names another one gives values."""
 
 LIMIT = 3

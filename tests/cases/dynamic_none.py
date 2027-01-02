@@ -1,6 +1,6 @@
 """Operations on values that are a T or None in dynamic code: those of T, and CPython's error where one is None."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 
 
 def noisy(v):

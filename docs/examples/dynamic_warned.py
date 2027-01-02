@@ -1,4 +1,4 @@
-# snakehead: dynamic, untyped-warnings=warn
+# snakehead: mode=python, untyped-warnings=warn
 import json
 
 setting = json.loads("80")

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """max = max: the built-in, before the statement and after it; and one kept under another name."""
 
 max = max

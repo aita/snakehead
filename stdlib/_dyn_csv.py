@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """csv for dynamic code: writer and DictWriter, whose rows are any iterables of values of any types,
 and DictReader, whose rows may hold None and what a row has too much
 (compiler/ocaml/src/syntax/twins.ml).

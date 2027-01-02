@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What an error of a call says of the function: its __module__, as it is now
 def f(**kwargs): pass
 def g(a, b): pass

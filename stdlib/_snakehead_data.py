@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """@dataclass on a class of a loaded module that derives from one of the program's (compiler/ocaml/src/syntax/loaded.ml, derived):
 what CPython's dataclass() writes for a class is done here as it runs, as the program's class, whose fields may come first, is not
 known where the module is compiled.

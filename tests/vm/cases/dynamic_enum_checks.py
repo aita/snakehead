@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # unique() and verify() of an Enum of dynamic code; reversed(), hasattr() of the class
 import enum
 from enum import Enum, unique, IntEnum, Flag, auto, verify, UNIQUE, CONTINUOUS, NAMED_FLAGS

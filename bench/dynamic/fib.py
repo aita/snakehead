@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Calls: fib(n), two calls and three operations on ints each."""
 import sys
 import time

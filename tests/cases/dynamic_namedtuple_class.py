@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What NamedTuples and frozen dataclasses refuse, x, *rest = q, and _fields and _make of the class
 from dataclasses import dataclass
 from typing import NamedTuple

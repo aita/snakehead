@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A compiled pattern kept in a global that is None at first."""
 import re
 rx = None

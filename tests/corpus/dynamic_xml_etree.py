@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """xml.etree.ElementTree: building, finding, writing."""
 import copy
 import io

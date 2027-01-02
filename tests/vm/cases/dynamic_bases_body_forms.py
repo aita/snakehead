@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Functions, stars and assertions in the bodies of several bases; a base deleted after."""
 class A:
     vals = []

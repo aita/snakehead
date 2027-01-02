@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Generic methods of a standard module's class, called from dynamic code."""
 
 import random

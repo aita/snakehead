@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A set looked for in a set is the frozenset of its elements, by `in`, discard() and remove(), as in CPython; no other method takes one."""
 
 

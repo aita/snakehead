@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An exception class held in a variable, called with its arguments."""
 class E2(Exception):
     pass

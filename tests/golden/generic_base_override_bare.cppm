@@ -10,6 +10,7 @@
 // base's own calls find it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_base_override_bare;
@@ -25,82 +26,52 @@ using py::Int, py::Object, py::list, py::str;
 
 export namespace snk::generic_base_override_bare {
 
-inline constexpr const char* snk_file_ = "generic_base_override_bare.py";
-
 // L7: class Base[T]:
-template <class T>
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> xs = snakehead::unfilled<snakehead::list<T>>();
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L11: def _put(self, item: T) -> None:
-    virtual void _put(T item);
+    virtual void _put(Int item);
 
     // L14: def put(self, item: T) -> None:
-    SNK_SMALL void put(T item);
+    SNK_SMALL void put(std::int64_t item);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L8: def __init__(self) -> None:
-template <class T> SNK_SMALL void Base<T>::init_()
-{
-    SNK_DEF("__init__", 8, void);
+// L7: class Base[T]:
+struct snk_u_BaseZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> xs = py::unfilled<list<str>>();
 
-    this->xs = py::stored<list<T>>(this, list<T>::to_fill());
-}
+    // L8: def __init__(self) -> None:
+    SNK_SMALL void init_();
 
-// L11: def _put(self, item: T) -> None:
-template <class T> void Base<T>::_put(T item)
-{
-    this->xs.append(item);
-}
+    // L11: def _put(self, item: T) -> None:
+    virtual void _put(str item);
 
-// L14: def put(self, item: T) -> None:
-template <class T> SNK_SMALL void Base<T>::put(T item)
-{
-    SNK_DEF("put", 14, void);  SNK_ROOTS(this);
+    // L14: def put(self, item: T) -> None:
+    SNK_SMALL void put(str item);
 
-    _put(item);  SNK_CHECK_GC(15);
-}
-
-template <class T> void Base<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->xs);
-}
-
-template <class T> const py::GcType Base<T>::gc_type{sizeof(Base<T>), &py::trace_object<Base<T>>,
-        nullptr, false, 0, &Base<T>::descriptor};
-template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Base<T>::gc_type,
-        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Base<T>>};
+    void trace_fields(py::Tracer& t) const;
+};
 
 // L18: class Middle[T](Base[T]):
-template <class T>
-struct Middle : Base<T> {
+struct Middle : snk_u_BaseZd901 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void Middle<T>::trace_fields(py::Tracer& t) const
-{
-    Base<T>::trace_fields(t);
-}
-
-template <class T> const py::GcType Middle<T>::gc_type{sizeof(Middle<T>),
-        &py::trace_object<Middle<T>>, Base<T>::gc_type.finalize, false, 0, &Middle<T>::descriptor};
-template <class T> const py::Descriptor Middle<T>::descriptor{"Middle", &Base<T>::descriptor,
-        &Middle<T>::gc_type, "__main__", py::type_id("__main__", "Middle"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Middle<T>>, 1, py::ancestors<Base<T>>};
-
 // L22: class Numbers(Base[int]):
-struct Numbers : Base<Int> {
+struct Numbers : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
@@ -111,7 +82,7 @@ struct Numbers : Base<Int> {
 };
 
 // L27: class Texts(Middle[str]):
-struct Texts : Middle<str> {
+struct Texts : Middle {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
@@ -122,46 +93,21 @@ struct Texts : Middle<str> {
 };
 
 // L32: class Pairs[K, V]:
-template <class K, class V>
 struct Pairs : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
     // L33: def shown(self, key: K, value: V) -> str:
-    virtual str shown(K key, V value);
+    virtual str shown(str key, Int value);
 
     // L36: def text(self, key: K, value: V) -> str:
-    SNK_SMALL str text(K key, V value);
+    SNK_SMALL str text(str key, std::int64_t value);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L33: def shown(self, key: K, value: V) -> str:
-template <class K, class V> str Pairs<K, V>::shown(K key, V value)
-{
-    return "?";
-}
-
-// L36: def text(self, key: K, value: V) -> str:
-template <class K, class V> SNK_SMALL str Pairs<K, V>::text(K key, V value)
-{
-    SNK_DEF("text", 36, str);  SNK_ROOTS(this);
-
-    // L37: return "<" + self.shown(key, value) + ">"
-    str shown_1 = shown(key, value);  SNK_CHECK(37); SNK_GC_WITH(shown_1);
-    return py::format("<", shown_1, ">");
-}
-
-template <class K, class V> void Pairs<K, V>::trace_fields(py::Tracer&) const {}
-
-template <class K, class V> const py::GcType Pairs<K, V>::gc_type{sizeof(Pairs<K, V>),
-        &py::trace_object<Pairs<K, V>>, nullptr, false, 0, &Pairs<K, V>::descriptor};
-template <class K, class V> const py::Descriptor Pairs<K, V>::descriptor{"Pairs", nullptr,
-        &Pairs<K, V>::gc_type, "__main__", py::type_id("__main__", "Pairs"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Pairs<K, V>>};
-
 // L40: class Own(Pairs[str, int]):
-struct Own : Pairs<str, Int> {
+struct Own : Pairs {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 

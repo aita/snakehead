@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """PrettyPrinter with format() overridden and not, at several widths and depths; and `in`, str(), repr() and f-strings of
 values of no known type."""
 

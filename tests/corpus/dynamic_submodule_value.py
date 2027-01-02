@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A submodule as a value."""
 import os
 import os.path

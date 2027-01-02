@@ -79,6 +79,7 @@ let td_ctor_args (c : cls) (order : int list) (cargs : C.expr list) =
 (* A value's repr inside the dict's *)
 let value_repr (t : ty) (v : C.expr) =
   match base_ty t with
+  | TAny when Hashtbl.length Semantic.Types.dynamic_mods > 0 -> C.Call (C.Id "snakehead::dyn::as_str", [ C.Call (C.Id "snakehead::dyn::repr_text", [ v ]) ])
   | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
   | TEnum _ -> C.Call (C.Id "repr_text", [ v ])
   | TClass k when k.value -> C.Call (C.Dot (v, "repr_"), [])

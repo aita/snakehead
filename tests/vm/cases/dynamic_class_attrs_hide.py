@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class attribute that hides a base's method, static method or class method, read on the class and on an object."""
 
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # list(range(...)): its values, of any size, and what is too long for a list
 
 

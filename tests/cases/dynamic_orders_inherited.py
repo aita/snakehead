@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # functools.total_ordering of a class that has orders from the one above it.
 from functools import total_ordering
 class B:

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What dynamic_module_value.py passes about as a value."""
 import math
 count = 0

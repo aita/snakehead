@@ -3175,7 +3175,10 @@ bool function_setattr(const Any& f, std::string_view name, const Any& x)
         return false;
     if ((name == "__name__" || name == "__qualname__") && !is_str(x))
         return type_error(std::string(name) + " must be set to a string object"), true;
-    if (name.starts_with("__") && name.ends_with("__") && name != "__name__" && name != "__qualname__" && name != "__doc__" && name != "__module__" && name != "__wrapped__")
+    // (what a function of CPython's has beside its __dict__, and what the making of a class asks of one; any other name is the program's own)
+    static constexpr std::string_view special[] = {"__annotate__", "__annotations__", "__builtins__", "__class__", "__closure__", "__code__", "__defaults__", "__dict__", "__globals__",
+                                                   "__isabstractmethod__", "__kwdefaults__", "__set_name__", "__type_params__"};
+    if (std::find(std::begin(special), std::end(special), name) != std::end(special))
         return refusal("setting the " + std::string(name) + " of a function is not supported in dynamic code yet"), true;
     dict_set(function_dict(f, true), of_str(str(name)), x);
     return true;
@@ -5218,7 +5221,14 @@ bool named_field(const Site& s, const Any& o, Any& out)
         }
     return object_getattr(o, std::string_view(s.name, s.size), out) && !raised();
 }
-// (each once, under its own name: another name of one is an alias)
+// Whether m, of the name `name`, is a part of its class: under its own name (another name of one is an alias), and no Flag's of several bits
+bool enum_part(const Any& m, const Any& name)
+{
+    if (Any own; !(named_field("_name_"_site, m, own) && ((own.object() != nullptr && own.object() == name.object()) || equal(own, name))))
+        return false;
+    Any at;
+    return !(!raised() && named_field("_sort_order_"_site, m, at) && is_intlike(at) && int_of(at) < 0);
+}
 list<Any> enum_list(const Any& members)
 {
     list<Any> out;
@@ -5240,9 +5250,7 @@ list<Any> enum_list(const Any& members)
         if (n <= std::size(few)) {
             for (std::size_t i = 0; i < n; i++) {
                 const Any m = few[i];
-                if (Any own, at; named_field("_name_"_site, m, own)
-                                 && ((own.object() != nullptr && own.object() == names[i].object()) || equal(own, names[i]))
-                                 && !(named_field("_sort_order_"_site, m, at) && is_intlike(at) && int_of(at) < 0))   // (a Flag's of several bits)
+                if (enum_part(m, names[i]))
                     out.append(m);
                 if (raised())
                     return out;
@@ -5254,8 +5262,7 @@ list<Any> enum_list(const Any& members)
         const std::optional<Any> m = dict_find(members, name);   // (what __members__ holds may be anything)
         if (raised())
             return out;
-        if (Any own, at; named_field("_name_"_site, *m, own) && equal(own, name)   // (a Flag's of several bits: no part of the class)
-                         && !(object_getattr(*m, "_sort_order_", at) && is_intlike(at) && int_of(at) < 0))
+        if (enum_part(*m, name))
             out.append(*m);
         if (raised())
             return out;
@@ -5371,6 +5378,9 @@ Any make_iter(const Any& v, bool stepped = true)
             return type_error(std::string("iter() returned non-iterator of type '") + tp_name(r) + "'"), Any();
         if (stepped && !is_iter(r))
             return steps_within(r);
+        // (iter(x) of an itertools object is x; what walks it has the runtime's own iterator within, stdlib/_dyn_itertools.py)
+        if (!stepped && is_iter(r) && v.type()->module != nullptr && std::string_view(v.type()->module).ends_with("itertools"))
+            return v;
         return r;
     }
     if (has_method(v, "__getitem__"_site)) {

@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
-MARK = re.compile(r"^#\s*snakehead:.*\bdynamic\b", re.M)
+MARK = re.compile(r"^#\s*snakehead:.*\bmode=python\b", re.M)
 
 
 @dataclass
@@ -42,7 +42,7 @@ class Found:
 
 
 def corpus() -> list[tuple[str, Path, list[str]]]:
-    """The corpus's programs with the line `# snakehead: dynamic` in their first module, each file once."""
+    """The corpus's programs with the line `# snakehead: mode=python` in their first module, each file once."""
     sys.path.insert(0, str(ROOT / "tests"))
     import corpus_test
 
@@ -72,10 +72,10 @@ def suites() -> list[tuple[str, Path, list[str]]]:
         return module
     awfy, pyperformance, duum = script("awfy"), script("pyperformance"), script("duum")
     suite = awfy.Suite({})
-    out = [(f"awfy {n}", suite.copy(n, False, awfy.OUT / "source" / "lost" / n), ["--dynamic"]) for n in awfy.PROGRAMS]
+    out = [(f"awfy {n}", suite.copy(n, False, awfy.OUT / "source" / "lost" / n), ["--mode=python"]) for n in awfy.PROGRAMS]
     (pyperformance.OUT / "source").mkdir(parents=True, exist_ok=True)
-    out += [(f"pyperformance {n}", pyperformance.source(n), ["--dynamic"]) for n in pyperformance.PROGRAMS]
-    return [*out, ("duum", duum.program()[0], ["--dynamic"])]
+    out += [(f"pyperformance {n}", pyperformance.source(n), ["--mode=python"]) for n in pyperformance.PROGRAMS]
+    return [*out, ("duum", duum.program()[0], ["--mode=python"])]
 
 
 def look(snakehead: Path, program: tuple[str, Path, list[str]]) -> Found:
@@ -85,7 +85,7 @@ def look(snakehead: Path, program: tuple[str, Path, list[str]]) -> Found:
                        env={**os.environ, "SNAKEHEAD_DYNAMIC_WHY": "1"})
     # (of the last order that the compiler loaded it in: the one with the solver first is given up where it loses them)
     # (a wrong hint is found with every name an Any, and dropped: the types are back in the next round)
-    lost = re.search(r"^every name an Any, for: (.*)$(?!\n\d+ \S+: a hint dropped)", r.stderr.rpartition("the hints stay as they are written")[2].rpartition("flow first: given up")[2], re.M)
+    lost = re.search(r"^every name an Any, for: (.*)$(?!\n\d+ \S+: a hint dropped)", re.split("flow first: given up|once more with the hints of|the hints stay as they are written|once more without the hints of fields", r.stderr)[-1], re.M)
     counts = [(int(a), int(b)) for a, b in re.findall(r": (\d+) names without hints: (\d+) are Any", r.stdout + r.stderr)]
     why = lost[1] if lost else ""
     if why == "(no name to add)":   # (the last error that no name answered)

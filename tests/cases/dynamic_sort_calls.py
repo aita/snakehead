@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Which comparisons sort(), min(), heapq and bisect make without hints, in which order (a __lt__ may print, raise or
 change the list), and what they give where < is no total order (a nan)."""
 import bisect

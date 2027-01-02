@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A name is a module constant only where nothing nearer binds it.
 import struct
 D = b"\x01\x00\xfe\xff"

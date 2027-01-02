@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A lambda beside a parameter that takes an iterator is checked twice, two functions of one name and place: the check ends.
 from collections.abc import Callable, Iterator
 from typing import Any, NamedTuple

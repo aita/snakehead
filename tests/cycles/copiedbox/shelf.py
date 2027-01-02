@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Imports nothing: Shelf.put has a copy for each type it is given, one of them strengths.Strength."""
 
 

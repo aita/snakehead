@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # int(a), +a and round(a) of an a narrowed to int that holds a bool: the int, as in CPython.
 def f(a):
     if isinstance(a, int):

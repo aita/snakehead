@@ -44,34 +44,34 @@ c 77 104 8 raising
 f 132 141 13 pairs
 144 0 
 171 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
-245 18 it = iter([1, 2, 3])
-248 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
-279 20 for a, b in ((5, [1]), ([1], None)):
-295 21 try:
-297 22 print(pairs(a, b))
-l 296 301
-303 24 print(e)
-l 302 305
-308 25 try:
-310 26 print(pairs([1, 2], raising()))
-l 309 314
-316 28 print(e)
-l 315 318
-319 29 try:
-321 30 print(list(zip([1, 2], [3], strict=True)))
-l 320 328
-330 32 print(e)
-l 329 332
-337 33 xs = [1, 2, 3]
-344 34 for a, b in zip(xs, xs):
-356 35 if len(xs) < 6:
-359 36 xs.append(a * 10)
-366 37 print(a, b, end=" ")
-371 38 print()
-373 41 Two = namedtuple("Two", "x y")
-380 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
-403 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
-f 145 418 1 <module>
-422 0 
-g 483
-g 508
+246 18 it = iter([1, 2, 3])
+251 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
+276 20 for a, b in ((5, [1]), ([1], None)):
+292 21 try:
+294 22 print(pairs(a, b))
+l 293 298
+300 24 print(e)
+l 299 302
+305 25 try:
+307 26 print(pairs([1, 2], raising()))
+l 306 311
+313 28 print(e)
+l 312 315
+316 29 try:
+318 30 print(list(zip([1, 2], [3], strict=True)))
+l 317 325
+327 32 print(e)
+l 326 329
+334 33 xs = [1, 2, 3]
+341 34 for a, b in zip(xs, xs):
+353 35 if len(xs) < 6:
+356 36 xs.append(a * 10)
+363 37 print(a, b, end=" ")
+368 38 print()
+370 41 Two = namedtuple("Two", "x y")
+377 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
+400 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
+f 145 415 1 <module>
+419 0 
+g 480
+g 505
