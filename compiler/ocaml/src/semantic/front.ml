@@ -1150,7 +1150,7 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
           "nothing in the program calls %s, so its types are not inferred and it is not compiled" name) !Infer.notes;
     Infer.notes := [];
     Syntax.Diag.file := file in
-  let finish ?(kept = true) p =
+  let report ?(kept = true) p =
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline (Printf.sprintf "loads: %d, names that are Anys: %d, Anys read as proved: %d" !Flow.every_load (Hashtbl.length Anys.names) !Types.converted);
     never_called ();
     let left_out = List.map (fun (display, loc, name) -> (display, loc, name, false)) !Infer.dynamic_notes @ (match !unreached_now with
@@ -1196,7 +1196,7 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
     else (Flow.all_names := true; Anys.flow_first := true;
           Fun.protect ~finally:(fun () -> Flow.all_names := false; Anys.flow_first := false) (fun () -> go false)) in
   let whole_any () = Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false in
-  let rec typed_more tries p =
+  let rec try_typed tries p =
     (* (not after so many loads: few names are left that it could type) *)
     let tried = if tries > Flow.rounds || !runs > 30 then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
           (let t = Hashtbl.copy Anys.names in Hashtbl.iter (fun k () -> Hashtbl.replace t k ()) Flow.live; t) [] in
@@ -1260,7 +1260,7 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
         let boxed = Flow.only_boxed p tried in
         if !Dynamic.why then prerr_endline ("flow: only used as Anys, so Anys again: " ^ String.concat ", " (List.map Anys.text boxed));
         back boxed;
-        typed_more (tries + 1) p
+        try_typed (tries + 1) p
       | Some p ->
         if stats then prerr_endline (Printf.sprintf "flow: %d names are typed that were Anys, %d stay Anys, in %d loads more; the solver took %.3f s"
                                        (List.length (List.filter (fun k -> not (Hashtbl.mem Flow.support k)) tried))
@@ -1286,14 +1286,14 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
           if stats then prerr_endline (Printf.sprintf "flow: none of %d names is typed, in %d loads more" (Hashtbl.length Flow.rejected) (!Flow.loads + 1));
           as_it_was ()
         end
-        else typed_more (tries + 1) p
+        else try_typed (tries + 1) p
     end in
-  let typed_more p =
+  let with_typed_names p =
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
       prerr_endline (Printf.sprintf "flow: solved %b, %d names are Anys, %d modules with every name an Any" !Flow.solved (Hashtbl.length Anys.names) (Hashtbl.length Anys.whole));
-    if !Flow.solved && (Hashtbl.length Anys.names > 0 || not !turned_order && Flow.tuple_fields () <> []) then typed_more 0 p else p in
+    if !Flow.solved && (Hashtbl.length Anys.names > 0 || not !turned_order && Flow.tuple_fields () <> []) then try_typed 0 p else p in
   let typed_more p =
-    if not !Flow.all_names then typed_more p
+    if not !Flow.all_names then with_typed_names p
     else begin
       if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
         prerr_endline (Printf.sprintf "flow first: solved %b, %d names have the solver's hint, %d lost it, %d names are Anys, %d loads; the solver took %.3f s"
@@ -1306,7 +1306,7 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
       else
       (* (the names that an Any reached, and are Anys now: tried without it, as in the present order) *)
       if !Flow.solved && Hashtbl.fold (fun k () any -> any || Flow.candidate k) Anys.names false
-         && not (match !settled with Some s -> !Type_copies.on && s.s_fell_back | None -> false) then typed_more p else p
+         && not (match !settled with Some s -> !Type_copies.on && s.s_fell_back | None -> false) then with_typed_names p else p
     end in
   (* (from the start, in the order that a program is first loaded in) *)
   let together () =
@@ -1340,8 +1340,8 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
      only with more Anys, is loaded without them. Not one that passed as an ordinary program, which is the same
      without the marker) *)
   let finish p =
-    if !Type_copies.on then (if whole_any () || Type_copies.worse () then raise Type_copies.Gave_up else finish p)
-    else if !hints_wait || Type_copies.off () || !Types.typed_rules || whole_any () || not (!more_copies ()) then finish p
+    if !Type_copies.on then (if whole_any () || Type_copies.worse () then raise Type_copies.Gave_up else report p)
+    else if !hints_wait || Type_copies.off () || !Types.typed_rules || whole_any () || not (!more_copies ()) then report p
     else begin
       let was = !Flow.gave_up in
       let again flag =
@@ -1352,7 +1352,7 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
       Type_copies.note_anys ();
       if !turned_order && !runs >= many_loads then note_settled ~fell_back:!fell_back;
       (* (what is told is of the program as it is written) *)
-      ignore (finish ~kept:false p);
+      ignore (report ~kept:false p);
       Const_params.keep := true;
       Syntax.Diag.already_said (fun () ->
           let with_copies () = try again Type_copies.on with
