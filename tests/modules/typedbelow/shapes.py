@@ -10,7 +10,7 @@ class Shape:
     kind = "none"
     note = None
 
-    def text(self):
+    def text(self) -> str:
         return f"{self.sides} {self.names} {self.scale} {self.kind} {self.note}"
 
 

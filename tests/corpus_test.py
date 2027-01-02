@@ -495,6 +495,7 @@ PROGRAMS += [
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     ("typevars", "tests/modules/typevars/typevars.py", "tests/modules/typevars/typevars.py", []),
+    ("python_given", "tests/modules/python_given/python_given.py", "tests/modules/python_given/python_given.py", []),
     ("std_numbers", "tests/modules/std_numbers/std_numbers.py", "tests/modules/std_numbers/std_numbers.py", []),
     ("std_calls_numbers", "tests/modules/std_calls/std_calls_numbers.py", "tests/modules/std_calls/std_calls_numbers.py", []),
     ("std_calls_texts", "tests/modules/std_calls/std_calls_texts.py", "tests/modules/std_calls/std_calls_texts.py", []),

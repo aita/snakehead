@@ -143,8 +143,13 @@ let origins : (string * string, string * string) Hashtbl.t = Hashtbl.create 16
 let shown_params : (string * string, A.expr list) Hashtbl.t = Hashtbl.create 16
 (* ... and which of those names are of functions: a decorator's result under one has another type than what the function gives *)
 let functions : (string * string, unit) Hashtbl.t = Hashtbl.create 16
+(* ... and the files of those modules: what has no hint there is an Any for typed code, whatever type was found for it (Semantic.Border) *)
+let files : (string, unit) Hashtbl.t = Hashtbl.create 16
+(* ... and the hints of the parameters that have one, by the function's name or "C.m" *)
+let shown_args : (string * string, (string * A.expr) list) Hashtbl.t = Hashtbl.create 16
 let note_shown (m : A.module_) =
   let file = !Diag.file in
+  Hashtbl.replace files file ();
   let note n h = Hashtbl.replace shown (file, n) h in
   let rec own pre (s : A.stmt) = match s.s with
     | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, f); _ }, h, _, _) -> note (pre ^ f) h
@@ -159,6 +164,8 @@ let note_shown (m : A.module_) =
        | Some h when not (f.is_async || W.contains_yield f.body) -> note (pre ^ f.fname) h
        | _ -> Hashtbl.remove shown (file, pre ^ f.fname));
       let a = f.fargs in
+      Hashtbl.replace shown_args (file, pre ^ f.fname)
+        (if f.decorators <> [] then [] else List.filter_map (fun (x : A.arg) -> Option.map (fun h -> (x.name, h)) x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs));
       let hints = List.filter_map (fun (x : A.arg) -> x.annotation) (a.posonlyargs @ a.args) in
       if pre = "" && a.vararg = None && a.kwarg = None && a.kwonlyargs = [] && f.decorators = [] && List.compare_lengths hints (a.posonlyargs @ a.args) = 0 then
         Hashtbl.replace shown_params (file, f.fname) hints

@@ -206,6 +206,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   a `set[T]`); a str, a dict, a range or a view for one that the function names more than once (write `list(x)`); a `str`, `bytes` or
   `range` for a `Sequence[T]` (write `list(x)`); an `__init__` with such a parameter (take a `list[T]`, or make the object in a
   function that takes the `Iterable[T]`); a `list[Derived]` for a `Sequence[Base]` (take a `T: Base` and a `Sequence[T]`).
+  A `list[int]` or a tuple of ints for an `Iterable[float]` or a `Sequence[float]` is read as floats, in a copy: an item that the function prints or gives back is
+  `1.0` where CPython has `1` (the warning `cpython-diff`). The list itself keeps its ints.
 - `sum()` of objects over a generator expression makes the elements first, then adds them: an `__add__` or an element's
   expression that prints does so in another order.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds

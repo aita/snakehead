@@ -177,7 +177,11 @@ print(lib.parse("3") + 1)      # 4
 print(lib.parse("three") + 1)  # TypeError: expected int, got str
 ```
 
-Without a hint it is an `Any`, which typed code narrows first.
+Without a hint it is an `Any`, which typed code narrows first, even where the compiler found its type: that depends on the rest of the program. (A function, an
+iterator or an object of a generic class is in no `Any`: it keeps its type.)
+
+What typed code gives such a function goes there as it is: `lib.area(2)` of a `def area(r: float)` has the int, as in CPython. What the hint refuses
+(`lib.area("a")`) is a compile error, as in mypy. Through a name of a `Callable[[float], float]` the int is a float, as that type says.
 
 The other way, a value that dynamic code gives to a hint of typed code is tested there. Where it is known before the run that it does not fit
 (`lib.typed("a")` of a `def typed(n: int)`), that is the warning `always-raises`, and a `TypeError` when it runs.

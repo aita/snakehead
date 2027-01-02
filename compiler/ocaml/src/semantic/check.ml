@@ -624,7 +624,7 @@ and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
        | exception (Syntax.Diag.Error _ as failed) -> give_up failed)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
-  if Hashtbl.length Syntax.Plain_hints.shown = 0 || dialect_of !cur_mod = Syntax.Dialect.Python || Stdmods.in_std_module () then check_expr_as_held fs ?expected e
+  if Hashtbl.length Syntax.Plain_hints.files = 0 || dialect_of !cur_mod = Syntax.Dialect.Python || Stdmods.in_std_module () then check_expr_as_held fs ?expected e
   else
     match e.desc with
     (* a function of a dynamic module as a value: one of the types of its hints, which calls it and tests what it gives *)
@@ -642,6 +642,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
                           at (A.Call (e, List.map (fun n -> at (A.Name (n, A.Made))) names, []))))))
     | _ ->
     let x = check_expr_as_held fs ?expected e in
+    (match e.desc with A.Call _ -> Border.arguments x | _ -> ());
     if (match !stmt_call with Some s -> s == e | None -> false) then x
     else
     (* (a method called by its name, as the program stores others by computed ones: by the class of its object) *)

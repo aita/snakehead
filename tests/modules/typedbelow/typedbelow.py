@@ -22,4 +22,6 @@ class More(Held):
 print(Shape().text())
 print(Square().text())
 print(Noted().text())
-print(Held().doubled(), More(21).doubled())
+for twice in (Held().doubled(), More(21).doubled()):
+    if isinstance(twice, int):   # (a method without a hint gives an Any)
+        print(twice)
