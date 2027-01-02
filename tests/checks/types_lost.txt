@@ -1,5 +1,6 @@
-2 programs lose every type
+3 programs lose every type
 log_dynamic: Out does not conform to the Protocol SupportsWrite: its method write is (?param) -> ?ret, where SupportsWrite's is (str) -> int
 std_numbers: an Any value where only T was seen
+vm_dynamic_descriptor_forms: E is a type alias: it can only be used in annotations (call D itself)
 1 programs whose types are not followed from place to place
 vm_attribute_reader: the program is not seen whole

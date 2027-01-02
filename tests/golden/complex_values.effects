@@ -62,10 +62,11 @@ _grouped: noraise; may allocate: line 313 allocates a str
 _of_text: may raise ValueError, IndexError; may allocate: line 320 allocates a str
 _formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 359 allocates a str
 _no_zero: noraise; may allocate: line 419 allocates a str
-make: may raise ValueError, IndexError, TypeError, OverflowError; may allocate: line 426 calls _of_text, which allocates a str (line 320)
+make: may raise ValueError, IndexError, OverflowError; may allocate: line 425 calls _of_text, which allocates a str (line 320)
+pair: may raise OverflowError; may allocate: line 433 allocates a complex object (it escapes: returned at line 433)
 $init: may raise ValueError; may allocate: line 3 calls $init, which allocates a str (line 24)
 [complex_values.py]
 mandel: may raise OverflowError; may allocate: line 11 calls imaginary, which allocates a complex object (it escapes: returned at line 42) (line 42)
 largest: may raise IndexError, OverflowError; noalloc
-$init: may raise ValueError, OverflowError, IndexError, TypeError, ZeroDivisionError, MemoryError, KeyError; may allocate: line 2 calls $init, which calls $init, which allocates a str (line 24)
-$start: may raise ValueError, OverflowError, IndexError, TypeError, ZeroDivisionError, MemoryError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, MemoryError, KeyError; may allocate: line 2 calls $init, which calls $init, which allocates a str (line 24)
+$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, MemoryError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a str (line 24)

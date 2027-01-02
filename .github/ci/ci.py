@@ -428,6 +428,9 @@ JOBS = [
     # (the release profile alone: corpus-msvc runs these programs in the dev profile, as all others. Link-time code
     # generation of the runtime in each: an hour on one machine)
     Job("threads-msvc", TURN[0], MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
+    # (all programs as MSVC optimises them, which it did wrong in 0.4.2: int.to_bytes(). Without link-time code generation, minutes a program, which
+    # threads-msvc has: the fault was there without it too)
+    Job("corpus-msvc-release", TURN[0], MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--release", sharded=True, _CL_="/GL-")], 6),
     # arm64 Linux: the VM's JIT, whose code is another there, and what depends on the processor's order of memory (threads)
     Job("arm64", NIGHT, ARM64, [
         py("tests/runtime_test.py"),
@@ -524,7 +527,7 @@ def requested() -> str:
 # A run has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last, or a run waits at its end
 # for a long one that began late. About how many minutes a job's longest part takes (the runs of 2027-01-01); only the order is of it
 MINUTES = {
-    "selfhost": 59, "front-end-slow": 55, "loading-checks": 44, "threads-clang-builds": 42, "corpus-clang-all-threads": 41, "threads-msvc": 39, "corpus-gcc": 37,
+    "selfhost": 59, "front-end-slow": 55, "loading-checks": 44, "threads-clang-builds": 42, "corpus-clang-all-threads": 41, "threads-msvc": 39, "corpus-msvc-release": 60, "corpus-gcc": 37,
     "threads-clang": 35, "cpython-lib": 35, "corpus-clang-share-at-call": 31, "corpus-msvc-modules": 30, "front-end-windows": 29, "corpus-clang-one-thread": 28,
     "corpus-clang-stress": 26, "corpus-msvc": 25, "build-msvc": 24, "corpus-clang-checks": 21, "arm64": 20, "corpus-clang-modules": 20, "corpus-wasm": 20, "dynamic-tables": 18,
     "corpus-clang-no-opt": 16, "corpus-clang-assert-wrapping": 16, "vm-corpus-mini": 15, "front-end": 13, "vm-corpus": 13, "formal-corpus": 13, "corpus-arm64": 13,

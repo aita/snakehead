@@ -3,6 +3,6 @@ module complex_values (complex_values.py)
 imports snakehead_complex
 def mandel(c: complex) -> int: may raise OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes c
 def largest(zs: list[complex]) -> complex: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
-def $init() -> None: may raise ValueError, OverflowError, IndexError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, RecursionError, KeyError; may allocate
-def $start() -> None: may raise ValueError, OverflowError, IndexError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, RecursionError, KeyError; may allocate
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, UnicodeEncodeError, IndexError, KeyboardInterrupt, MemoryError, RecursionError, KeyError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, UnicodeEncodeError, IndexError, KeyboardInterrupt, MemoryError, RecursionError, KeyError; may allocate
 cpp-interface b80d2961a20c6b6eceef0e8a5afe6c02

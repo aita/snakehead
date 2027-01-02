@@ -239,6 +239,17 @@ def aiter_of(x):
     return it
 
 
+def anext_of(it):
+    """What a turn of `async for` over it waits with: a generator"""
+    x = it.__anext__()
+    if type(x) is coroutine or type(x) is async_generator_asend:
+        return awaited(x)
+    try:
+        return awaited(x)
+    except BaseException as e:
+        raise TypeError(f"'async for' received an invalid object from __anext__: {type(x).__name__}") from e
+
+
 def _manager(x, name):
     if not hasattr(type(x), name):
         shown = type(x).__name__

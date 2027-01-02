@@ -125,6 +125,8 @@ a program that no other corpus job found. `--store-entry` did in 5 runs, `--stre
   half every link generates the whole runtime's code again (`/GL`, `/LTCG`): about 100 seconds a program. One part of twelve takes
   43 minutes, the others 11 to 17: it has `large_frames`, 200 lines of long sums (the likely cause, not measured alone). It starts first, on a
   processor of its own.
+- **`corpus-msvc-release`**: all programs as `cl /O2` compiles them, on six machines. Without `/GL` (`_CL_=/GL-`), which would take some 100 seconds a
+  program. 0.4.2's `int.to_bytes()` was wrong in MSVC's release builds alone, and no job ran them but `threads-msvc`.
 - **`corpus-msvc`** (72): 11 seconds a program, 6.4 in the module form, 3.8 with clang, for which the driver precompiles the runtime's headers and
   caches its objects; it does neither for MSVC. With a precompiled header about 45 (*est.*): a change of the compiler, so a step of its own.
 - **Several programs in one executable**: no. It saves links only, and each program's start, exit and report are what is compared.

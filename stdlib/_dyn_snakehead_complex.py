@@ -66,4 +66,9 @@ def make(*args, **kwargs) -> Any:
     real = _part(real, "'real' must be a real number,") if z is None else z
     if len(args) < 2 and "imag" not in kwargs:
         return snakehead_complex.make(real)
-    return snakehead_complex.make(real, _part(args[1] if len(args) > 1 else kwargs["imag"], "'imag' must be a real number,"))
+    return snakehead_complex.pair(real, _part(args[1] if len(args) > 1 else kwargs["imag"], "'imag' must be a real number,"))
+
+
+def pair(real=0, imag=0) -> Any:
+    """complex(real, imag)"""
+    return make(real, imag)

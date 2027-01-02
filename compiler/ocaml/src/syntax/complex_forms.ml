@@ -3,7 +3,8 @@
    imports it.
 
        2j                 _snk_imaginary(2.0), a function
-       complex(x, y)      _snk_make_complex(x, y), a function (a string's text, a complex number as it is)
+       complex(x)         _snk_make_complex(x), a function (a string's text, a complex number as it is)
+       complex(x, y)      _snk_complex_pair(x, y), one of two numbers
        complex            the class, elsewhere (a hint, isinstance())
 
    And the powers whose result is no complex number: x ** y where x is a square, a sum of squares, an abs()... or y a
@@ -16,6 +17,7 @@ module W = Ast_walk
 let module_name = "snakehead_complex"
 let literal_name = "_snk_imaginary"
 let maker = "_snk_make_complex"
+let of_two = "_snk_complex_pair"
 
 (* The powers that are floats where their operands are, by file and place; and dynamic code's others. Lifetime: one program
    (Front.load_program). *)
@@ -222,7 +224,7 @@ let both (s : A.stmt) (f : A.funcdef) =
 let module_ ~dynamic ?(loaded = false) (m : A.module_) : A.module_ =
   let powers = note_powers ~dynamic m.body && not loaded in
   let own = Implicit_import.binds "complex" m.body in
-  let literal = ref false and made = ref false in
+  let literal = ref false and made = ref false and paired = ref false in
   let expr (e : A.expr) = match e.desc with
     | A.Constant (A.Imag f) ->
       literal := true;
@@ -231,8 +233,12 @@ let module_ ~dynamic ?(loaded = false) (m : A.module_) : A.module_ =
       made := true;
       { e with desc = A.Call (m, { f with desc = A.Name maker } :: rest, kws) }
     | A.Call (({ desc = A.Name "complex"; _ } as f), args, kws) when not own ->
-      made := true;
-      { e with desc = A.Call ({ f with desc = A.Name maker }, args, kws) }
+      (* (a call that is none of either, complex(1, real=2), is dynamic code's make() to refuse) *)
+      let named = List.map (fun (k : A.keyword) -> k.arg) kws and starred = List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args in
+      let two = not starred && (match args, named with
+          | [ _; _ ], [] | [ _ ], [ Some "imag" ] | [], ([ Some "imag" ] | [ Some "real"; Some "imag" ] | [ Some "imag"; Some "real" ]) -> true | _ -> false) in
+      if two then paired := true else made := true;
+      { e with desc = A.Call ({ f with desc = A.Name (if two then of_two else maker) }, args, kws) }
     | _ -> e in
   let body = List.map (Ctxmgr.map_stmt expr) m.body in
   let twice = ref false in
@@ -241,9 +247,10 @@ let module_ ~dynamic ?(loaded = false) (m : A.module_) : A.module_ =
       | A.FunctionDef f when count f.fname = 1 && real_loop ~binds:(fun n -> Implicit_import.binds n m.body) f -> twice := true; both s f
       | _ -> [ s ]) body in
   (* (made: the hint that inference may write) *)
-  let named = not own && (Implicit_import.(reads "complex" body || annotates "complex" body) || (!made && not dynamic)) in
+  let named = not own && (Implicit_import.(reads "complex" body || annotates "complex" body) || ((!made || !paired) && not dynamic)) in
   let add used ?as_ name body = if used then Implicit_import.add ~m:module_name ?as_ name body else body in
   (* (dynamic code's maker is also what gives the runtimes 0j: Twins) *)
   let body = add (!made || (dynamic && (powers || !literal || named))) ~as_:maker "make" body in
+  let body = add !paired ~as_:of_two "pair" body in
   let body = add !twice ~as_:not_real "not_real" body in
   { A.body = add named "complex" (add !literal ~as_:literal_name "imaginary" body) }

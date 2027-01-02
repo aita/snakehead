@@ -252,8 +252,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `K.__init__` as values, and called so outside the classes, are an AttributeError, and a traceback through them has one more line, of the class statement.
 - `g.__doc__` of a function that several modules define by one name, with other docstrings, is a TypeError where `g` is a variable.
 - Dynamic code has descriptors (`tests/vm/cases/dynamic_descriptors.py`), known by the class that the class's body calls (`x = Typed(int)`) or that decorates a
-  method (`@Lazy`). One in a class under a decorator, and a name that the body gives another value too, are compile-time errors, as one that is put into a
-  class later (`C.x = Typed(int)`).
+  method (`@Lazy`): by its own name or another (`Int = Typed`), or through a function that returns an object of it made in the function. One in a class under a
+  decorator, and a name that the body gives another value too, are compile-time errors, and so is one that the body makes in an `if` without an `else` for the
+  name, a loop, a `with` or a `try`. One that comes by any other way (`x = table["typed"]`, `C.x = v`, `setattr(C, name, v)`) is a TypeError where the class
+  gets it, which says so; but one that a standard module's function gives, or that a module gives a class which neither defines nor imports a descriptor's
+  class, or `setattr()` with an object or a name that is a call (`setattr(pick(), n, v)`), is a plain value of the class, with no word said.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
@@ -712,7 +715,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   statements say (`syntax/class_facts.ml`, `stdlib/_dyn_classes.py`). A base that is no value here (`ABC`, `Generic`, `Protocol`, `NamedTuple`, `IntEnum`), a class of typed code or of the
   standard library is an error that says so, but for exceptions, `Enum` and `Flag`. A class's `__dict__` has a `staticmethod`'s, a `classmethod`'s and a
   `property`'s entry as an object of its own kind, which `isinstance()` does not take for one; a value that dataclass() put there (`__dataclass_fields__`) is an error to read, and a name given
-  with `setattr(type(self), ...)` is not in it. `__subclasses__()` of a built-in type is an error. `dir()` of a module and without an argument is not supported.
+  with `setattr(type(self), ...)` is not in it. `__subclasses__()` of a built-in type is an error. `dir(m)` of a module
+  that `importlib` gives has its functions, classes and variables, and of what it imports the names that `m.name` can be read by (`Any` and some standard
+  modules are not among them, as `hasattr(m, "math")` says too). `dir()` of a module that the program itself imports is a TypeError, and `dir()` without an
+  argument is not supported.
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`) and set by a name written out (`globals()["x"] = v`): a module, `__name__` and the like are a
 - A static or a class method as a value of dynamic code is one of the object or the class it was read from: `P(1).named == P.named` is False,
   `repr(P(1).named)` names the object, and `Q.each == P.each` of a method that `Q` inherits is False, where CPython's are True and name the class.
