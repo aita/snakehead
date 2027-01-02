@@ -20,7 +20,10 @@ import snakehead;
 namespace snk::dynamic_hints_params {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::ValueError, py::list, py::none, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Object, py::Optional, py::StopIteration,
+        py::ValueError, py::list, py::none, py::str;
+
+constexpr const char* snk_file_ = "dynamic_hints_params.py";
 
 // L11: def __init__(self, v: int) -> None:
 SNK_SMALL void Key::init_(Int v)
@@ -92,6 +95,253 @@ SNK_SMALL Int Name::compare_to(Name* other)
     return this->text < other->text ? Int(-1) : Int(1);
 }
 
+// L38: def __init__(self, key: K, value: V) -> None:
+SNK_SMALL void Node::init_(Key* key, str value)
+{
+    this->key = key;
+    this->value = py::stored<str>(this, value);
+    this->left = nullptr;
+    this->right = nullptr;
+}
+
+// L38: def __init__(self, key: K, value: V) -> None:
+SNK_SMALL void snk_u_NodeZd901::init_(Name* key, double value)
+{
+    this->key = key;
+    this->value = value;
+    this->left = nullptr;
+    this->right = nullptr;
+}
+
+// L46: def __init__(self) -> None:
+SNK_SMALL void Tree::init_()
+{
+    this->root = nullptr;
+}
+
+// L49: def get(self, key: K) -> V | None:
+Optional<str> Tree::get(Key* key)
+{
+    SNK_DEF("get", 49, Optional<str>);
+
+    Node* cur = this->root;
+    while (cur != none) {  SNK_GC_WITH(this, key, cur); SNK_POLL(51);
+        Int c = key->compare_to(cur->key);  SNK_CHECK(52);
+        if (c == 0) {
+            return Optional<str>{py::some, cur->value};
+        }
+        if (c < 0) {
+            cur = cur->left;
+        } else {
+            cur = cur->right;
+        }
+    }
+    return Optional<str>{py::nothing};
+}
+
+// L61: def put(self, key: K, value: V) -> None:
+void Tree::put(Key* key, str value)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            Node* const root_1 = this->root;
+            if (root_1 == nullptr) {
+                py::quick_store<Node*>(this, this->root,
+                        py::quick_made<Node, &Node::key, &Node::value, &Node::left, &Node::right>(
+                        key, value, nullptr, nullptr));
+                return;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"put", snk_file_, 61};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    if (this->root == none) {
+        this->root = py::init(py::make<Node>(), key, value);
+        return;
+    }
+            SNK_ROOTS(this, key, value, (Node*) cur, (Node*) node_1, (Node*) value_1,
+                    (Node*) node_2, (Node*) value_2);
+    // L65: cur = self.root
+    SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Node"), 65);  SNK_GC();
+    Node* cur = py::not_none(this->root);  SNK_KEEP(cur);
+    while (true) {  SNK_GC_POLL(66);
+        // L67: c = key.compare_to(cur.key)
+        SNK_REQUIRE(py::not_none_attr_ok(cur, "key"), 67);
+        Int c = key->compare_to(py::not_none(cur)->key);  SNK_CHECK(67);
+        if (c == 0) {
+            // L69: cur.value = value
+            SNK_REQUIRE(py::not_none_store_ok(cur, "value"), 69);
+            py::not_none(cur)->value = py::stored<str>(py::not_none(cur), value);
+            return;
+        }
+        if (c < 0) {
+            // L72: if cur.left is None:
+            //          cur.left = Node(key, value)
+            //          return
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "left"), 72);
+            if (py::not_none(cur)->left == none) {
+                // L73: cur.left = Node(key, value)
+                Node* node_1 = py::init(py::make<Node>(), key, value);  SNK_KEEP(node_1);
+                SNK_REQUIRE(py::not_none_store_ok(cur, "left"), 73);
+                py::not_none(cur)->left = node_1;
+                return;
+            }
+            // L75: cur = cur.left
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "left"), 75);
+            Node* value_1 = py::not_none(cur)->left;  SNK_KEEP(value_1);
+            SNK_REQUIRE(py::not_none_ok(value_1, "field 'left' of 'Node'", "Node"), 75);
+            cur = py::not_none(value_1);  SNK_KEEP(cur); SNK_DROP(value_1);
+        } else {
+            // L77: if cur.right is None:
+            //          cur.right = Node(key, value)
+            //          return
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "right"), 77);
+            if (py::not_none(cur)->right == none) {
+                // L78: cur.right = Node(key, value)
+                Node* node_2 = py::init(py::make<Node>(), key, value);  SNK_KEEP(node_2);
+                SNK_REQUIRE(py::not_none_store_ok(cur, "right"), 78);
+                py::not_none(cur)->right = node_2;
+                return;
+            }
+            // L80: cur = cur.right
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "right"), 80);
+            Node* value_2 = py::not_none(cur)->right;  SNK_KEEP(value_2);
+            SNK_REQUIRE(py::not_none_ok(value_2, "field 'right' of 'Node'", "Node"), 80);
+            cur = py::not_none(value_2);  SNK_KEEP(cur); SNK_DROP(value_2);
+        }
+    }
+}
+
+// L82: def first(self):
+SNK_SMALL Key* Tree::first()
+{
+    SNK_DEF_LEAF("first", 82, Key*);
+
+    // L83: return self.root.key
+    SNK_REQUIRE(py::not_none_attr_ok(this->root, "key"), 83);
+    return py::not_none(this->root)->key;
+}
+
+// L46: def __init__(self) -> None:
+SNK_SMALL void snk_u_TreeZd901::init_()
+{
+    this->root = nullptr;
+}
+
+// L49: def get(self, key: K) -> V | None:
+Optional<double> snk_u_TreeZd901::get(Name* key)
+{
+    SNK_DEF("get", 49, Optional<double>);
+
+    snk_u_NodeZd901* cur = this->root;
+    while (cur != none) {  SNK_POLL(51);
+        Int c = key->compare_to(cur->key);
+        if (c == 0) {
+            return Optional<double>{py::some, cur->value};
+        }
+        if (c < 0) {
+            cur = cur->left;
+        } else {
+            cur = cur->right;
+        }
+    }
+    return Optional<double>{py::nothing};
+}
+
+// L61: def put(self, key: K, value: V) -> None:
+void snk_u_TreeZd901::put(Name* key, double value)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            snk_u_NodeZd901* const root_1 = this->root;
+            if (root_1 == nullptr) {
+                py::quick_store<snk_u_NodeZd901*>(this, this->root,
+                        py::quick_made<snk_u_NodeZd901, &snk_u_NodeZd901::key,
+                        &snk_u_NodeZd901::value, &snk_u_NodeZd901::left,
+                        &snk_u_NodeZd901::right>(key, value, nullptr, nullptr));
+                return;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"put", snk_file_, 61};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    if (this->root == none) {
+        this->root = py::init(py::make<snk_u_NodeZd901>(), key, value);
+        return;
+    }
+            SNK_ROOTS(this, key, (snk_u_NodeZd901*) cur, (snk_u_NodeZd901*) node901_1,
+                    (snk_u_NodeZd901*) value_1, (snk_u_NodeZd901*) node901_2,
+                    (snk_u_NodeZd901*) value_2);
+    // L65: cur = self.root
+    SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree$901'", "Node$901"), 65);
+            SNK_GC();
+    snk_u_NodeZd901* cur = py::not_none(this->root);  SNK_KEEP(cur);
+    while (true) {  SNK_GC_POLL(66);
+        // L67: c = key.compare_to(cur.key)
+        SNK_REQUIRE(py::not_none_attr_ok(cur, "key"), 67);
+        Int c = key->compare_to(py::not_none(cur)->key);
+        if (c == 0) {
+            // L69: cur.value = value
+            SNK_REQUIRE(py::not_none_store_ok(cur, "value"), 69);
+            py::not_none(cur)->value = value;
+            return;
+        }
+        if (c < 0) {
+            // L72: if cur.left is None:
+            //          cur.left = Node(key, value)
+            //          return
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "left"), 72);
+            if (py::not_none(cur)->left == none) {
+                // L73: cur.left = Node(key, value)
+                snk_u_NodeZd901* node901_1 = py::init(py::make<snk_u_NodeZd901>(), key, value);
+                        SNK_KEEP(node901_1);
+                SNK_REQUIRE(py::not_none_store_ok(cur, "left"), 73);
+                py::not_none(cur)->left = node901_1;
+                return;
+            }
+            // L75: cur = cur.left
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "left"), 75);
+            snk_u_NodeZd901* value_1 = py::not_none(cur)->left;  SNK_KEEP(value_1);
+            SNK_REQUIRE(py::not_none_ok(value_1, "field 'left' of 'Node$901'", "Node$901"), 75);
+            cur = py::not_none(value_1);  SNK_KEEP(cur); SNK_DROP(value_1);
+        } else {
+            // L77: if cur.right is None:
+            //          cur.right = Node(key, value)
+            //          return
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "right"), 77);
+            if (py::not_none(cur)->right == none) {
+                // L78: cur.right = Node(key, value)
+                snk_u_NodeZd901* node901_2 = py::init(py::make<snk_u_NodeZd901>(), key, value);
+                        SNK_KEEP(node901_2);
+                SNK_REQUIRE(py::not_none_store_ok(cur, "right"), 78);
+                py::not_none(cur)->right = node901_2;
+                return;
+            }
+            // L80: cur = cur.right
+            SNK_REQUIRE(py::not_none_attr_ok(cur, "right"), 80);
+            snk_u_NodeZd901* value_2 = py::not_none(cur)->right;  SNK_KEEP(value_2);
+            SNK_REQUIRE(py::not_none_ok(value_2, "field 'right' of 'Node$901'", "Node$901"), 80);
+            cur = py::not_none(value_2);  SNK_KEEP(cur); SNK_DROP(value_2);
+        }
+    }
+}
+
+// L82: def first(self):
+SNK_SMALL Name* snk_u_TreeZd901::first()
+{
+    SNK_DEF_LEAF("first", 82, Name*);
+
+    // L83: return self.root.key
+    SNK_REQUIRE(py::not_none_attr_ok(this->root, "key"), 83);
+    return py::not_none(this->root)->key;
+}
+
 // L97: def __init__(self, x: int) -> None:
 SNK_SMALL void P::init_(Int x)
 {
@@ -149,6 +399,467 @@ bool P::eq_(Any other)
     return tmp_3 == tmp_5;
 }
 
+// L113: def __init__(self) -> None:
+SNK_SMALL void Bag::init_()
+{
+    SNK_DEF("__init__", 113, void);
+
+    this->items = py::stored<list<Int>>(this, list<Int>::to_fill());
+}
+
+// L116: def has(self, x: T) -> bool:
+bool Bag::has(Int x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(x, x_1))
+                break;
+            const list<Int> items_1 = this->items;
+            bool left_1 = false;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(items_1); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t y_1 = 0;
+                if (!py::quick_int(py::dyn::quick_item(items_1, i_1), y_1)) {
+                    left_1 = true;
+                    break;
+                }
+                if (y_1 == x_1) {
+                    return true;
+                }
+                continue;
+            }
+            if (left_1)
+                break;
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"has", snk_file_, 116};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    for (Int y : this->items) {  SNK_POLL(117);
+        if (y == x) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// L122: def lacks(self, x: T) -> bool:
+bool Bag::lacks(Int x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(x, x_1))
+                break;
+            const list<Int> items_1 = this->items;
+            bool left_1 = false;
+            bool elt_1 = false;
+            bool comp_123 = true;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(items_1); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const bool elt_2 = elt_1;
+                const bool comp_123_2 = comp_123;
+                std::int64_t now1_elt_1 = 0;
+                if (!py::quick_int(py::dyn::quick_item(items_1, i_1), now1_elt_1)) {
+                    left_1 = true;
+                    break;
+                }
+                if (now1_elt_1 != x_1) {
+                    elt_1 = now1_elt_1 != x_1;
+                    continue;
+                }
+                elt_1 = now1_elt_1 != x_1;
+                comp_123 = false;
+                break;
+            }
+            if (left_1)
+                break;
+            const bool elt_3 = elt_1;
+            const bool comp_123_3 = comp_123;
+            return comp_123_3;
+        }
+    }
+    static constexpr py::Function fn_{"lacks", snk_file_, 122};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    // L123: return all(map(lambda y: y != x, self.items))
+    bool comp = true;
+    list<Int> from2_elt = this->items;
+    for (Int now1_elt : from2_elt) {  SNK_POLL(123);
+        bool elt = now1_elt != x;
+        if (!elt) {
+            comp = false;
+            break;
+        }
+    }
+    return comp;
+}
+
+// L125: def add(self, x: T) -> None:
+SNK_SMALL void Bag::add(Int x)
+{
+    SNK_DEF("add", 125, void);
+
+    // L126: if not self.has(x):
+    //           self.items.append(x)
+    bool has_1 = has(x);  SNK_CHECK(126);
+    if (!has_1) {
+        this->items.append(x);
+    }
+}
+
+// L113: def __init__(self) -> None:
+SNK_SMALL void snk_u_BagZd901::init_()
+{
+    SNK_DEF("__init__", 113, void);
+
+    this->items = py::stored<list<double>>(this, list<double>::to_fill());
+}
+
+// L116: def has(self, x: T) -> bool:
+bool snk_u_BagZd901::has(double x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const list<double> items_1 = this->items;
+            bool left_1 = false;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(items_1); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const double y_1 = py::dyn::quick_item(items_1, i_1);
+                if (y_1 == x) {
+                    return true;
+                }
+                continue;
+            }
+            if (left_1)
+                break;
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"has", snk_file_, 116};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    for (double y : this->items) {  SNK_POLL(117);
+        if (y == x) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// L122: def lacks(self, x: T) -> bool:
+SNK_SMALL void snk_u_BagZd901::lacks(Any x)
+{
+    SNK_DEF_LEAF("lacks", 122, void);
+
+    // L123: return all(map(lambda y: y != x, self.items))
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 123);
+}
+
+// L125: def add(self, x: T) -> None:
+SNK_SMALL void snk_u_BagZd901::add(double x)
+{
+    SNK_DEF("add", 125, void);
+
+    // L126: if not self.has(x):
+    //           self.items.append(x)
+    bool has_1 = has(x);  SNK_CHECK(126);
+    if (!has_1) {
+        this->items.append(x);
+    }
+}
+
+// L113: def __init__(self) -> None:
+SNK_SMALL void snk_u_BagZd902::init_()
+{
+    SNK_DEF("__init__", 113, void);
+
+    this->items = py::stored<list<str>>(this, list<str>::to_fill());
+}
+
+// L116: def has(self, x: T) -> bool:
+bool snk_u_BagZd902::has(str x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const list<str> items_1 = this->items;
+            bool left_1 = false;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(items_1); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const str y_1 = py::dyn::quick_item(items_1, i_1);
+                const bool is_1 = y_1 == x;
+                if (is_1) {
+                    return true;
+                }
+                continue;
+            }
+            if (left_1)
+                break;
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"has", snk_file_, 116};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    for (str y : this->items) {  SNK_POLL(117);
+        if (y == x) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// L122: def lacks(self, x: T) -> bool:
+SNK_SMALL void snk_u_BagZd902::lacks(Any x)
+{
+    SNK_DEF_LEAF("lacks", 122, void);
+
+    // L123: return all(map(lambda y: y != x, self.items))
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 123);
+}
+
+// L125: def add(self, x: T) -> None:
+SNK_SMALL void snk_u_BagZd902::add(str x)
+{
+    SNK_DEF("add", 125, void);
+
+    // L126: if not self.has(x):
+    //           self.items.append(x)
+    bool has_1 = has(x);  SNK_CHECK(126);
+    if (!has_1) {
+        this->items.append(x);
+    }
+}
+
+// L113: def __init__(self) -> None:
+SNK_SMALL void snk_u_BagZd903::init_()
+{
+    SNK_DEF("__init__", 113, void);
+
+    this->items = py::stored<list<P*>>(this, list<P*>::to_fill());
+}
+
+// L116: def has(self, x: T) -> bool:
+bool snk_u_BagZd903::has(P* x)
+{
+    SNK_DEF("has", 116, bool);
+
+    {
+        auto&& held = this->items;
+                SNK_ROOTS(this, x, (py::shadow::ErasedWide) held, (P*) y); SNK_KEEP(held);
+        for (P* y : held) {  SNK_KEEP(y); SNK_GC_POLL(117);
+            // L118: if y == x:
+            //           return True
+            bool eq_1 = py::asked<false>(y, x,
+                    [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
+                    SNK_CHECK(118);
+            if (eq_1) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// L122: def lacks(self, x: T) -> bool:
+bool snk_u_BagZd903::lacks(P* x)
+{
+    SNK_DEF("lacks", 122, bool);
+
+    py::stack<py::fn_object<py::fn<bool(P*)>, lambda_closure_1>> lambda_frame;
+    // L123: return all(map(lambda y: y != x, self.items))
+    bool comp = true;  SNK_ROOTS(lambda_frame, (list<P*>) from2_elt, (P*) now1_elt);
+    py::fn<bool(P*)> made1_elt = py::in_frame(lambda_frame.make(lambda_closure_1{x}));
+    list<P*> from2_elt = this->items;  SNK_KEEP(from2_elt);
+    for (P* now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+        bool breaking = false;  SNK_POLL(123);
+        bool asked1_elt;
+        SNK_TRY {
+            bool result_1 = made1_elt(now1_elt);  SNK_CHECK(123);
+            asked1_elt = result_1;
+        } SNK_EXCEPT(StopIteration) {
+            breaking = true;
+        } SNK_END_TRY
+        if (breaking)
+            break;
+        bool elt = asked1_elt;
+        if (!elt) {
+            comp = false;
+            break;
+        }
+    }
+    return comp;
+}
+
+// L125: def add(self, x: T) -> None:
+SNK_SMALL void snk_u_BagZd903::add(P* x)
+{
+    SNK_DEF("add", 125, void);  SNK_ROOTS(this, x);
+
+    // L126: if not self.has(x):
+    //           self.items.append(x)
+    bool has_1 = has(x);  SNK_CHECK_GC(126);
+    if (!has_1) {
+        this->items.append(x);  SNK_CHECK(127);
+    }
+}
+
+// L113: def __init__(self) -> None:
+SNK_SMALL void snk_u_BagZd904::init_()
+{
+    SNK_DEF("__init__", 113, void);
+
+    this->items = py::stored<list<Q*>>(this, list<Q*>::to_fill());
+}
+
+// L116: def has(self, x: T) -> bool:
+bool snk_u_BagZd904::has(Q* x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const list<Q*> items_1 = this->items;
+            bool left_1 = false;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(items_1); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                Q* const y_1 = py::dyn::quick_item(items_1, i_1);
+                if (static_cast<const Object*>(y_1) == static_cast<const Object*>(x)) {
+                    return true;
+                }
+                continue;
+            }
+            if (left_1)
+                break;
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"has", snk_file_, 116};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    const py::call_level level_;
+    {
+        auto&& held = this->items;
+                SNK_ROOTS(this, x, (py::shadow::ErasedWide) held, (Q*) y); SNK_KEEP(held);
+        for (Q* y : held) {  SNK_KEEP(y); SNK_GC_POLL(117);
+            // L118: if y == x:
+            //           return True
+            bool tmp_1 = py::dyn::eq(py::box(y), py::box(x));  SNK_CHECK(118);
+            if (tmp_1) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// L122: def lacks(self, x: T) -> bool:
+bool snk_u_BagZd904::lacks(Q* x)
+{
+    SNK_DEF("lacks", 122, bool);
+
+    const py::call_level level_;
+    // L123: return all(map(lambda y: y != x, self.items))
+    bool comp = true;
+    Any elt;  SNK_ROOTS(this, x, elt, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1);
+    Any tmp_1 = py::dyn::function(py::fn<Any(Any)>(lambda_closure_2{x}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"y", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"Bag.lacks.<locals>.<lambda>", ps, 1};
+            return &info; }(),
+            [](const py::fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+            });  SNK_KEEP(tmp_1); SNK_CHECK_GC(123);
+    Any tmp_2 = py::dyn::box_list(items, "list[Q]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(123);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "map", {tmp_1, tmp_2});
+            SNK_DROP(tmp_1, tmp_2, x); SNK_CHECK(123); SNK_GC_WITH(tmp_3);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(123);
+    while (loop_1.next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(123);
+        bool tmp_4 = py::dyn::truth(elt);  SNK_CHECK(123);
+        if (!tmp_4) {
+            comp = false;
+            break;
+        }
+    }
+            SNK_DROP(loop_1, elt); SNK_CHECK_GC(123);
+    return comp;
+}
+
+// L125: def add(self, x: T) -> None:
+SNK_SMALL void snk_u_BagZd904::add(Q* x)
+{
+    SNK_DEF("add", 125, void);  SNK_ROOTS(this, x);
+
+    // L126: if not self.has(x):
+    //           self.items.append(x)
+    bool has_1 = has(x);  SNK_CHECK_GC(126);
+    if (!has_1) {
+        this->items.append(x);
+    }
+}
+
+// L113: def __init__(self) -> None:
+SNK_SMALL void snk_u_BagZd905::init_()
+{
+    SNK_DEF("__init__", 113, void);
+
+    this->items = py::stored<list<std::pair<Int, str>>>(this, list<std::pair<Int, str>>::to_fill());
+}
+
+// L116: def has(self, x: T) -> bool:
+bool snk_u_BagZd905::has(std::pair<Int, str> x)
+{
+    SNK_DEF("has", 116, bool);
+
+    for (std::pair<Int, str> y : this->items) {  SNK_POLL(117);
+        if (py::py_eq(y, x)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// L122: def lacks(self, x: T) -> bool:
+SNK_SMALL void snk_u_BagZd905::lacks(Any x)
+{
+    SNK_DEF_LEAF("lacks", 122, void);
+
+    // L123: return all(map(lambda y: y != x, self.items))
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 123);
+}
+
+// L125: def add(self, x: T) -> None:
+SNK_SMALL void snk_u_BagZd905::add(std::pair<Int, str> x)
+{
+    SNK_DEF("add", 125, void);
+
+    // L126: if not self.has(x):
+    //           self.items.append(x)
+    bool has_1 = has(x);  SNK_CHECK(126);
+    if (!has_1) {
+        this->items.append(x);
+    }
+}
+
 // L179: def __init__(self, v: int) -> None:
 SNK_SMALL void PP::init_(Int v)
 {
@@ -195,18 +906,129 @@ SNK_SMALL bool PP::eq_(Any o)
     return and_1;
 }
 
+// L123: lambda y:
+bool lambda_closure_0::operator()(Int y)
+{
+    return y != x;
+}
+
+// L123: lambda y:
+bool lambda_closure_1::operator()(P* y)
+{
+    SNK_DEF("<lambda>", 123, bool);  SNK_ROOTS(y);
+
+    // L123: y != x
+    bool ne_1 = py::asked<true>(y, x,
+            [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(py::box(snk_r)); });
+            SNK_DROP(y); SNK_CHECK_GC(123);
+    return ne_1;
+}
+
+// L123: lambda y:
+Any lambda_closure_2::operator()(Any y)
+{
+    SNK_DEF("<lambda>", 123, Any);
+
+    const py::call_level level_;  SNK_ROOTS(y);
+    // L123: y != x
+    bool tmp_1 = py::dyn::ne(y, py::box(x));  SNK_DROP(y); SNK_CHECK_GC(123);
+    return py::box(tmp_1);
+}
+
+// L156: def __init__(self, n: int = 4):
+void Set::init_(Int n)
+{
+    SNK_DEF("__init__", 156, void);
+
+    this->items = py::stored<list<PP*>>(this, list<PP*>::to_fill());
+}
+
+// L159: def has_some(self, fn: Callable[[T], bool]) -> bool:
+bool Set::has_some(py::fn<bool(PP*)> fn)
+{
+    SNK_DEF("has_some", 159, bool);
+
+    {
+        auto&& held = this->items;
+                SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (PP* x : held) {  SNK_GC_WITH(x); SNK_POLL(160);
+            // L161: if fn(x):
+            //           return True
+            bool result_1 = fn(x);  SNK_CHECK(161);
+            if (result_1) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// L165: def add(self, x: T) -> None:
+void Set::add(PP* x)
+{
+    SNK_DEF("add", 165, void);  SNK_ROOTS(this, x);
+
+    // L166: if not self.contains(x):
+    //           self.items.append(x)
+    bool contains_1 = contains(x);  SNK_CHECK_GC(166);
+    if (!contains_1) {
+        this->items.append(x);  SNK_CHECK(167);
+    }
+}
+
+// L169: def contains(self, x: T) -> bool:
+bool Set::contains(PP* x)
+{
+    SNK_DEF("contains", 169, bool);  SNK_ROOTS(this, x);
+
+    // L170: return self.has_some(lambda it: it == x)
+    bool has_some_1 = has_some(lambda_closure_3{x});  SNK_DROP(x); SNK_CHECK_GC(170);
+    return has_some_1;
+}
+
+// L170: lambda it:
+bool lambda_closure_3::operator()(PP* it)
+{
+    SNK_DEF("<lambda>", 170, bool);  SNK_ROOTS(it);
+
+    // L170: it == x
+    bool eq_1 = it->eq_(py::box(x));  SNK_DROP(it); SNK_CHECK_GC(170);
+    return eq_1;
+}
+
+// L174: def contains(self, x: Any) -> bool:
+bool IdSet::contains(PP* x)
+{
+    SNK_DEF("contains", 174, bool);  SNK_ROOTS(this, x);
+
+    // L175: return self.has_some(lambda it: it is x)
+    bool has_some_1 = has_some(lambda_closure_4{x});  SNK_DROP(x); SNK_CHECK_GC(175);
+    return has_some_1;
+}
+
+// L175: lambda it:
+bool lambda_closure_4::operator()(PP* it)
+{
+    return py::same_object(it, x);
+}
+
 // dynamic_hints_params.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_hints_params::t = py::stored_global<Tree<Key*, str>*>(
-            py::init(py::make<Tree<Key*, str>>()));
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Key*) value_1, (list<Optional<str>>) comp,
-                    (Key*) first_1, (py::shadow::ErasedWide) held_2, (Name*) key, (str) s_2,
-                    (Optional<double>) get_2, (Optional<double>) get_3, (Name*) first_2, (Int) i_5,
-                    (Int) i_6, (Bag<str>*) c_1, (Int) i_8, (Int) i_9, (Int) i_10, (Int) snk_u,
-                    (Int) snk_u_1, (Int) snk_u_2, (Int) tmp_2, (py::shadow::ErasedWide) held_3);
+    py::stack<Key> key_obj;
+    py::stack<Name> name_obj;
+    py::stack<Name> name_obj_1;
+
+    dynamic_hints_params::t = py::stored_global<Tree*>(py::init(py::make<Tree>()));
+            SNK_ROOTS((py::stack<Key>) key_obj, (py::stack<Name>) name_obj,
+                    (py::stack<Name>) name_obj_1, (py::shadow::ErasedWide) held, (Key*) value_1,
+                    (list<Optional<str>>) comp, (Key*) first_1, (py::shadow::ErasedWide) held_2,
+                    (Name*) key, (str) s_2, (Optional<double>) get_2, (Optional<double>) get_3,
+                    (Name*) first_2, (Int) i_5, (Int) i_6, (Int) i_8, (Int) i_9, (Int) i_10,
+                    (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) tmp_2,
+                    (py::shadow::ErasedWide) held_3);
     {
         auto&& held = list<Int>{5, 3, 8, 1, 4, 9, 5};  SNK_KEEP(held);
         for (Int i_item_1 : held) {  SNK_GC_WITH(i_item_1);
@@ -231,16 +1053,16 @@ void snk_h_top()
     list<Optional<str>> comp = list<Optional<str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(89);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC(); SNK_KEEP(key_obj);
             Optional<str> get_1 = dynamic_hints_params::t->get(
-                    py::init(py::make<Key>(), py::small(i)));  SNK_CHECK(89);
+                    py::init(key_obj.make(), py::small(i)));  SNK_CHECK(89);
             comp.append(get_1);
         }
     }
     Key* first_1 = dynamic_hints_params::t->first();  SNK_KEEP(first_1); SNK_CHECK(89);
     py::print(comp, first_1->number);  SNK_DROP(first_1, comp); SNK_CHECK_GC(89);
-    dynamic_hints_params::u = py::stored_global<Tree<Name*, double>*>(
-            py::init(py::make<Tree<Name*, double>>()));
+    dynamic_hints_params::u = py::stored_global<snk_u_TreeZd901*>(
+            py::init(py::make<snk_u_TreeZd901>()));
     {
         auto&& held_2 = str("the quick brown fox jumps").split();  SNK_KEEP(held_2); SNK_GC();
         for (str s_item_1 : held_2) {  SNK_GC_WITH(s_item_1);
@@ -254,35 +1076,34 @@ void snk_h_top()
                     SNK_DROP(key, s_2); SNK_CHECK(92);
         }
     }
+            SNK_KEEP(name_obj);
     // L93: print(u.get(Name("fox")), u.get(Name("dog")), u.first().text)
-    Optional<double> get_2 = dynamic_hints_params::u->get(py::init(py::make<Name>(), "fox"));
-            SNK_KEEP(get_2); SNK_CHECK(93);
-    Optional<double> get_3 = dynamic_hints_params::u->get(py::init(py::make<Name>(), "dog"));
-            SNK_KEEP(get_3); SNK_CHECK(93);
+    Optional<double> get_2 = dynamic_hints_params::u->get(py::init(name_obj.make(), "fox"));
+            SNK_KEEP(get_2); SNK_CHECK_GC(93); SNK_KEEP(name_obj_1);
+    Optional<double> get_3 = dynamic_hints_params::u->get(py::init(name_obj_1.make(), "dog"));
+            SNK_KEEP(get_3); SNK_CHECK_GC(93);
     Name* first_2 = dynamic_hints_params::u->first();  SNK_KEEP(first_2); SNK_CHECK(93);
     py::print(dynamic_hints_params::union_text_(get_2), dynamic_hints_params::union_text_(get_3),
             first_2->text);  SNK_DROP(first_2, get_2, get_3); SNK_CHECK_GC(93);
 
     // L130: a: Bag[int] = Bag()
-    Bag<Int>* bag_1 = py::init_rooted(py::make<Bag<Int>>());  SNK_CHECK(130);
-    dynamic_hints_params::a = py::stored_global<Bag<Int>*>(bag_1);  SNK_CHECK(130);
+    Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_CHECK(130);
+    dynamic_hints_params::a = py::stored_global<Bag*>(bag_1);  SNK_CHECK(130);
     // L131: b: Bag[float] = Bag()
-    Bag<double>* bag_2 = py::init_rooted(py::make<Bag<double>>());  SNK_CHECK(131);
-    dynamic_hints_params::b = py::stored_global<Bag<double>*>(bag_2);  SNK_CHECK(131);
+    snk_u_BagZd901* bag901_1 = py::init_rooted(py::make<snk_u_BagZd901>());  SNK_CHECK(131);
+    dynamic_hints_params::b = py::stored_global<snk_u_BagZd901*>(bag901_1);  SNK_CHECK(131);
     // L132: c: Bag[str] = Bag()
-    Bag<str>* bag_3 = py::init_rooted(py::make<Bag<str>>());  SNK_CHECK(132);
-    dynamic_hints_params::c = py::stored_global<Bag<str>*>(bag_3);  SNK_CHECK(132);
-    dynamic_hints_params::snk_h_set_c = true;
+    snk_u_BagZd902* bag902_1 = py::init_rooted(py::make<snk_u_BagZd902>());  SNK_CHECK(132);
+    dynamic_hints_params::c = py::stored_global<snk_u_BagZd902*>(bag902_1);  SNK_CHECK(132);
     // L133: d: Bag[P] = Bag()
-    Bag<P*>* bag_4 = py::init_rooted(py::make<Bag<P*>>());  SNK_CHECK(133);
-    dynamic_hints_params::d = py::stored_global<Bag<P*>*>(bag_4);  SNK_CHECK(133);
+    snk_u_BagZd903* bag903_1 = py::init_rooted(py::make<snk_u_BagZd903>());  SNK_CHECK(133);
+    dynamic_hints_params::d = py::stored_global<snk_u_BagZd903*>(bag903_1);  SNK_CHECK(133);
     // L134: e: Bag[Q] = Bag()
-    Bag<Q*>* bag_5 = py::init_rooted(py::make<Bag<Q*>>());  SNK_CHECK(134);
-    dynamic_hints_params::e = py::stored_global<Bag<Q*>*>(bag_5);  SNK_CHECK(134);
+    snk_u_BagZd904* bag904_1 = py::init_rooted(py::make<snk_u_BagZd904>());  SNK_CHECK(134);
+    dynamic_hints_params::e = py::stored_global<snk_u_BagZd904*>(bag904_1);  SNK_CHECK(134);
     // L135: f: Bag[tuple[int, str]] = Bag()
-    Bag<std::pair<Int, str>>* bag_6 = py::init_rooted(py::make<Bag<std::pair<Int, str>>>());
-            SNK_CHECK(135);
-    dynamic_hints_params::f = py::stored_global<Bag<std::pair<Int, str>>*>(bag_6);  SNK_CHECK(135);
+    snk_u_BagZd905* bag905_1 = py::init_rooted(py::make<snk_u_BagZd905>());  SNK_CHECK(135);
+    dynamic_hints_params::f = py::stored_global<snk_u_BagZd905*>(bag905_1);  SNK_CHECK(135);
     // L136: nan = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(136);
     dynamic_hints_params::nan = tmp_1;  SNK_CHECK(136);
@@ -300,11 +1121,10 @@ void snk_h_top()
             dynamic_hints_params::b->add(static_cast<std::int64_t>(i_6.low_bits() & 1ULL) != 0
                     ? dynamic_hints_params::nan : 1.5);  SNK_CHECK(140);
             // L141: c.add("x" * (i % 2))
-            Bag<str>* c_1 = dynamic_hints_params::c;  SNK_KEEP(c_1);
             Int i_7 = dynamic_hints_params::i;
             str value_3 = str("x") * static_cast<std::int64_t>(i_7.low_bits() & 1ULL);
                     SNK_CHECK(141);
-            c_1->add(value_3);  SNK_DROP(c_1); SNK_CHECK(141);
+            dynamic_hints_params::c->add(value_3);  SNK_CHECK(141);
             // L142: d.add(P(i % 2))
             Int i_8 = dynamic_hints_params::i;  SNK_KEEP(i_8);
             dynamic_hints_params::d->add(py::init(py::make<P>(),
@@ -326,9 +1146,8 @@ void snk_h_top()
             py::line_arg(dynamic_hints_params::a->items));  SNK_KEEP(snk_u);
     Int snk_u_1 = py::len(
             py::line_arg(dynamic_hints_params::b->items));  SNK_KEEP(snk_u_1);
-    Bag<str>* c_2 = dynamic_hints_params::c;
     Int snk_u_2 = py::len(
-            py::line_arg(c_2->items));  SNK_KEEP(snk_u_2);
+            py::line_arg(dynamic_hints_params::c->items));  SNK_KEEP(snk_u_2);
     Int tmp_2 = py::len(
             py::line_arg(dynamic_hints_params::d->items));  SNK_KEEP(tmp_2); SNK_CHECK(145);
     py::print(snk_u, snk_u_1, snk_u_2, tmp_2, py::len(
@@ -347,11 +1166,11 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L186: same: Set[PP] = Set()
-    Set<PP*>* set_1 = py::init_rooted(py::make<Set<PP*>>(), 4);  SNK_CHECK(186);
-    dynamic_hints_params::same = py::stored_global<Set<PP*>*>(set_1);  SNK_CHECK(186);
+    Set* set_1 = py::init_rooted(py::make<Set>(), 4);  SNK_CHECK(186);
+    dynamic_hints_params::same = py::stored_global<Set*>(set_1);  SNK_CHECK(186);
     // L187: very: IdSet[PP] = IdSet()
-    IdSet<PP*>* idset_1 = py::init_rooted(py::make<IdSet<PP*>>(), 4);  SNK_CHECK(187);
-    dynamic_hints_params::very = py::stored_global<IdSet<PP*>*>(idset_1);  SNK_CHECK(187);
+    IdSet* idset_1 = py::init_rooted(py::make<IdSet>(), 4);  SNK_CHECK(187);
+    dynamic_hints_params::very = py::stored_global<IdSet*>(idset_1);  SNK_CHECK(187);
     dynamic_hints_params::one = py::stored_global<PP*>(py::init(py::make<PP>(), 1));
     {
         auto&& held_3 = list<PP*>{dynamic_hints_params::one, py::init(py::make<PP>(), 1),
@@ -370,7 +1189,7 @@ void snk_h_top()
     // L192: print(len(same.items), len(very.items), isinstance(very, Set))
     Int tmp_3 = py::len(dynamic_hints_params::same->items);  SNK_CHECK(192);
     Int tmp_4 = py::len(dynamic_hints_params::very->items);  SNK_CHECK(192);
-    py::print(tmp_3, tmp_4, dynamic_hints_params::very != none);  SNK_GC();
+    py::print(tmp_3, tmp_4, true);  SNK_GC();
 }
 
 // The module's initialisation (dynamic_hints_params.py's top): it runs once, at the first import of
@@ -428,6 +1247,48 @@ void Name::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Name, "Name", "__main__");
 
+void Node::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->key);
+    py::trace(t, this->value);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
+}
+
+SNK_CLASS_TABLES(Node, "Node", "__main__");
+
+void snk_u_NodeZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->key);
+    py::trace(t, this->value);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
+}
+
+const py::GcType snk_u_NodeZd901::gc_type{sizeof(snk_u_NodeZd901),
+        &py::trace_object<snk_u_NodeZd901>, nullptr, false, 0, &snk_u_NodeZd901::descriptor};
+const py::Descriptor snk_u_NodeZd901::descriptor{"Node", nullptr, &snk_u_NodeZd901::gc_type,
+        "__main__", py::type_id("__main__", "Node$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_NodeZd901>};
+
+void Tree::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->root);
+}
+
+SNK_CLASS_TABLES(Tree, "Tree", "__main__");
+
+void snk_u_TreeZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->root);
+}
+
+const py::GcType snk_u_TreeZd901::gc_type{sizeof(snk_u_TreeZd901),
+        &py::trace_object<snk_u_TreeZd901>, nullptr, false, 0, &snk_u_TreeZd901::descriptor};
+const py::Descriptor snk_u_TreeZd901::descriptor{"Tree", nullptr, &snk_u_TreeZd901::gc_type,
+        "__main__", py::type_id("__main__", "Tree$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_TreeZd901>};
+
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
@@ -443,6 +1304,111 @@ const py::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descripto
 const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
         py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Q>};
+
+void lambda_closure_0::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+void Bag::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+
+void snk_u_BagZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+const py::GcType snk_u_BagZd901::gc_type{sizeof(snk_u_BagZd901), &py::trace_object<snk_u_BagZd901>,
+        nullptr, false, 0, &snk_u_BagZd901::descriptor};
+const py::Descriptor snk_u_BagZd901::descriptor{"Bag", nullptr, &snk_u_BagZd901::gc_type,
+        "__main__", py::type_id("__main__", "Bag$901"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_BagZd901>};
+
+void snk_u_BagZd902::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+const py::GcType snk_u_BagZd902::gc_type{sizeof(snk_u_BagZd902), &py::trace_object<snk_u_BagZd902>,
+        nullptr, false, 0, &snk_u_BagZd902::descriptor};
+const py::Descriptor snk_u_BagZd902::descriptor{"Bag", nullptr, &snk_u_BagZd902::gc_type,
+        "__main__", py::type_id("__main__", "Bag$902"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_BagZd902>};
+
+void lambda_closure_1::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+void snk_u_BagZd903::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+const py::GcType snk_u_BagZd903::gc_type{sizeof(snk_u_BagZd903), &py::trace_object<snk_u_BagZd903>,
+        nullptr, false, 0, &snk_u_BagZd903::descriptor};
+const py::Descriptor snk_u_BagZd903::descriptor{"Bag", nullptr, &snk_u_BagZd903::gc_type,
+        "__main__", py::type_id("__main__", "Bag$903"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_BagZd903>};
+
+void lambda_closure_2::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+void snk_u_BagZd904::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+const py::GcType snk_u_BagZd904::gc_type{sizeof(snk_u_BagZd904), &py::trace_object<snk_u_BagZd904>,
+        nullptr, false, 0, &snk_u_BagZd904::descriptor};
+const py::Descriptor snk_u_BagZd904::descriptor{"Bag", nullptr, &snk_u_BagZd904::gc_type,
+        "__main__", py::type_id("__main__", "Bag$904"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_BagZd904>};
+
+void snk_u_BagZd905::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+const py::GcType snk_u_BagZd905::gc_type{sizeof(snk_u_BagZd905), &py::trace_object<snk_u_BagZd905>,
+        nullptr, false, 0, &snk_u_BagZd905::descriptor};
+const py::Descriptor snk_u_BagZd905::descriptor{"Bag", nullptr, &snk_u_BagZd905::gc_type,
+        "__main__", py::type_id("__main__", "Bag$905"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_BagZd905>};
+
+void lambda_closure_3::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+void Set::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+SNK_CLASS_TABLES(Set, "Set", "__main__");
+
+void lambda_closure_4::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+void IdSet::trace_fields(py::Tracer& t) const
+{
+    Set::trace_fields(t);
+}
+
+const py::GcType IdSet::gc_type{sizeof(IdSet), &py::trace_object<IdSet>, Set::gc_type.finalize,
+        false, 0, &IdSet::descriptor};
+const py::Descriptor IdSet::descriptor{"IdSet", &Set::descriptor, &IdSet::gc_type, "__main__",
+        py::type_id("__main__", "IdSet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<IdSet>, 1, py::ancestors<Set>};
 
 void PP::trace_fields(py::Tracer& t) const
 {
@@ -520,6 +1486,149 @@ static const py::dyn::ClassTable snk_dyn_Name_{&Name::descriptor, snk_dyn_Name_f
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Name>(), a0_))); },
         "Name.__init__", 0, nullptr, 0, &py::dyn::clone_object<Name>};
 static const bool snk_dyn_Name_registered_ = py::dyn::register_class(&snk_dyn_Name_);
+// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_fields_[] = {
+    {"key", [](Object* o) -> Any { return py::box(static_cast<Key*>(static_cast<Node*>(o)->key)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Key>(v, false);
+        if (py::raised()) return; static_cast<Node*>(o)->key = x; }},
+    {"value", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->value); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Node*>(o)->value = py::stored<str>(o, x); }, true},
+    {"left", [](Object* o) -> Any { return py::box(static_cast<Node*>(static_cast<Node*>(o)->left));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node>(v, true);
+        if (py::raised()) return; static_cast<Node*>(o)->left = x; }},
+    {"right",
+        [](Object* o) -> Any { return py::box(static_cast<Node*>(static_cast<Node*>(o)->right)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node>(v, true);
+        if (py::raised()) return; static_cast<Node*>(o)->right = x; }},
+};
+static const py::dyn::Param snk_dyn_Node_params0_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Method snk_dyn_Node_methods_[] = {
+    {"__init__", snk_dyn_Node_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Key>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        static_cast<Node*>(o)->init_(a0_, a1_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Node_init_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 4,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Key>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a1_))); },
+        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
+static const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
+// the names of class Node$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_NodeZd901_fields_[] = {
+    {"key",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Name*>(static_cast<snk_u_NodeZd901*>(o)->key)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Name>(v, false);
+        if (py::raised()) return; static_cast<snk_u_NodeZd901*>(o)->key = x; }},
+    {"value", [](Object* o) -> Any { return py::box(static_cast<snk_u_NodeZd901*>(o)->value); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<snk_u_NodeZd901*>(o)->value = x; }, true},
+    {"left",
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_u_NodeZd901*>(static_cast<snk_u_NodeZd901*>(o)->left)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<snk_u_NodeZd901>(v, true);
+        if (py::raised()) return; static_cast<snk_u_NodeZd901*>(o)->left = x; }},
+    {"right",
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_u_NodeZd901*>(static_cast<snk_u_NodeZd901*>(o)->right)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<snk_u_NodeZd901>(v, true);
+        if (py::raised()) return; static_cast<snk_u_NodeZd901*>(o)->right = x; }},
+};
+static const py::dyn::Param snk_dyn_snk_u_NodeZd901_params0_[] =
+        {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_NodeZd901_methods_[] = {
+    {"__init__", snk_dyn_snk_u_NodeZd901_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Name>(a[0], false);
+        const auto a1_ = py::dyn::to_float(a[1]); if (py::raised()) return Any();
+        static_cast<snk_u_NodeZd901*>(o)->init_(a0_, a1_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_NodeZd901_init_[] =
+        {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_NodeZd901_{&snk_u_NodeZd901::descriptor,
+        snk_dyn_snk_u_NodeZd901_fields_, 4, snk_dyn_snk_u_NodeZd901_methods_, 1, nullptr, 0,
+        nullptr, snk_dyn_snk_u_NodeZd901_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Name>(a[0], false);
+        const auto a1_ = py::dyn::to_float(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_NodeZd901>(), a0_, a1_))); }, "Node.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_NodeZd901>};
+static const bool snk_dyn_snk_u_NodeZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_NodeZd901_);
+// the names of class Tree for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Tree_fields_[] = {
+    {"root", [](Object* o) -> Any { return py::box(static_cast<Node*>(static_cast<Tree*>(o)->root));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node>(v, true);
+        if (py::raised()) return; static_cast<Tree*>(o)->root = x; }},
+};
+static const py::dyn::Param snk_dyn_Tree_params1_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_Tree_params2_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Method snk_dyn_Tree_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Tree*>(o)->init_();
+        return Any(); }},
+    {"get", snk_dyn_Tree_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Key>(a[0], false); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<Tree*>(o)->get(a0_)); }},
+    {"put", snk_dyn_Tree_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Key>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        static_cast<Tree*>(o)->put(a0_, a1_); return Any(); }},
+    {"first", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tree*>(o)->first()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 1,
+        snk_dyn_Tree_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tree>()))); },
+        "Tree.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tree>};
+static const bool snk_dyn_Tree_registered_ = py::dyn::register_class(&snk_dyn_Tree_);
+// the names of class Tree$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_TreeZd901_fields_[] = {
+    {"root",
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_u_NodeZd901*>(static_cast<snk_u_TreeZd901*>(o)->root)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<snk_u_NodeZd901>(v, true);
+        if (py::raised()) return; static_cast<snk_u_TreeZd901*>(o)->root = x; }},
+};
+static const py::dyn::Param snk_dyn_snk_u_TreeZd901_params1_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_TreeZd901_params2_[] =
+        {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_TreeZd901_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_TreeZd901*>(o)->init_(); return Any(); }},
+    {"get", snk_dyn_snk_u_TreeZd901_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Name>(a[0], false); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<snk_u_TreeZd901*>(o)->get(a0_)); }},
+    {"put", snk_dyn_snk_u_TreeZd901_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Name>(a[0], false);
+        const auto a1_ = py::dyn::to_float(a[1]); if (py::raised()) return Any();
+        static_cast<snk_u_TreeZd901*>(o)->put(a0_, a1_); return Any(); }},
+    {"first", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_u_TreeZd901*>(o)->first()); }},
+};
+static const py::dyn::ClassTable snk_dyn_snk_u_TreeZd901_{&snk_u_TreeZd901::descriptor,
+        snk_dyn_snk_u_TreeZd901_fields_, 1, snk_dyn_snk_u_TreeZd901_methods_, 4, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<snk_u_TreeZd901>())));
+        }, "Tree.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_u_TreeZd901>};
+static const bool snk_dyn_snk_u_TreeZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_TreeZd901_);
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_P_fields_[] = {
     {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
@@ -552,6 +1661,318 @@ static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr,
          return py::box(static_cast<const Object*>(py::make<Q>())); }, "Q", 0, nullptr, 0,
         &py::dyn::clone_object<Q>};
 static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
+// the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Bag_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Bag*>(o)->items, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Bag*>(o)->items = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Bag*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Bag_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Bag_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Bag_params3_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Bag_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Bag*>(o)->init_();
+        return Any(); }},
+    {"has", snk_dyn_Bag_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Bag*>(o)->has(a0_)); }},
+    {"lacks", snk_dyn_Bag_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Bag*>(o)->lacks(a0_)); }},
+    {"add", snk_dyn_Bag_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Bag*>(o)->add(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
+        snk_dyn_Bag_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>()))); },
+        "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bag>};
+static const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
+// the names of class Bag$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_BagZd901_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_u_BagZd901*>(o)->items,
+        "list[float]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
+        if (py::raised()) return; static_cast<snk_u_BagZd901*>(o)->items =
+        py::stored<list<double>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<snk_u_BagZd901*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BagZd901_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd901_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd901_params3_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_BagZd901_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd901*>(o)->init_(); return Any(); }},
+    {"has", snk_dyn_snk_u_BagZd901_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BagZd901*>(o)->has(a0_)); }},
+    {"lacks", snk_dyn_snk_u_BagZd901_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd901*>(o)->lacks(a[0]); return Any(); }},
+    {"add", snk_dyn_snk_u_BagZd901_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
+        static_cast<snk_u_BagZd901*>(o)->add(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_snk_u_BagZd901_{&snk_u_BagZd901::descriptor,
+        snk_dyn_snk_u_BagZd901_fields_, 1, snk_dyn_snk_u_BagZd901_methods_, 4, nullptr, 0, nullptr,
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<snk_u_BagZd901>()))); },
+        "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_u_BagZd901>};
+static const bool snk_dyn_snk_u_BagZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_BagZd901_);
+// the names of class Bag$902 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_BagZd902_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_u_BagZd902*>(o)->items,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<snk_u_BagZd902*>(o)->items =
+        py::stored<list<str>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<snk_u_BagZd902*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BagZd902_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd902_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd902_params3_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_BagZd902_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd902*>(o)->init_(); return Any(); }},
+    {"has", snk_dyn_snk_u_BagZd902_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BagZd902*>(o)->has(a0_)); }},
+    {"lacks", snk_dyn_snk_u_BagZd902_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd902*>(o)->lacks(a[0]); return Any(); }},
+    {"add", snk_dyn_snk_u_BagZd902_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<snk_u_BagZd902*>(o)->add(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_snk_u_BagZd902_{&snk_u_BagZd902::descriptor,
+        snk_dyn_snk_u_BagZd902_fields_, 1, snk_dyn_snk_u_BagZd902_methods_, 4, nullptr, 0, nullptr,
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<snk_u_BagZd902>()))); },
+        "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_u_BagZd902>};
+static const bool snk_dyn_snk_u_BagZd902_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_BagZd902_);
+// the names of class Bag$903 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_BagZd903_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_u_BagZd903*>(o)->items,
+        "list[P]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<P*> { return py::dyn::to_list_by<P*>(v, "list[P]",
+        [](const Any& x) -> P* { return py::dyn::to_object<P>(x, false); }); });
+        if (py::raised()) return; static_cast<snk_u_BagZd903*>(o)->items =
+        py::stored<list<P*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<snk_u_BagZd903*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BagZd903_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd903_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd903_params3_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_BagZd903_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd903*>(o)->init_(); return Any(); }},
+    {"has", snk_dyn_snk_u_BagZd903_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<P>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BagZd903*>(o)->has(a0_)); }},
+    {"lacks", snk_dyn_snk_u_BagZd903_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<P>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BagZd903*>(o)->lacks(a0_)); }},
+    {"add", snk_dyn_snk_u_BagZd903_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<P>(a[0], false); if (py::raised()) return Any();
+        static_cast<snk_u_BagZd903*>(o)->add(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_snk_u_BagZd903_{&snk_u_BagZd903::descriptor,
+        snk_dyn_snk_u_BagZd903_fields_, 1, snk_dyn_snk_u_BagZd903_methods_, 4, nullptr, 0, nullptr,
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<snk_u_BagZd903>()))); },
+        "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_u_BagZd903>};
+static const bool snk_dyn_snk_u_BagZd903_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_BagZd903_);
+// the names of class Bag$904 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_BagZd904_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_u_BagZd904*>(o)->items,
+        "list[Q]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Q*> { return py::dyn::to_list_by<Q*>(v, "list[Q]",
+        [](const Any& x) -> Q* { return py::dyn::to_object<Q>(x, false); }); });
+        if (py::raised()) return; static_cast<snk_u_BagZd904*>(o)->items =
+        py::stored<list<Q*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<snk_u_BagZd904*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BagZd904_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd904_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd904_params3_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_BagZd904_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd904*>(o)->init_(); return Any(); }},
+    {"has", snk_dyn_snk_u_BagZd904_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Q>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BagZd904*>(o)->has(a0_)); }},
+    {"lacks", snk_dyn_snk_u_BagZd904_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Q>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BagZd904*>(o)->lacks(a0_)); }},
+    {"add", snk_dyn_snk_u_BagZd904_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Q>(a[0], false); if (py::raised()) return Any();
+        static_cast<snk_u_BagZd904*>(o)->add(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_snk_u_BagZd904_{&snk_u_BagZd904::descriptor,
+        snk_dyn_snk_u_BagZd904_fields_, 1, snk_dyn_snk_u_BagZd904_methods_, 4, nullptr, 0, nullptr,
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<snk_u_BagZd904>()))); },
+        "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_u_BagZd904>};
+static const bool snk_dyn_snk_u_BagZd904_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_BagZd904_);
+// the names of class Bag$905 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_BagZd905_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_u_BagZd905*>(o)->items,
+        "list[tuple[int, str]]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<std::pair<Int, str>> {
+         return py::dyn::to_list_by<std::pair<Int, str>>(v, "list[tuple[int, str]]",
+        [](const Any& x) -> std::pair<Int, str> {
+         return [](const Any& t) { return std::pair<Int, str>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, str]")); });
+        }); if (py::raised()) return; static_cast<snk_u_BagZd905*>(o)->items =
+        py::stored<list<std::pair<Int, str>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<snk_u_BagZd905*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BagZd905_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd905_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BagZd905_params3_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_BagZd905_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd905*>(o)->init_(); return Any(); }},
+    {"has", snk_dyn_snk_u_BagZd905_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, str>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, str]"));
+        if (py::raised()) return Any(); return py::box(static_cast<snk_u_BagZd905*>(o)->has(a0_));
+        }},
+    {"lacks", snk_dyn_snk_u_BagZd905_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_BagZd905*>(o)->lacks(a[0]); return Any(); }},
+    {"add", snk_dyn_snk_u_BagZd905_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, str>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, str]"));
+        if (py::raised()) return Any(); static_cast<snk_u_BagZd905*>(o)->add(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_snk_u_BagZd905_{&snk_u_BagZd905::descriptor,
+        snk_dyn_snk_u_BagZd905_fields_, 1, snk_dyn_snk_u_BagZd905_methods_, 4, nullptr, 0, nullptr,
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<snk_u_BagZd905>()))); },
+        "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_u_BagZd905>};
+static const bool snk_dyn_snk_u_BagZd905_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_BagZd905_);
+// the names of class Set for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Set_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Set*>(o)->items, "list[PP]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<PP*> {
+         return py::dyn::to_list_by<PP*>(v, "list[PP]",
+        [](const Any& x) -> PP* { return py::dyn::to_object<PP>(x, false); }); });
+        if (py::raised()) return; static_cast<Set*>(o)->items = py::stored<list<PP*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Set*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Set_params0_[] = {{"n", 0, true}};
+static const py::dyn::Param snk_dyn_Set_params1_[] = {{"fn", 0, false}};
+static const py::dyn::Param snk_dyn_Set_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Set_params3_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Set_methods_[] = {
+    {"__init__", snk_dyn_Set_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(4) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); static_cast<Set*>(o)->init_(a0_); return Any(); }},
+    {"has_some", snk_dyn_Set_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_callable<bool, PP*>(a[0], "Callable[[PP], bool]",
+        [](const Any& f, PP* a0) -> bool { const Any r = py::dyn::call(f, {py::box(a0)});
+        if (py::raised()) return py::unfilled<bool>(); return py::dyn::to_bool(r); });
+        if (py::raised()) return Any(); return py::box(static_cast<Set*>(o)->has_some(a0_)); }},
+    {"add", snk_dyn_Set_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PP>(a[0], false); if (py::raised()) return Any();
+        static_cast<Set*>(o)->add(a0_); return Any(); }},
+    {"contains", snk_dyn_Set_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PP>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<Set*>(o)->Set::contains(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Set_init_[] = {{"n", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Set_{&Set::descriptor, snk_dyn_Set_fields_, 1,
+        snk_dyn_Set_methods_, 4, nullptr, 0, nullptr, snk_dyn_Set_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(4) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Set>(), a0_))); },
+        "Set.__init__", 0, nullptr, 0, &py::dyn::clone_object<Set>};
+static const bool snk_dyn_Set_registered_ = py::dyn::register_class(&snk_dyn_Set_);
+// the names of class IdSet for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_IdSet_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_IdSet_methods_[] = {
+    {"contains", snk_dyn_IdSet_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PP>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<IdSet*>(o)->contains(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_IdSet_init_[] = {{"n", 0, true}};
+static const py::dyn::ClassTable snk_dyn_IdSet_{&IdSet::descriptor, nullptr, 0,
+        snk_dyn_IdSet_methods_, 1, nullptr, 0, nullptr, snk_dyn_IdSet_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(4) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<IdSet>(), a0_))); },
+        "Set.__init__", 0, nullptr, 0, &py::dyn::clone_object<IdSet>};
+static const bool snk_dyn_IdSet_registered_ = py::dyn::register_class(&snk_dyn_IdSet_);
 // the names of class PP for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_PP_fields_[] = {
     {"v", [](Object* o) -> Any { return py::box(static_cast<PP*>(o)->v); },

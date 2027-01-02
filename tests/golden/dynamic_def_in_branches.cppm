@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -17,35 +16,39 @@ import snakehead;
 namespace snk::dynamic_def_in_branches {
 
 namespace py = snakehead;
-using py::Int, py::fn, py::list, py::str;
+using py::Any, py::Int, py::fn, py::list;
 
 }  // namespace snk::dynamic_def_in_branches
 
 export namespace snk::dynamic_def_in_branches {
 
-inline fn<str(Int)> top{};
+inline Any top{};
+inline fn<Any(Any)> snk_u_topZd2{};
+inline bool snk_h_set_topZd2{};
+inline fn<Any(Any)> snk_u_topZd1{};
+inline bool snk_h_set_topZd1{};
 
 // L8: def go(n: int) -> int:
-struct go_closure_2 {
-    py::Cell<fn<Int(Int)>>* go;
-    Int operator()(Int n);
+struct snk_u_goZd2_closure_2 {
+    py::Cell<Any>* go;
+    Any operator()(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def go(n: int) -> int:
-struct go_closure_3 {
-    py::Cell<fn<Int(Int)>>* go;
-    Int operator()(Int n);
+struct snk_u_goZd1_closure_3 {
+    py::Cell<Any>* go;
+    Any operator()(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def pick(k: int) -> int:
-Int pick(std::int64_t k);
+Int pick(Int k);
 
 // L22: def h(n: int) -> int:
-struct h_closure_4 {
+struct snk_u_hZd2_closure_4 {
     py::Cell<Int>* i;
     Int operator()(Int n);
 
@@ -53,42 +56,47 @@ struct h_closure_4 {
 };
 
 // L25: def h(n: int) -> int:
-struct h_closure_5 {
+struct snk_u_hZd1_closure_5 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L17: def loop(k: int) -> list[int]:
-list<Int> loop(std::int64_t k);
+list<Int> loop(Int k);
 
 // L34: def w(n: int) -> int:
-struct w_closure_6 {
+struct snk_u_wZd2_closure_6 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L37: def w(n: int) -> int:
-struct w_closure_7 {
+struct snk_u_wZd1_closure_7 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L32: def signed(k):
-std::pair<Int, fn<Int(Int)>> signed_(std::int64_t k);
+std::pair<Int, fn<Int(Int)>> signed_(Int k);
 
 // L43: def top(a: int) -> str:
-struct top_closure_0 {
-    str operator()(Int a);
+struct snk_u_topZd2_closure_0 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any a);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L46: def top(a: int) -> str:
-struct top_closure_1 {
-    str operator()(Int a);
+struct snk_u_topZd1_closure_1 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any a);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -97,6 +105,8 @@ struct top_closure_1 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, top);
+    py::trace(tracer, snk_u_topZd2);
+    py::trace(tracer, snk_u_topZd1);
 }
 
 // dynamic_def_in_branches.py's top, which the initialisation runs.
@@ -106,7 +116,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L42: if len(sys.argv) > 5:
+// L0: import sys def pick(k: int) -> int:
 void snk_h_start();
 
 }  // namespace snk::dynamic_def_in_branches

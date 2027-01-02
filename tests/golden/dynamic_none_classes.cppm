@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_none_classes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -68,34 +68,23 @@ struct P : Object {
 struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> a{};
-    Optional<str> b{};
-    py::member<P> c{};
-    Optional<list<Int>> e{};
-    Optional<Int> g{};
+    Any a{};
+    Any b{};
+    Any c{};
+    Any e{};
+    Any g{};
 
     // (the __init__ @dataclass generates)
-    void init_(Optional<Int> a = Optional<Int>{py::nothing},
-            Optional<str> b = Optional<str>{py::nothing}, P* c = nullptr,
-            Optional<list<Int>> e = Optional<list<Int>>{py::nothing},
-            Optional<Int> g = Optional<Int>{py::some, 3});
-    inline void init_fresh_(Optional<Int> a = Optional<Int>{py::nothing},
-            Optional<str> b = Optional<str>{py::nothing}, P* c = nullptr,
-            Optional<list<Int>> e = Optional<list<Int>>{py::nothing},
-            Optional<Int> g = Optional<Int>{py::some, 3})
+    void init_(Any a = Any(), Any b = Any(), Any c = Any(), Any e = Any(), Any g = py::box(Int(3)));
+    inline void init_fresh_(Any a = Any(), Any b = Any(), Any c = Any(), Any e = Any(),
+            Any g = py::box(Int(3)))
     {
-        this->a = py::stored_fresh<Optional<Int>>(this, a);
-        this->b = py::stored_fresh<Optional<str>>(this, b);
-        this->c.fresh(c);
-        this->e = py::stored_fresh<Optional<list<Int>>>(this, e);
-        this->g = py::stored_fresh<Optional<Int>>(this, g);
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+        this->c = py::stored_fresh<Any>(this, c);
+        this->e = py::stored_fresh<Any>(this, e);
+        this->g = py::stored_fresh<Any>(this, g);
     }
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
-
-    // (object.__str__: its __repr__)
-    str str_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -109,7 +98,7 @@ struct Base : Object {
     virtual str run(P* p = nullptr);
 
     // L38: def get(self) -> int:
-    SNK_SMALL Optional<Int> get();
+    virtual Optional<Int> get();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -123,7 +112,7 @@ struct Below : Base {
     SNK_SMALL str run(P* p = nullptr) override;
 
     // L46: def get(self) -> int:
-    SNK_SMALL Int get();
+    SNK_SMALL Optional<Int> get() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -152,10 +141,10 @@ inline Prop* p{};
 inline bool snk_h_set_p{};
 
 // L14: def num(i: int) -> int | None:
-SNK_SMALL Optional<Int> num(Int i);
+SNK_SMALL Any num(Any i);
 
 // L18: def tried(f: Callable[[], object]) -> None:
-void tried(fn<Any()> f);
+void tried(Any f);
 
 // L74: def inner(z: int = None) -> int:
 struct inner_closure_1 {
@@ -169,15 +158,15 @@ struct inner_closure_1 {
 void outer(Optional<Int> k = Optional<Int>{py::nothing});
 
 // L84: def cb(f: Callable[[int], int] = None) -> int:
-SNK_SMALL Int cb(fn<Int(Optional<Int>)> f = nullptr);
+SNK_SMALL Int cb(Any f = Any());
 
 // L91: def one(i: int) -> int:
-SNK_SMALL Int one(Optional<Int> i);
+SNK_SMALL Any one(Any i);
 
 // L88: lambda q:
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
-    Int operator()(Optional<Int> q);
+    Any operator()(Any q);
 
     void trace_fields(py::Tracer&) const;
 };

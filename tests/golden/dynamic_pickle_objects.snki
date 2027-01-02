@@ -5,9 +5,9 @@ class Point: heap dataclass
   field x: int
   field y: float
   field name: str
-  field tags: list[str]
+  field tags: Any
   field more: dict[str, Any]
-  dataclass eq repr; init(x: int, y: float, name: str = "p", tags: list[str] = factory List(elts=[]), more: dict[str, Any] = factory Dict(keys=[], values=[]))
+  dataclass eq repr; init(x: int, y: float, name: str = "p", tags: Any = factory List(elts=[]), more: dict[str, Any] = factory Dict(keys=[], values=[]))
 class Pair: heap dataclass frozen
   field a: Any
   field b: Any
@@ -30,11 +30,11 @@ class Named: heap dataclass frozen
   dataclass eq repr; init(a: int, b: str)
   def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError; may allocate; escapes iterable
 class Table: heap dataclass
-  field ints: list[int]
-  field rows: list[list[int]]
-  field pairs: list[tuple[int, str]]
+  field ints: Any
+  field rows: Any
+  field pairs: Any
   field table: dict[str, Any]
-  dataclass eq repr; init(ints: list[int], rows: list[list[int]], pairs: list[tuple[int, str]], table: dict[str, Any])
+  dataclass eq repr; init(ints: Any, rows: Any, pairs: Any, table: dict[str, Any])
 class Late: heap
   field b: int
   field a: int
@@ -47,4 +47,4 @@ def local() -> Any: may raise RecursionError; may allocate
 def _genexpr_134_32_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, KeyboardInterrupt; may allocate; escapes _gen_iter
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, EOFError, KeyboardInterrupt, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, EOFError, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface 25e722a8f6bb996c578fba029565a482
+cpp-interface a64bd3f7b7a9401d22df2d31771d2ce5

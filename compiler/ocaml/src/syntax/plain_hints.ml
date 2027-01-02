@@ -84,8 +84,11 @@ let rec field name (a : A.expr) = match a.desc with
   | _ when is [ "Any"; "Final" ] a || a.desc = A.Constant A.None_ -> any a.loc
   | _ -> guessed := (!Diag.file, a, name) :: !guessed; a
 (* (`b: str = None`: a `str | None`, a better guess) *)
-let with_value (a : A.expr) (v : A.expr option) = match v, a.desc with
-  | Some { desc = A.Constant A.None_; _ }, (A.Name ("int" | "float" | "str" | "bool" | "bytes") | A.Subscript ({ desc = A.Name ("list" | "dict" | "set" | "tuple"); _ }, _)) ->
+let with_value (a : A.expr) (v : A.expr option) =
+  let has_it (e : A.expr) = is [ "Any"; "object"; "Optional"; "Union"; "Final"; "ClassVar"; "InitVar"; "KW_ONLY"; "Annotated"; "ReadOnly" ] e in
+  match v, a.desc with
+  | Some { desc = A.Constant A.None_; _ }, (A.Name _ | A.Attribute _ | A.Subscript (_, _))
+    when not (has_it a || (match a.desc with A.Subscript (b, _) -> has_it b | _ -> false)) ->
     { a with desc = A.BinOp (a, A.BitOr, { a with desc = A.Constant A.None_ }) }
   | _ -> a
 (* (`x: "ClassVar[int]"`: dataclasses reads the text) *)

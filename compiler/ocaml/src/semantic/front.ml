@@ -4937,6 +4937,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       again ();
       P.no_guess := true;
       ignore p;
+      if !Dynamic.why then prerr_endline "once more without the hints of fields";
       plain ()
     | p -> p
     | exception P.Hints_looked_at -> looked ()

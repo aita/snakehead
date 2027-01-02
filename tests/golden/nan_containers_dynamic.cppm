@@ -9,6 +9,7 @@
 // object (SPEC.md 4.3 rows 7 to 8a).
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -23,7 +24,7 @@ import snakehead;
 namespace snk::nan_containers_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -57,50 +58,56 @@ export namespace snk::nan_containers_dynamic {
 struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
-    Any y{};
+    double x{};
+    Int y{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Any x, Any y);
-    inline void init_fresh_(Any x, Any y)
+    void init_(double x, Int y);
+    inline void init_fresh_(double x, Int y)
     {
-        this->x = py::stored_fresh<Any>(this, x);
-        this->y = py::stored_fresh<Any>(this, y);
+        this->x = x;
+        this->y = py::stored_fresh<Int>(this, y);
     }
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Vec* snk_h_other) const;
 
     // L9: NamedTuple
     SNK_SMALL Any _make(Any iterable);
 
-    // L9: NamedTuple
-    SNK_SMALL str repr_();
-
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<Any, Any> as_tuple_(const Vec* o) { return {o->x, o->y}; }
+inline std::pair<double, Int> as_tuple_(const Vec* o) { return {o->x, o->y}; }
+inline std::uint64_t hash_key(const Vec* o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const Vec* a,
+        const Vec* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L14: @dataclass
 // L15: class Box:
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any w{};
+    double w{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any w);
-    inline void init_fresh_(Any w)
+    void init_(double w);
+    inline void init_fresh_(double w)
     {
-        this->w = py::stored_fresh<Any>(this, w);
+        this->w = w;
     }
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Box* snk_h_other) const;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any snk_u_Zudyncls_VecZd_Zufields{};
+inline list<str> calls = list<str>::of_object(nullptr);
 inline Any half{};
 inline bool snk_h_set_half{};
-inline list<str> calls = list<str>::of_object(nullptr);
 inline Any pair{};
 inline bool snk_h_set_pair{};
 
@@ -126,8 +133,8 @@ void main();
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_VecZd_Zufields);
-    py::trace(tracer, half);
     py::trace(tracer, calls);
+    py::trace(tracer, half);
     py::trace(tracer, pair);
 }
 

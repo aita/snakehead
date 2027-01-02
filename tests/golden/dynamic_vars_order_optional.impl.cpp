@@ -27,15 +27,15 @@ constexpr const char* snk_file_ = "dynamic_vars_order_optional.py";
 // (the class defaults an object of this class reads where it has not set the field)
 Point::Point()
 {
-    this->Point::w = 0;
+    this->Point::w = py::box(Int(0));
     py::give_default(this->Point::fields_set_, 0, 1);
 }
 
 // (the __init__ @dataclass generates)
-void Point::init_(Optional<Int> y)
+void Point::init_(Any y)
 {
     this->fields_order_.mark_each({1});
-    py::set_field(this, &Point::y, &Point::fields_set_, 1) = py::stored<Optional<Int>>(this, y);
+    py::set_field(this, &Point::y, &Point::fields_set_, 1) = py::stored<Any>(this, y);
 }
 
 // L15: def __init__(self, go: Any, x: Any) -> None:
@@ -45,7 +45,7 @@ SNK_SMALL void Some::init_(bool go, Optional<Int> x)
 
     py::stamp_field(this->s, this->fields_order_, 2) = py::stored<Any>(this, py::box(Int(1)));
     if (go) {
-        Point::init_(x);
+        Point::init_(std::visit([](const auto& v) { return py::box(v); }, x));
     }
 }
 
@@ -156,22 +156,21 @@ const py::Descriptor Some::descriptor{"Some", &Point::descriptor, &Some::gc_type
         py::object_offset_of<Some>, 1, py::ancestors<Point>, &Some_table_};
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Point_fields_[] = {
-    {"w", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->w); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::w, &Point::fields_set_, 0,
-        &Point::fields_order_, 0) = py::stored<Int>(o, x); }, true, nullptr,
+    {"w", [](Object* o) -> Any { return static_cast<Point*>(o)->w; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Point*>(o), &Point::w,
+        &Point::fields_set_, 0, &Point::fields_order_, 0) = py::stored<Any>(o, v); }, false,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
         0); }},
-    {"y", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Point*>(o)->y); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::y, &Point::fields_set_, 1,
-        &Point::fields_order_, 1) = py::stored<Optional<Int>>(o, x); }, true, nullptr,
+    {"y", [](Object* o) -> Any { return static_cast<Point*>(o)->y; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Point*>(o), &Point::y,
+        &Point::fields_set_, 1, &Point::fields_order_, 1) = py::stored<Any>(o, v); }, false,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
         1); }},
 };
 static const py::dyn::Field snk_dyn_Point_attrs_[] = {
-    {"w", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+    {"w", [](Object*) -> Any { return Any(py::box(Int(0))); }, nullptr},
 };
 static const py::dyn::Param snk_dyn_Point_init_[] = {{"y", 0, false}};
 static const py::dyn::DataField snk_dyn_Point_data_[] = {
@@ -183,9 +182,7 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         [](Object* o) -> Any* { return &static_cast<Point*>(o)->dyn_attrs_; }, snk_dyn_Point_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0]))); },
         "Point.__init__", 131, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 // the names of class Some for dynamic code (snakehead::dyn::ClassTable)

@@ -147,7 +147,8 @@ void snk_h_top()
 
     // L30: print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba,
     //         bytearray))
-    bytes tmp_7 = py::dyn::to_bytes(dynamic_bytes_basics::name);  SNK_KEEP(tmp_7); SNK_CHECK_GC(30);
+    bytes tmp_7 = py::unbox_bytes(dynamic_bytes_basics::name, nullptr);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(30);
     Int snk_u = dynamic_bytes_basics::f(tmp_7);  SNK_KEEP(snk_u);
     bool tmp_8 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",

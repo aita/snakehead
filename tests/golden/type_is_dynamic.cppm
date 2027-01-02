@@ -232,6 +232,7 @@ template <> inline Any of_values<V*>(V* x)
 {
     SNK_DEF("of_values", 112, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_s_1{"s"};
     if (type_is_dynamic::is_v(std::variant<V*, W*>{std::in_place_index<0>, x})) {  SNK_ROOTS(x);
         // L114: return str(x.n)
@@ -249,6 +250,7 @@ template <> inline Any of_values<W*>(W* x)
 {
     SNK_DEF("of_values", 112, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     if (type_is_dynamic::is_v(std::variant<V*, W*>{std::in_place_index<1>, x})) {
                 SNK_ROOTS(x, (Any) tmp_1);

@@ -14,25 +14,25 @@ file dynamic_final.impl.cpp dynamic_final.py
 51 28 return super().m() + 1
 f 38 52 27 m
 68 0 
-83 7 LIMIT: Final = 3
-84 8 LIMIT = LIMIT + 1
-85 12 K: Final = 1
-86 13 Z: Final[int] = 2
-88 42 c = C()
-89 43 c.q = 5
-90 44 C.K = 7
-92 45 print(LIMIT, c.q, C.K, c.K, c.Z, E().m())
-104 46 p = P(2)
-106 47 p.x = "b"
-110 48 p.y = 4
-115 49 print(p, P())
-118 50 try:
-119 51 F().x = 2
-l 119 121
-122 53 print("frozen", e)
-l 122 123
-f 69 124 1 <module>
-128 0 
-g 207
-g 230
-g 242
+84 7 LIMIT: Final = 3
+85 8 LIMIT = LIMIT + 1
+86 12 K: Final = 1
+87 13 Z: Final[int] = 2
+89 42 c = C()
+90 43 c.q = 5
+91 44 C.K = 7
+93 45 print(LIMIT, c.q, C.K, c.K, c.Z, E().m())
+105 46 p = P(2)
+107 47 p.x = "b"
+111 48 p.y = 4
+116 49 print(p, P())
+119 50 try:
+120 51 F().x = 2
+l 120 122
+123 53 print("frozen", e)
+l 123 124
+f 69 125 1 <module>
+129 0 
+g 208
+g 231
+g 243

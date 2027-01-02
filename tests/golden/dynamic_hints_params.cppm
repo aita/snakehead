@@ -19,17 +19,7 @@ import snakehead;
 namespace snk::dynamic_hints_params {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::StopIteration, py::list, py::none, py::str;
-
-}  // namespace snk::dynamic_hints_params
-
-export namespace snk::dynamic_hints_params {
-
-inline constexpr const char* snk_file_ = "dynamic_hints_params.py";
-
-}  // namespace snk::dynamic_hints_params
-
-namespace snk::dynamic_hints_params {
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -58,6 +48,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 }  // namespace snk::dynamic_hints_params
 
 export namespace snk::dynamic_hints_params {
+
+struct PP;
 
 // L10: class Key:
 struct Key : Object {
@@ -101,187 +93,76 @@ struct Name : Object {
 };
 
 // L37: class Node[K, V]:
-template <class K, class V>
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    K key{};
-    V value{};
-    py::member<Node<K, V>> left{};
-    py::member<Node<K, V>> right{};
+    py::member<Key> key{};
+    str value{};
+    py::member<Node> left{};
+    py::member<Node> right{};
 
     // L38: def __init__(self, key: K, value: V) -> None:
-    SNK_SMALL void init_(K key, V value);
+    SNK_SMALL void init_(Key* key, str value);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L38: def __init__(self, key: K, value: V) -> None:
-template <class K, class V> SNK_SMALL void Node<K, V>::init_(K key, V value)
-{
-    this->key = py::stored<K>(this, key);
-    this->value = py::stored<V>(this, value);
-    this->left = nullptr;
-    this->right = nullptr;
-}
+// L37: class Node[K, V]:
+struct snk_u_NodeZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Name> key{};
+    double value{};
+    py::member<snk_u_NodeZd901> left{};
+    py::member<snk_u_NodeZd901> right{};
 
-template <class K, class V> void Node<K, V>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->key);
-    py::trace(t, this->value);
-    py::trace(t, this->left);
-    py::trace(t, this->right);
-}
+    // L38: def __init__(self, key: K, value: V) -> None:
+    SNK_SMALL void init_(Name* key, double value);
 
-template <class K, class V> const py::GcType Node<K, V>::gc_type{sizeof(Node<K, V>),
-        &py::trace_object<Node<K, V>>, nullptr, false, 0, &Node<K, V>::descriptor};
-template <class K, class V> const py::Descriptor Node<K, V>::descriptor{"Node", nullptr,
-        &Node<K, V>::gc_type, "__main__", py::type_id("__main__", "Node"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Node<K, V>>};
+    void trace_fields(py::Tracer& t) const;
+};
 
 // L45: class Tree[K, V]:
-template <class K, class V>
 struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<Node<K, V>> root{};
+    py::member<Node> root{};
 
     // L46: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L49: def get(self, key: K) -> V | None:
-    Optional<V> get(K key);
+    Optional<str> get(Key* key);
 
     // L61: def put(self, key: K, value: V) -> None:
-    void put(K key, V value);
+    void put(Key* key, str value);
 
     // L82: def first(self):
-    SNK_SMALL K first();
+    SNK_SMALL Key* first();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L46: def __init__(self) -> None:
-template <class K, class V> SNK_SMALL void Tree<K, V>::init_()
-{
-    this->root = nullptr;
-}
+// L45: class Tree[K, V]:
+struct snk_u_TreeZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<snk_u_NodeZd901> root{};
 
-// L49: def get(self, key: K) -> V | None:
-template <class K, class V> Optional<V> Tree<K, V>::get(K key)
-{
-    SNK_DEF("get", 49, Optional<V>);
+    // L46: def __init__(self) -> None:
+    SNK_SMALL void init_();
 
-    const py::call_level level_;
-    static constinit const py::dyn::Site site_compare_to_1{"compare_to"};
-    static constinit const py::dyn::Site site_compare_to_2{"compare_to"};
-    Node<K, V>* cur = this->root;  SNK_ROOTS(key, cur, (Any) tmp_2, (Any) tmp_3);
-    while (cur != none) {  SNK_GC_POLL(51);
-        // L52: c = key.compare_to(cur.key)
-        Any tmp_1 = py::box(key);  SNK_CHECK(52);
-        Any tmp_2 = py::dyn::method_there(site_compare_to_1, tmp_1);
-                SNK_KEEP(tmp_2); SNK_CHECK(52);
-        Any tmp_3 = py::box(cur->key);  SNK_KEEP(tmp_3); SNK_CHECK(52);
-        Any tmp_4 = py::dyn::is_exactly_plainly<Name>(tmp_2)
-                ? (py::dyn::is_exactly<Name>(tmp_3)
-                ? py::box(py::dyn::as_a<Name>(tmp_2)->compare_to(py::dyn::as_a<Name>(tmp_3)))
-                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
-                : py::dyn::is_a_plainly<Key>(tmp_2)
-                ? (py::dyn::is_a<Key>(tmp_3)
-                ? py::box(py::dyn::as_a<Key>(tmp_2)->compare_to(py::dyn::as_a<Key>(tmp_3)))
-                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
-                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3});
-                SNK_DROP(tmp_2, tmp_3); SNK_CHECK(52);
-        Int c = py::unbox_int(tmp_4, nullptr);  SNK_CHECK(52);
-        if (c == 0) {
-            return py::some_of<V>(cur->value);
-        }
-        if (c < 0) {
-            cur = cur->left;  SNK_KEEP(cur);
-        } else {
-            cur = cur->right;  SNK_KEEP(cur);
-        }
-    }
-    return py::none_of<V>();
-}
+    // L49: def get(self, key: K) -> V | None:
+    Optional<double> get(Name* key);
 
-// L61: def put(self, key: K, value: V) -> None:
-template <class K, class V> void Tree<K, V>::put(K key, V value)
-{
-    SNK_DEF("put", 61, void);
+    // L61: def put(self, key: K, value: V) -> None:
+    void put(Name* key, double value);
 
-    const py::call_level level_;
-    static constinit const py::dyn::Site site_compare_to_1{"compare_to"};
-    static constinit const py::dyn::Site site_compare_to_2{"compare_to"};
-    if (this->root == none) {
-        this->root = py::init(py::make<Node<K, V>>(), key, value);
-        return;
-    }
-            SNK_ROOTS(this, key, value, (Node<K, V>*) cur, (Any) tmp_2, (Any) tmp_3);
-    // L65: cur = self.root
-    SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Node"), 65);  SNK_GC();
-    Node<K, V>* cur = py::not_none(this->root);  SNK_KEEP(cur);
-    while (true) {  SNK_GC_POLL(66);
-        // L67: c = key.compare_to(cur.key)
-        Any tmp_1 = py::box(key);  SNK_CHECK(67);
-        Any tmp_2 = py::dyn::method_there(site_compare_to_1, tmp_1);
-                SNK_KEEP(tmp_2); SNK_CHECK(67);
-        Any tmp_3 = py::box(cur->key);  SNK_KEEP(tmp_3); SNK_CHECK(67);
-        Any tmp_4 = py::dyn::is_exactly_plainly<Name>(tmp_2)
-                ? (py::dyn::is_exactly<Name>(tmp_3)
-                ? py::box(py::dyn::as_a<Name>(tmp_2)->compare_to(py::dyn::as_a<Name>(tmp_3)))
-                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
-                : py::dyn::is_a_plainly<Key>(tmp_2)
-                ? (py::dyn::is_a<Key>(tmp_3)
-                ? py::box(py::dyn::as_a<Key>(tmp_2)->compare_to(py::dyn::as_a<Key>(tmp_3)))
-                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
-                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3});
-                SNK_DROP(tmp_2, tmp_3); SNK_CHECK(67);
-        Int c = py::unbox_int(tmp_4, nullptr);  SNK_CHECK(67);
-        if (c == 0) {
-            cur->value = py::stored<V>(cur, value);
-            return;
-        }
-        if (c < 0) {
-            if (cur->left == none) {
-                cur->left = py::init(py::make<Node<K, V>>(), key, value);
-                return;
-            }
-            // L75: cur = cur.left
-            SNK_REQUIRE(py::not_none_ok(cur->left, "field 'left' of 'Node'", "Node"), 75);
-            cur = py::not_none(cur->left);  SNK_KEEP(cur);
-        } else {
-            if (cur->right == none) {
-                cur->right = py::init(py::make<Node<K, V>>(), key, value);
-                return;
-            }
-            // L80: cur = cur.right
-            SNK_REQUIRE(py::not_none_ok(cur->right, "field 'right' of 'Node'", "Node"), 80);
-            cur = py::not_none(cur->right);  SNK_KEEP(cur);
-        }
-    }
-}
+    // L82: def first(self):
+    SNK_SMALL Name* first();
 
-// L82: def first(self):
-template <class K, class V> SNK_SMALL K Tree<K, V>::first()
-{
-    SNK_DEF_LEAF("first", 82, K);
-
-    // L83: return self.root.key
-    SNK_REQUIRE(py::not_none_attr_ok(this->root, "key"), 83);
-    return py::not_none(this->root)->key;
-}
-
-template <class K, class V> void Tree<K, V>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->root);
-}
-
-template <class K, class V> const py::GcType Tree<K, V>::gc_type{sizeof(Tree<K, V>),
-        &py::trace_object<Tree<K, V>>, nullptr, false, 0, &Tree<K, V>::descriptor};
-template <class K, class V> const py::Descriptor Tree<K, V>::descriptor{"Tree", nullptr,
-        &Tree<K, V>::gc_type, "__main__", py::type_id("__main__", "Tree"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Tree<K, V>>};
+    void trace_fields(py::Tracer& t) const;
+};
 
 // L96: class P:
 struct P : Object {
@@ -308,288 +189,203 @@ struct Q : Object {
     void trace_fields(py::Tracer&) const;
 };
 
-template <class T> struct Bag;
+struct Bag;
 
 // L123: lambda y:
-template <class T>
 struct lambda_closure_0 {
-    T x;
-    bool operator()(T y);
+    Int x;
+    bool operator()(Int y);
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->x);
-}
-
 // L112: class Bag[T]:
-template <class T>
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items = snakehead::unfilled<snakehead::list<T>>();
+    list<Int> items = py::unfilled<list<Int>>();
 
     // L113: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L116: def has(self, x: T) -> bool:
-    bool has(T x);
+    bool has(Int x);
 
     // L122: def lacks(self, x: T) -> bool:
-    bool lacks(T x);
+    bool lacks(Int x);
 
     // L125: def add(self, x: T) -> None:
-    SNK_SMALL void add(T x);
+    SNK_SMALL void add(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L113: def __init__(self) -> None:
-template <class T> SNK_SMALL void Bag<T>::init_()
-{
-    SNK_DEF("__init__", 113, void);
+// L112: class Bag[T]:
+struct snk_u_BagZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<double> items = py::unfilled<list<double>>();
 
-    this->items = py::stored<list<T>>(this, list<T>::to_fill());
-}
+    // L113: def __init__(self) -> None:
+    SNK_SMALL void init_();
 
-// L116: def has(self, x: T) -> bool:
-template <class T> bool Bag<T>::has(T x)
-{
-    SNK_DEF("has", 116, bool);
+    // L116: def has(self, x: T) -> bool:
+    bool has(double x);
 
-    {
-        auto&& held = this->items;
-                SNK_ROOTS(this, x, (py::shadow::ErasedWide) held); SNK_KEEP(held);
-        for (T y : held) {  SNK_GC_WITH(y); SNK_POLL(117);
-            // L118: if y == x:
-            //           return True
-            bool order_1 = py::param_eq<T>(y, x);  SNK_CHECK(118);
-            if (order_1) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
+    // L122: def lacks(self, x: T) -> bool:
+    SNK_SMALL void lacks(Any x);
 
-// L122: def lacks(self, x: T) -> bool:
-template <class T> bool Bag<T>::lacks(T x)
-{
-    SNK_DEF("lacks", 122, bool);
+    // L125: def add(self, x: T) -> None:
+    SNK_SMALL void add(double x);
 
-    // L123: return all(map(lambda y: y != x, self.items))
-    bool comp = true;
-    py::fn<bool(T)> made1_elt = lambda_closure_0<T>{x};
-    list<T> from2_elt = this->items;  SNK_ROOTS(made1_elt, from2_elt, (T) now1_elt);
-    for (T now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
-        bool breaking = false;  SNK_POLL(123);
-        bool asked1_elt;
-        SNK_TRY {
-            bool result_1 = made1_elt(now1_elt);  SNK_CHECK(123);
-            asked1_elt = result_1;
-        } SNK_EXCEPT(StopIteration) {
-            breaking = true;
-        } SNK_END_TRY
-        if (breaking)
-            break;
-        bool elt = asked1_elt;
-        if (!elt) {
-            comp = false;
-            break;
-        }
-    }
-    return comp;
-}
+    void trace_fields(py::Tracer& t) const;
+};
 
-// L125: def add(self, x: T) -> None:
-template <class T> SNK_SMALL void Bag<T>::add(T x)
-{
-    SNK_DEF("add", 125, void);  SNK_ROOTS(this, x);
+// L112: class Bag[T]:
+struct snk_u_BagZd902 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> items = py::unfilled<list<str>>();
 
-    // L126: if not self.has(x):
-    //           self.items.append(x)
-    bool has_1 = has(x);  SNK_CHECK_GC(126);
-    if (!has_1) {
-        this->items.append(x);  SNK_CHECK(127);
-    }
-}
+    // L113: def __init__(self) -> None:
+    SNK_SMALL void init_();
 
-template <class T> void Bag<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->items);
-}
+    // L116: def has(self, x: T) -> bool:
+    bool has(str x);
 
-template <class T> const py::GcType Bag<T>::gc_type{sizeof(Bag<T>), &py::trace_object<Bag<T>>,
-        nullptr, false, 0, &Bag<T>::descriptor};
-template <class T> const py::Descriptor Bag<T>::descriptor{"Bag", nullptr, &Bag<T>::gc_type,
-        "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Bag<T>>};
+    // L122: def lacks(self, x: T) -> bool:
+    SNK_SMALL void lacks(Any x);
 
-template <class T> struct Set;
+    // L125: def add(self, x: T) -> None:
+    SNK_SMALL void add(str x);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+struct snk_u_BagZd903;
+
+// L123: lambda y:
+struct lambda_closure_1 {
+    P* x;
+    bool operator()(P* y);
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L112: class Bag[T]:
+struct snk_u_BagZd903 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<P*> items = py::unfilled<list<P*>>();
+
+    // L113: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L116: def has(self, x: T) -> bool:
+    bool has(P* x);
+
+    // L122: def lacks(self, x: T) -> bool:
+    bool lacks(P* x);
+
+    // L125: def add(self, x: T) -> None:
+    SNK_SMALL void add(P* x);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+struct snk_u_BagZd904;
+
+// L123: lambda y:
+struct lambda_closure_2 {
+    Q* x;
+    Any operator()(Any y);
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L112: class Bag[T]:
+struct snk_u_BagZd904 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Q*> items = py::unfilled<list<Q*>>();
+
+    // L113: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L116: def has(self, x: T) -> bool:
+    bool has(Q* x);
+
+    // L122: def lacks(self, x: T) -> bool:
+    bool lacks(Q* x);
+
+    // L125: def add(self, x: T) -> None:
+    SNK_SMALL void add(Q* x);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L112: class Bag[T]:
+struct snk_u_BagZd905 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<std::pair<Int, str>> items = py::unfilled<list<std::pair<Int, str>>>();
+
+    // L113: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L116: def has(self, x: T) -> bool:
+    bool has(std::pair<Int, str> x);
+
+    // L122: def lacks(self, x: T) -> bool:
+    SNK_SMALL void lacks(Any x);
+
+    // L125: def add(self, x: T) -> None:
+    SNK_SMALL void add(std::pair<Int, str> x);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+struct Set;
 
 // L170: lambda it:
-template <class T>
-struct lambda_closure_1 {
-    T x;
-    bool operator()(T it);
+struct lambda_closure_3 {
+    PP* x;
+    bool operator()(PP* it);
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->x);
-}
-
 // L155: class Set[T]:
-template <class T>
 struct Set : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items = snakehead::unfilled<snakehead::list<T>>();
+    list<PP*> items = py::unfilled<list<PP*>>();
 
-    // L156: def __init__(self, n: int = 4):
     SNK_SMALL void init_(Int n = 4);
 
-    // L159: def has_some(self, fn: Callable[[T], bool]) -> bool:
-    bool has_some(py::fn<bool(T)> fn);
+    bool has_some(py::fn<bool(PP*)> fn);
 
-    // L165: def add(self, x: T) -> None:
-    SNK_SMALL void add(T x);
+    SNK_SMALL void add(PP* x);
 
-    // L169: def contains(self, x: T) -> bool:
-    virtual bool contains(T x);
+    virtual bool contains(PP* x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L156: def __init__(self, n: int = 4):
-template <class T> SNK_SMALL void Set<T>::init_(Int n)
-{
-    SNK_DEF("__init__", 156, void);
-
-    this->items = py::stored<list<T>>(this, list<T>::to_fill());
-}
-
-// L159: def has_some(self, fn: Callable[[T], bool]) -> bool:
-template <class T> bool Set<T>::has_some(py::fn<bool(T)> fn)
-{
-    SNK_DEF("has_some", 159, bool);
-
-    {
-        auto&& held = this->items;
-                SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held); SNK_KEEP(held);
-        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(160);
-            // L161: if fn(x):
-            //           return True
-            bool result_1 = fn(x);  SNK_CHECK(161);
-            if (result_1) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-// L165: def add(self, x: T) -> None:
-template <class T> SNK_SMALL void Set<T>::add(T x)
-{
-    SNK_DEF("add", 165, void);  SNK_ROOTS(this, x);
-
-    // L166: if not self.contains(x):
-    //           self.items.append(x)
-    bool contains_1 = contains(x);  SNK_CHECK_GC(166);
-    if (!contains_1) {
-        this->items.append(x);  SNK_CHECK(167);
-    }
-}
-
-// L169: def contains(self, x: T) -> bool:
-template <class T> bool Set<T>::contains(T x)
-{
-    SNK_DEF("contains", 169, bool);  SNK_ROOTS(this, x);
-
-    // L170: return self.has_some(lambda it: it == x)
-    bool has_some_1 = has_some(lambda_closure_1<T>{x});  SNK_DROP(x); SNK_CHECK_GC(170);
-    return has_some_1;
-}
-
-template <class T> void Set<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->items);
-}
-
-template <class T> const py::GcType Set<T>::gc_type{sizeof(Set<T>), &py::trace_object<Set<T>>,
-        nullptr, false, 0, &Set<T>::descriptor};
-template <class T> const py::Descriptor Set<T>::descriptor{"Set", nullptr, &Set<T>::gc_type,
-        "__main__", py::type_id("__main__", "Set"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Set<T>>};
-
-template <class T_of_Set> struct IdSet;
+struct IdSet;
 
 // L175: lambda it:
-template <class T_of_Set>
-struct lambda_closure_2 {
-    Any x;
-    bool operator()(T_of_Set it);
+struct lambda_closure_4 {
+    PP* x;
+    bool operator()(PP* it);
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class T_of_Set> void lambda_closure_2<T_of_Set>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->x);
-}
-
 // L173: class IdSet(Set):
-template <class T_of_Set>
-struct IdSet : Set<T_of_Set> {
+struct IdSet : Set {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L174: def contains(self, x: Any) -> bool:
-    SNK_SMALL bool contains(T_of_Set x) override;
-
-    // L174: def contains(self, x: Any) -> bool:
-    bool snk_h_own_8_contains_IdSet(Any x);
+    bool contains(PP* x) override;
 
     void trace_fields(py::Tracer& t) const;
 };
-
-// L174: def contains(self, x: Any) -> bool:
-template <class T_of_Set> SNK_SMALL bool IdSet<T_of_Set>::contains(T_of_Set x)
-{
-    SNK_LIB_DEF(bool);
-
-    // L174: def contains(self, x: Any) -> bool:
-    //           return self.has_some(lambda it: it is x)
-    Any tmp_1 = py::box(x);  SNK_CHECK(174); SNK_GC_WITH(this, x, tmp_1);  SNK_ROOTS(this);
-    bool own_8_contains_IdSet_1 = this->snk_h_own_8_contains_IdSet(tmp_1);  SNK_CHECK(174);
-    return own_8_contains_IdSet_1;
-}
-
-// L174: def contains(self, x: Any) -> bool:
-template <class T_of_Set> bool IdSet<T_of_Set>::snk_h_own_8_contains_IdSet(Any x)
-{
-    SNK_DEF("contains", 174, bool);  SNK_ROOTS(this, x);
-
-    // L175: return self.has_some(lambda it: it is x)
-    bool has_some_1 = this->has_some(lambda_closure_2<T_of_Set>{x});
-            SNK_DROP(x); SNK_CHECK_GC(175);
-    return has_some_1;
-}
-
-template <class T_of_Set> void IdSet<T_of_Set>::trace_fields(py::Tracer& t) const
-{
-    Set<T_of_Set>::trace_fields(t);
-}
-
-template <class T_of_Set> const py::GcType IdSet<T_of_Set>::gc_type{sizeof(IdSet<T_of_Set>),
-        &py::trace_object<IdSet<T_of_Set>>, Set<T_of_Set>::gc_type.finalize, false, 0,
-        &IdSet<T_of_Set>::descriptor};
-template <class T_of_Set> const py::Descriptor IdSet<T_of_Set>::descriptor{"IdSet",
-        &Set<T_of_Set>::descriptor, &IdSet<T_of_Set>::gc_type, "__main__",
-        py::type_id("__main__", "IdSet"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<IdSet<T_of_Set>>, 1, py::ancestors<Set<T_of_Set>>};
 
 // L178: class PP:
 struct PP : Object {
@@ -606,55 +402,25 @@ struct PP : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Tree<Key*, str>* t{};
+inline Tree* t{};
 inline Int i{};
 inline bool snk_h_set_i{};
-inline Tree<Name*, double>* u{};
+inline snk_u_TreeZd901* u{};
 inline str s{};
 inline bool snk_h_set_s{};
-inline Bag<Int>* a{};
-inline Bag<double>* b{};
-inline Bag<str>* c{};
-inline bool snk_h_set_c{};
-inline Bag<P*>* d{};
-inline Bag<Q*>* e{};
-inline Bag<std::pair<Int, str>>* f{};
+inline Bag* a{};
+inline snk_u_BagZd901* b{};
+inline snk_u_BagZd902* c{};
+inline snk_u_BagZd903* d{};
+inline snk_u_BagZd904* e{};
+inline snk_u_BagZd905* f{};
 inline double nan{};
 inline Q* q{};
-inline Set<PP*>* same{};
-inline IdSet<PP*>* very{};
+inline Set* same{};
+inline IdSet* very{};
 inline PP* one{};
 inline PP* it{};
 inline bool snk_h_set_it{};
-// L123: lambda y:
-template <class T> bool lambda_closure_0<T>::operator()(T y)
-{
-    SNK_DEF("<lambda>", 123, bool);
-
-    // L123: y != x
-    bool order_1 = py::param_ne<T>(y, x);  SNK_CHECK_GC(123);
-    return order_1;
-}
-// L170: lambda it:
-template <class T> bool lambda_closure_1<T>::operator()(T it)
-{
-    SNK_DEF("<lambda>", 170, bool);
-
-    // L170: it == x
-    bool order_1 = py::param_eq<T>(it, x);  SNK_CHECK_GC(170);
-    return order_1;
-}
-// L175: lambda it:
-template <class T_of_Set> bool lambda_closure_2<T_of_Set>::operator()(T_of_Set it)
-{
-    SNK_DEF("<lambda>", 175, bool);
-
-    const py::call_level level_;
-    // L175: it is x
-    Any tmp_1 = py::box(it);  SNK_CHECK(175); SNK_GC_WITH(tmp_1);
-    bool tmp_2 = py::dyn::is_same(tmp_1, x);  SNK_CHECK_GC(175);
-    return tmp_2;
-}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -19,12 +19,113 @@ import snakehead;
 namespace snk::dynamic_none_params {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::none, py::str;
+using py::Int, py::Optional, py::TypeError, py::fn, py::list, py::none, py::str;
+
+constexpr const char* snk_file_ = "dynamic_none_params.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
+}
+
+// L13: def __init__(self, n: int) -> None:
+SNK_SMALL void Vec::init_(std::int64_t n)
+{
+    SNK_DEF("__init__", 13, void);
+
+    // L14: self.s: list[T | None] = [None] * n
+    list<Optional<Int>> value_1 = list<Optional<Int>>::filled(n, Optional<Int>{py::nothing});
+            SNK_CHECK(14); SNK_GC_WITH(this, value_1);
+    this->s = py::stored<list<Optional<Int>>>(this, value_1);
+}
+
+// L16: def put(self, i: int, x: T) -> None:
+SNK_SMALL void Vec::put(std::int64_t i, std::int64_t x)
+{
+    SNK_DEF_LEAF("put", 16, void);
+
+    SNK_REQUIRE(this->s.put(i, Optional<Int>{py::some, x}), 17);
+}
+
+// L19: def each(self, f: Callable[[T], None]) -> None:
+void Vec::each(fn<void(Optional<Int>)> f)
+{
+    SNK_DEF("each", 19, void);
+
+    // L20: for i in range(len(self.s)):
+    //          f(self.s[i])
+    std::int64_t i_stop_1 = py::len(this->s).value();  SNK_ROOTS(this, f);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(20);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            // L21: f(self.s[i])
+            Optional<Int> item_1{};
+            SNK_REQUIRE(this->s.item(i, item_1), 21);
+            f(item_1);  SNK_CHECK(21);
+        }
+    }
+}
+
+// L23: def first(self) -> T:
+SNK_SMALL Optional<Int> Vec::first()
+{
+    SNK_DEF_LEAF("first", 23, Optional<Int>);
+
+    // L24: x = self.s[0]
+    Optional<Int> item_1{};
+    SNK_REQUIRE(this->s.item(0, item_1), 24);
+    Optional<Int> x = item_1;
+    return x;
+}
+
+// L13: def __init__(self, n: int) -> None:
+SNK_SMALL void snk_u_VecZd901::init_(std::int64_t n)
+{
+    SNK_DEF("__init__", 13, void);
+
+    // L14: self.s: list[T | None] = [None] * n
+    list<P*> value_1 = list<P*>::filled(n, nullptr);  SNK_CHECK(14); SNK_GC_WITH(this, value_1);
+    this->s = py::stored<list<P*>>(this, value_1);
+}
+
+// L16: def put(self, i: int, x: T) -> None:
+SNK_SMALL void snk_u_VecZd901::put(std::int64_t i, P* x)
+{
+    SNK_DEF_LEAF("put", 16, void);
+
+    SNK_REQUIRE(this->s.put(i, x), 17);
+}
+
+// L19: def each(self, f: Callable[[T], None]) -> None:
+void snk_u_VecZd901::each(fn<void(P*)> f)
+{
+    SNK_DEF("each", 19, void);
+
+    // L20: for i in range(len(self.s)):
+    //          f(self.s[i])
+    std::int64_t i_stop_1 = py::len(this->s).value();  SNK_ROOTS(this, f);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(20);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            // L21: f(self.s[i])
+            P* item_1 = nullptr;
+            SNK_REQUIRE(this->s.item(i, item_1), 21);
+            f(item_1);  SNK_CHECK(21);
+        }
+    }
+}
+
+// L23: def first(self) -> T:
+SNK_SMALL P* snk_u_VecZd901::first()
+{
+    SNK_DEF_LEAF("first", 23, P*);
+
+    // L24: x = self.s[0]
+    P* item_1 = nullptr;
+    SNK_REQUIRE(this->s.item(0, item_1), 24);
+    P* x = item_1;
+    return x;
 }
 
 // L28: def show(x: int | None) -> None:
@@ -46,11 +147,11 @@ SNK_SMALL void showp(P* x)
 }
 
 // L46: def anything(x: Any) -> None:
-SNK_SMALL void anything(Any x)
+SNK_SMALL void anything(Optional<Int> x)
 {
-    SNK_DEF("anything", 46, void);
+    SNK_DEF("anything", 46, void);  SNK_ROOTS(x);
 
-    py::print(x);  SNK_CHECK_GC(47);
+    py::print(dynamic_none_params::union_text_(x));  SNK_DROP(x); SNK_CHECK_GC(47);
 }
 
 // L57: def more(x: int) -> None:
@@ -70,16 +171,16 @@ void snk_h_top()
 
     // L36: a: Vec[int | None] = Vec(3)
 
-    Vec<Optional<Int>>* vec_1 = py::init_rooted(py::make<Vec<Optional<Int>>>(), 3);  SNK_CHECK(36);
-    dynamic_none_params::a = py::stored_global<Vec<Optional<Int>>*>(vec_1);  SNK_CHECK(36);
-    dynamic_none_params::a->put(1, Optional<Int>{py::some, 5});  SNK_CHECK(37);
+    Vec* vec_1 = py::init_rooted(py::make<Vec>(), 3);  SNK_CHECK(36);
+    dynamic_none_params::a = py::stored_global<Vec*>(vec_1);  SNK_CHECK(36);
+    dynamic_none_params::a->put(1, 5);  SNK_CHECK(37);
     dynamic_none_params::a->each(dynamic_none_params::show);  SNK_CHECK(38);
     // L39: print(a.first())
     Optional<Int> first_1 = dynamic_none_params::a->first();  SNK_KEEP(first_1); SNK_CHECK(39);
     py::print(dynamic_none_params::union_text_(first_1));  SNK_DROP(first_1); SNK_CHECK_GC(39);
     // L40: b: Vec[P | None] = Vec(2)
-    Vec<P*>* vec_2 = py::init_rooted(py::make<Vec<P*>>(), 2);  SNK_CHECK(40);
-    dynamic_none_params::b = py::stored_global<Vec<P*>*>(vec_2);  SNK_CHECK(40);
+    snk_u_VecZd901* vec901_1 = py::init_rooted(py::make<snk_u_VecZd901>(), 2);  SNK_CHECK(40);
+    dynamic_none_params::b = py::stored_global<snk_u_VecZd901*>(vec901_1);  SNK_CHECK(40);
     dynamic_none_params::b->put(1, py::init(py::make<P>(), 4));  SNK_CHECK(41);
     dynamic_none_params::b->each(dynamic_none_params::showp);  SNK_CHECK(42);
     // L43: print(b.first() is None)
@@ -87,13 +188,13 @@ void snk_h_top()
     py::print(first_2 == none);  SNK_DROP(first_2); SNK_GC();
 
     // L50: c: Vec[Any] = Vec(2)
-    Vec<Any>* vec_3 = py::init_rooted(py::make<Vec<Any>>(), 2);  SNK_CHECK(50);
-    dynamic_none_params::c = py::stored_global<Vec<Any>*>(vec_3);  SNK_CHECK(50);
-    dynamic_none_params::c->put(1, py::box(Int(5)));  SNK_CHECK_GC(51);
+    Vec* vec_2 = py::init_rooted(py::make<Vec>(), 2);  SNK_CHECK(50);
+    dynamic_none_params::c = py::stored_global<Vec*>(vec_2);  SNK_CHECK(50);
+    dynamic_none_params::c->put(1, 5);  SNK_CHECK(51);
     dynamic_none_params::c->each(dynamic_none_params::anything);  SNK_CHECK(52);
     // L53: d: Vec[int] = Vec(2)
-    Vec<Int>* vec_4 = py::init_rooted(py::make<Vec<Int>>(), 2);  SNK_CHECK(53);
-    dynamic_none_params::d = py::stored_global<Vec<Int>*>(vec_4);  SNK_CHECK(53);
+    Vec* vec_3 = py::init_rooted(py::make<Vec>(), 2);  SNK_CHECK(53);
+    dynamic_none_params::d = py::stored_global<Vec*>(vec_3);  SNK_CHECK(53);
     dynamic_none_params::d->put(1, 5);  SNK_CHECK(54);
 
     SNK_TRY {
@@ -143,26 +244,23 @@ void P::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
-// the names of class P for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_P_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<P*>(o)->n = py::stored<Int>(o, x); }, true},
-};
-static const py::dyn::Param snk_dyn_P_params0_[] = {{"n", 0, false}};
-static const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"__init__", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<P*>(o)->init_(a0_); return Any(); }},
-};
-static const py::dyn::Param snk_dyn_P_init_[] = {{"n", 0, false}};
-static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 1, nullptr, 0, nullptr, snk_dyn_P_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
-        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
-static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+
+void Vec::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->s);
+}
+
+SNK_CLASS_TABLES(Vec, "Vec", "__main__");
+
+void snk_u_VecZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->s);
+}
+
+const py::GcType snk_u_VecZd901::gc_type{sizeof(snk_u_VecZd901), &py::trace_object<snk_u_VecZd901>,
+        nullptr, false, 0, &snk_u_VecZd901::descriptor};
+const py::Descriptor snk_u_VecZd901::descriptor{"Vec", nullptr, &snk_u_VecZd901::gc_type,
+        "__main__", py::type_id("__main__", "Vec$901"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_VecZd901>};
 
 }  // namespace snk::dynamic_none_params

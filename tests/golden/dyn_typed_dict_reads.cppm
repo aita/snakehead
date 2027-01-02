@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dyn_typed_dict_reads {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::set, py::str, py::tuple_of;
 
 }  // namespace snk::dyn_typed_dict_reads
 
@@ -60,7 +60,7 @@ struct Shop : Object {
     Any items{};
     Any flags{};
     Any empty{};
-    Any nums{};
+    set<Int> nums = py::unfilled<set<Int>>();
     Any dyn_attrs_{};
 
     // L18: def __init__(self) -> None:
@@ -112,11 +112,21 @@ struct lambda_closure_91 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L143: lambda:
+// L142: iter(s) print(result(lambda: [shop.nums, next(each)][1] in s)) shop.lists["a"].append(3)
+//         print(shop.lists, shop.nested["a"], shop.nested["a"] is shop.nested["a"], shop.items["i"]
+//         is shop.items["i"], shop.items["i"].n) if __name__ == "__main__":
 struct lambda_closure_92 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L143: lambda:
+struct lambda_closure_93 {
     Shop* shop;
     Any each;
-    Any s;
+    set<Int> s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

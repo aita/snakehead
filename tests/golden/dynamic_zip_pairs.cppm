@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_zip_pairs {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::bytes, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::bytes, py::str;
 
 }  // namespace snk::dynamic_zip_pairs
 
@@ -64,9 +64,9 @@ struct Odd : Object {
     void trace_fields(py::Tracer&) const;
 };
 
+inline Any it{};
 inline Any xs{};
 inline Any snk_u_Zudyncls_TwoZd_Zufields{};
-inline Iterator<Int>* it{};
 inline Any a{};
 inline Any b{};
 inline bool snk_h_set_a{};
@@ -252,9 +252,9 @@ template <> inline std::tuple<bool, bool, bool> same<str, bytes>(str a, bytes b,
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, it);
     py::trace(tracer, xs);
     py::trace(tracer, snk_u_Zudyncls_TwoZd_Zufields);
-    py::trace(tracer, it);
     py::trace(tracer, a);
     py::trace(tracer, b);
     py::trace(tracer, c);

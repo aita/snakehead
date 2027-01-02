@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -64,27 +65,27 @@ struct P_0 : Base_0 {
 struct B_1 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
-    Any y{};
+    Int x{};
+    Int y{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Any x, Any y = py::box(Int(2)));
-    inline void init_fresh_(Any x, Any y = py::box(Int(2)))
+    void init_(Int x, Int y = 2);
+    inline void init_fresh_(Int x, Int y = 2)
     {
-        this->x = py::stored_fresh<Any>(this, x);
-        this->y = py::stored_fresh<Any>(this, y);
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
     }
 
     // L11: NamedTuple
     SNK_SMALL Any _make(Any iterable);
 
-    // L11: NamedTuple
-    SNK_SMALL str repr_();
-
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<Any, Any> as_tuple_(const B_1* o) { return {o->x, o->y}; }
+inline std::pair<Int, Int> as_tuple_(const B_1* o) { return {o->x, o->y}; }
+inline std::uint64_t hash_key(const B_1* o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const B_1* a,
+        const B_1* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L14: class P_1(B_1):
 struct P_1 : B_1 {

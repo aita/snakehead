@@ -2,12 +2,12 @@ snakehead-interface 1
 module dynamic_vars_order_optional (dynamic_vars_order_optional.py)
 imports _dyn_vars
 class Point: heap dataclass
-  field w: int
-  field y: int | None
-  dataclass eq repr; init(y: int | None)
+  field w: Any
+  field y: Any
+  dataclass eq repr; init(y: Any)
 class Some(Point): heap
   field s: Any
   def __init__(go: bool, x: int | None) -> None: may raise RecursionError; noalloc; escapes x
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 39d005bed6c9faa4a6b557d223f8b931
+cpp-interface 94ec2f78fb116fd35ddf9f07dc05a2f9

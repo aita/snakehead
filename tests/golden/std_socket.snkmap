@@ -2955,7 +2955,7 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: dynamic
+25 1 # snakehead: mode=python
 30 0 
 44 25 
 86 26 
@@ -2974,7 +2974,7 @@ file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in 
 316 310 
 338 319 
 f 26 394 1 <module>
-398 1 # snakehead: dynamic
+398 1 # snakehead: mode=python
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:

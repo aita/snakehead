@@ -21,8 +21,8 @@ import _enum;
 namespace snk::dynamic_none_kinds {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::fn, py::list,
-        py::none, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::list, py::none,
+        py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_none_kinds.py";
@@ -50,32 +50,20 @@ SNK_SMALL str NT::repr_()
 
 // L23: def __init__(self, m: dict[str, int] = None, al: Alias = None, a: Any = None, o: object =
 //         None, u: Num = None, t: tuple[int, str] = None,) -> None:
-void A::init_(Optional<dict<str, Int>> m, Optional<Int> al, Optional<str> a, Any o,
-        std::variant<double, Int, std::monostate> u, Optional<std::pair<Int, str>> t)
+SNK_SMALL void A::init_(Optional<dict<str, Optional<Int>>> m, Optional<Int> al, Optional<str> a,
+        Optional<Int> o, Optional<double> u, Optional<std::pair<Int, str>> t)
 {
-    SNK_DEF("__init__", 23, void);
+    SNK_DEF("__init__", 23, void);  SNK_ROOTS(this, m, al, a, o, t);
 
-    const py::call_level level_;
-    // L32: self.m = {} if m is None else m
-    Any value_1;  SNK_ROOTS(this, m, al, a, o, u, t, value_1);
-    if (m == none) {
-        Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(32);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
-        Any tmp_2 = py::dyn::boxed(*m);  SNK_CHECK(32); SNK_GC_WITH(tmp_2);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
-    }
-    this->m = py::stored<Any>(this, value_1);
-    this->al = py::stored<Optional<Int>>(this, al);
-    this->a = py::stored<Optional<str>>(this, a);
-    // L35: self.o = o
-    Optional<Int> tmp_3 = py::dyn::to_union<Optional<Int>>(o, "int | None");
-            SNK_CHECK(35); SNK_GC_WITH(tmp_3);
-    this->o = py::stored<Optional<Int>>(this, tmp_3);
-    this->u = py::stored<std::variant<double, Int, std::monostate>>(this, u);
-    this->t = py::stored<Optional<std::pair<Int, str>>>(this, t);
-    this->e = nullptr;
-    this->cb = py::stored<fn<void(Int)>>(this, nullptr);
+    this->m = py::stored<dict<str, Optional<Int>>>(this,
+            m == none ? dict<str, Optional<Int>>() : *m);  SNK_DROP(m); SNK_GC();
+    this->al = py::stored<Optional<Int>>(this, al);  SNK_DROP(al);
+    this->a = py::stored<Optional<str>>(this, a);  SNK_DROP(a);
+    this->o = py::stored<Optional<Int>>(this, o);  SNK_DROP(o);
+    this->u = u;
+    this->t = py::stored<Optional<std::pair<Int, str>>>(this, t);  SNK_DROP(t);
+    this->e = py::stored<Any>(this, Any());  SNK_GC();
+    this->cb = py::stored<Any>(this, Any());  SNK_GC();
 }
 
 // L41: def add(self, k: str = None, **more: int) -> A:
@@ -83,14 +71,10 @@ SNK_SMALL A* A::add(Optional<str> k, dict<str, Int> more)
 {
     SNK_DEF("add", 41, A*);
 
-    const py::call_level level_;
     if (k == none) {
         return this;
     }
-            SNK_ROOTS(this, k, more);
-    py::dyn::setitem(this->m, py::box(*k),
-            std::visit([](const auto& v) { return py::box(v); }, more.get_or_none("v")));
-            SNK_DROP(k, more); SNK_CHECK_GC(44);
+    this->m.set(*k, more.get_or_none("v"));
     return this;
 }
 
@@ -156,56 +140,10 @@ bool gen::next(Optional<Int>& out)
     return yielded_;
 }
 
-co::co(Optional<Int> n) : n(n) {}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool co::snk_h_step(py::Awaitable*& out)
-{
-    SNK_PART_OF("co", 59);
-
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        // L60: return None
-        returned = Optional<Int>{py::nothing};
-        state = -1;
-        return false;
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool co::snk_h_next(py::Awaitable*& out)
-{
-    if (!py::resume()) {
-        if (state != py::running_state)
-            state = -1;
-        return false;
-    }
-    py::activation depth_;
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool co::next(py::Awaitable*& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
 // L48: def first(xs: list[T], default: T = None) -> T:
-Any first(Any xs, std::variant<double, Int, std::monostate> default_)
+std::variant<Int, str, std::monostate> first(Any xs, Optional<Int> default_)
 {
-    SNK_DEF("first", 48, Any);
+    SNK_DEF("first", 48, std::variant<Int, str, std::monostate>);
 
     const py::call_level level_;
     Any x;  SNK_ROOTS(xs, default_, x, (py::dyn::Loop) loop_1);
@@ -213,30 +151,36 @@ Any first(Any xs, std::variant<double, Int, std::monostate> default_)
     //          return x
     py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(49);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(49);
-        return x;
+        // L50: return x
+        std::variant<Int, str, std::monostate> tmp_1 =
+                py::dyn::to_union<std::variant<Int, str, std::monostate>>(x, "int | str | None");
+                SNK_CHECK(50);
+        return tmp_1;
     }
             SNK_KEEP(x); SNK_CHECK_GC(49);
-    return std::visit([](const auto& v) { return py::box(v); }, default_);
+    return std::visit([](const auto& x) {
+             return std::variant<Int, str, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, default_);
 }
 
 // L73: def rec(n: int, acc: list[int] = None) -> list[int]:
-list<Int> rec(Int n, Optional<list<Int>> acc)
+Optional<list<Int>> rec(Int n, Optional<list<Int>> acc)
 {
-    SNK_DEF_RECURSIVE("rec", 73, list<Int>);
+    SNK_DEF_RECURSIVE("rec", 73, Optional<list<Int>>);
 
     const py::call_level level_;
     if (acc == none) {
         acc = Optional<list<Int>>{py::some, list<Int>::to_fill()};
     }
     if (n == 0) {
-        return *acc;
+        return acc;
     }
     // L78: acc.append(n)
     list<Int> own78 = *acc;  SNK_ROOTS(n, acc, own78);
     py::dyn::own_list(own78);  SNK_CHECK_GC(78);
     own78.append(n);  SNK_DROP(own78);
     // L79: return rec(n - 1, acc)
-    list<Int> rec_1 = dynamic_none_kinds::rec(n - 1, acc);  SNK_CHECK(79);
+    Optional<list<Int>> rec_1 = dynamic_none_kinds::rec(n - 1, acc);  SNK_CHECK(79);
     return rec_1;
 }
 
@@ -263,9 +207,16 @@ SNK_SMALL void upd()
 }
 
 // L110: def take(n: int) -> int:
-SNK_SMALL Int take(Optional<Int> n)
+SNK_SMALL Int take(Any n)
 {
-    return n == none ? Int(0) : *n;
+    SNK_DEF("take", 110, Int);
+
+    const py::call_level level_;  SNK_ROOTS(n);
+    // L111: return 0 if n is None else n
+    Any tmp_1 = py::dyn::exact_int(n.is_none() ? py::box(Int(0)) : n);
+            SNK_DROP(n); SNK_CHECK(111); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(111);
+    return tmp_2;
 }
 
 // dynamic_none_kinds.py's top, which the initialisation runs.
@@ -278,34 +229,28 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_none_kinds::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
     dynamic_none_kinds::snk_u_Zudyncls_NTZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1, (Color*) color_1,
-                    (Any) tmp_2, (Any) _add_1, (Color*) tmp_3, (A*) a_1, (A*) a_2, (Any) held64,
-                    (A*) a_3, (Optional<Int>) held64_2, (A*) a_4, (Optional<str>) held64_3,
-                    (A*) a_5, (Optional<Int>) held64_4, (A*) a_6,
-                    (std::variant<double, Int, std::monostate>) held64_5, (A*) a_7,
-                    (Optional<std::pair<Int, str>>) held64_6, (A*) a_8, (Any) held64_7, (A*) a_9,
-                    (A*) a_10, (A*) b_1, (Any) held66, (A*) b_2, (Optional<Int>) held66_2, (A*) b_3,
-                    (Optional<str>) held66_3, (A*) b_4, (Optional<Int>) held66_4, (A*) b_5,
-                    (std::variant<double, Int, std::monostate>) held66_5, (A*) b_6,
-                    (Optional<std::pair<Int, str>>) held66_6, (A*) a_11, (A*) add_1, (A*) add_2,
-                    (A*) add_3, (Any) held68, (Any) held68_2, (Any) held68_3, (Any) held68_4,
-                    (list<Optional<Int>>) comp, (Optional<Int>) elt,
-                    (dynamic_none_kinds::gen*) gen_1, (list<Optional<Int>>) comp_2,
-                    (Optional<Int>) elt_2, (dynamic_none_kinds::gen*) gen_2, (list<Int>) rec_1,
-                    (Optional<Int>) find_1, (Optional<Int>) find_2, (Optional<Int>) snk_u,
-                    (Int) snk_u_1);
-
-    dynamic_none_kinds::T = py::stored_global<::snk::_dyn_typing::TypeVar*>(
-            py::init(py::make<::snk::_dyn_typing::TypeVar>(), py::box(str("T")), tuple_of<Any>(),
-            Any(), py::box(false), py::box(false), py::box(false), Any()));  SNK_GC();
 
     // L13: class Color(Enum):
     //          RED = 1
-    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(13);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(13);
     dynamic_none_kinds::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(13);
 
     dynamic_none_kinds::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = true;
+            SNK_ROOTS(tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1, (Color*) color_1,
+                    (Any) tmp_2, (Any) _add_1, (Color*) tmp_3, (A*) a_1,
+                    (dict<str, Optional<Int>>) held64, (Optional<Int>) held64_2,
+                    (Optional<str>) held64_3, (Optional<Int>) held64_4, (Optional<double>) held64_5,
+                    (Optional<std::pair<Int, str>>) held64_6, (Any) held64_7, (A*) a_2, (A*) add_1,
+                    (A*) add_2, (A*) add_3, (std::variant<Int, str, std::monostate>) first_1,
+                    (std::variant<Int, str, std::monostate>) first_2,
+                    (std::variant<Int, str, std::monostate>) first_3,
+                    (std::variant<Int, str, std::monostate>) first_4, (list<Optional<Int>>) comp,
+                    (Optional<Int>) elt, (dynamic_none_kinds::gen*) gen_1,
+                    (list<Optional<Int>>) comp_2, (Optional<Int>) elt_2,
+                    (dynamic_none_kinds::gen*) gen_2, (Optional<list<Int>>) rec_1,
+                    (Optional<Int>) find_1, (Optional<Int>) find_2, (Optional<Int>) snk_u,
+                    (Int) take_1, (Int) take_2);
     // L14: RED = 1
     Color* self_1 = py::class_object<Color>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_Color_members_1 = dynamic_none_kinds::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;
@@ -324,64 +269,41 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
     // L63: a = A()
-    A* a_1 = py::init_rooted(py::make<A>(), Optional<dict<str, Int>>{py::nothing},
-            Optional<Int>{py::nothing}, Optional<str>{py::nothing}, Any(),
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
-            Optional<std::pair<Int, str>>{py::nothing});  SNK_KEEP(a_1); SNK_CHECK_GC(63);
+    A* a_1 = py::init_rooted(py::make<A>(), Optional<dict<str, Optional<Int>>>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+            Optional<double>{py::nothing}, Optional<std::pair<Int, str>>{py::nothing});
+            SNK_KEEP(a_1); SNK_CHECK(63);
     dynamic_none_kinds::a = py::stored_global<A*>(a_1);  SNK_CHECK(63);
-
-    dynamic_none_kinds::snk_h_set_a = true;
     // L64: print(a.m, a.al, a.a, a.o, a.u, a.t, a.e, a.cb is None)
-    A* a_2 = dynamic_none_kinds::a;  SNK_KEEP(a_2);
-    Any held64 = a_2->m;  SNK_KEEP(held64);
-    A* a_3 = dynamic_none_kinds::a;  SNK_KEEP(a_3);
-    Optional<Int> held64_2 = a_3->al;  SNK_KEEP(held64_2);
-    A* a_4 = dynamic_none_kinds::a;  SNK_KEEP(a_4);
-    Optional<str> held64_3 = a_4->a;  SNK_KEEP(held64_3);
-    A* a_5 = dynamic_none_kinds::a;  SNK_KEEP(a_5);
-    Optional<Int> held64_4 = a_5->o;  SNK_KEEP(held64_4);
-    A* a_6 = dynamic_none_kinds::a;  SNK_KEEP(a_6);
-    std::variant<double, Int, std::monostate> held64_5 = a_6->u;  SNK_KEEP(held64_5);
-    A* a_7 = dynamic_none_kinds::a;  SNK_KEEP(a_7);
-    Optional<std::pair<Int, str>> held64_6 = a_7->t;  SNK_KEEP(held64_6);
-    A* a_8 = dynamic_none_kinds::a;  SNK_KEEP(a_8);
-    Any held64_7 = py::box(a_8->e);  SNK_KEEP(held64_7); SNK_CHECK_GC(64);
-    A* a_9 = dynamic_none_kinds::a;  SNK_KEEP(a_9);
-    bool held64_8 = a_9->cb == none;
+    dict<str, Optional<Int>> held64 = dynamic_none_kinds::a->m;  SNK_KEEP(held64);
+    Optional<Int> held64_2 = dynamic_none_kinds::a->al;  SNK_KEEP(held64_2);
+    Optional<str> held64_3 = dynamic_none_kinds::a->a;  SNK_KEEP(held64_3);
+    Optional<Int> held64_4 = dynamic_none_kinds::a->o;  SNK_KEEP(held64_4);
+    Optional<double> held64_5 = dynamic_none_kinds::a->u;  SNK_KEEP(held64_5);
+    Optional<std::pair<Int, str>> held64_6 = dynamic_none_kinds::a->t;  SNK_KEEP(held64_6);
+    Any held64_7 = dynamic_none_kinds::a->e;  SNK_KEEP(held64_7);
+    bool held64_8 = dynamic_none_kinds::a->cb.is_none();  SNK_GC();
     py::print_with(" ", " ", held64, dynamic_none_kinds::union_text_(held64_2),
             dynamic_none_kinds::union_text_(held64_3), dynamic_none_kinds::union_text_(held64_4),
             dynamic_none_kinds::union_text_(held64_5), dynamic_none_kinds::union_text_(held64_6));
             SNK_CHECK_GC(64);
     py::print(held64_7, held64_8);  SNK_CHECK_GC(64);
     // L65: b = A({"x": 1}, 2, "q", 3, 1.5, (1, "z"))
-    A* a_10 = py::init_rooted(py::make<A>(),
-            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"x", 1}}},
-            Optional<Int>{py::some, 2}, Optional<str>{py::some, "q"}, py::box(Int(3)),
-            std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.5},
+    A* a_2 = py::init_rooted(py::make<A>(),
+            Optional<dict<str, Optional<Int>>>{py::some,
+            dict<str, Optional<Int>>{{"x", Optional<Int>{py::some, 1}}}},
+            Optional<Int>{py::some, 2}, Optional<str>{py::some, "q"}, Optional<Int>{py::some, 3},
+            Optional<double>{py::some, 1.5},
             Optional<std::pair<Int, str>>{py::some, std::pair<Int, str>{1, "z"}});
-            SNK_KEEP(a_10); SNK_CHECK_GC(65);
-    dynamic_none_kinds::b = py::stored_global<A*>(a_10);  SNK_CHECK(65);
-    dynamic_none_kinds::snk_h_set_b = true;
-    // L66: print(b.m, b.al, b.a, b.o, b.u, b.t)
-    A* b_1 = dynamic_none_kinds::b;  SNK_KEEP(b_1);
-    Any held66 = b_1->m;  SNK_KEEP(held66);
-    A* b_2 = dynamic_none_kinds::b;  SNK_KEEP(b_2);
-    Optional<Int> held66_2 = b_2->al;  SNK_KEEP(held66_2);
-    A* b_3 = dynamic_none_kinds::b;  SNK_KEEP(b_3);
-    Optional<str> held66_3 = b_3->a;  SNK_KEEP(held66_3);
-    A* b_4 = dynamic_none_kinds::b;  SNK_KEEP(b_4);
-    Optional<Int> held66_4 = b_4->o;  SNK_KEEP(held66_4);
-    A* b_5 = dynamic_none_kinds::b;  SNK_KEEP(b_5);
-    std::variant<double, Int, std::monostate> held66_5 = b_5->u;  SNK_KEEP(held66_5);
-    A* b_6 = dynamic_none_kinds::b;  SNK_KEEP(b_6);
-    Optional<std::pair<Int, str>> held66_6 = b_6->t;  SNK_KEEP(held66_6);
-    py::print(held66, dynamic_none_kinds::union_text_(held66_2),
-            dynamic_none_kinds::union_text_(held66_3), dynamic_none_kinds::union_text_(held66_4),
-            dynamic_none_kinds::union_text_(held66_5), dynamic_none_kinds::union_text_(held66_6));
-            SNK_CHECK_GC(66);
+            SNK_KEEP(a_2); SNK_CHECK(65);
+    dynamic_none_kinds::b = py::stored_global<A*>(a_2);  SNK_CHECK(65);
+    py::print(dynamic_none_kinds::b->m, dynamic_none_kinds::union_text_(dynamic_none_kinds::b->al),
+            dynamic_none_kinds::union_text_(dynamic_none_kinds::b->a),
+            dynamic_none_kinds::union_text_(dynamic_none_kinds::b->o),
+            dynamic_none_kinds::union_text_(dynamic_none_kinds::b->u),
+            dynamic_none_kinds::union_text_(dynamic_none_kinds::b->t));  SNK_CHECK_GC(66);
     // L67: print(a.add().add("k", v=3).add("j").m)
-    A* a_11 = dynamic_none_kinds::a;  SNK_KEEP(a_11);
-    A* add_1 = a_11->add(Optional<str>{py::nothing}, dict<str, Int>());
+    A* add_1 = dynamic_none_kinds::a->add(Optional<str>{py::nothing}, dict<str, Int>());
             SNK_KEEP(add_1); SNK_CHECK_GC(67);
     A* add_2 = add_1->add(Optional<str>{py::some, "k"}, dict<str, Int>{{"v", 3}});
             SNK_KEEP(add_2); SNK_CHECK(67);
@@ -389,19 +311,21 @@ void snk_h_top()
             SNK_KEEP(add_3); SNK_CHECK_GC(67);
     py::print(add_3->m);  SNK_CHECK_GC(67);
     // L68: print(first([]), first([1]), first([], 3), first(["a"], None))
-    Any held68 = dynamic_none_kinds::first(py::box(list<Any>::to_fill()),
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(held68); SNK_CHECK_GC(68);
-    Any held68_2 = dynamic_none_kinds::first(py::box(list<Any>{py::box(Int(1))}),
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(held68_2); SNK_CHECK_GC(68);
-    Any held68_3 = dynamic_none_kinds::first(py::box(list<Any>::to_fill()),
-            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 3});
-            SNK_KEEP(held68_3); SNK_CHECK_GC(68);
-    Any held68_4 = dynamic_none_kinds::first(py::box(list<Any>{py::box(str("a"))}),
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(held68_4); SNK_CHECK_GC(68);
-    py::print_in_turn(held68, held68_2, held68_3, held68_4);  SNK_CHECK_GC(68);
+    std::variant<Int, str, std::monostate> first_1 =
+            dynamic_none_kinds::first(py::box(list<Any>::to_fill()), Optional<Int>{py::nothing});
+            SNK_KEEP(first_1); SNK_CHECK_GC(68);
+    std::variant<Int, str, std::monostate> first_2 =
+            dynamic_none_kinds::first(py::box(list<Any>{py::box(Int(1))}),
+            Optional<Int>{py::nothing});  SNK_KEEP(first_2); SNK_CHECK_GC(68);
+    std::variant<Int, str, std::monostate> first_3 =
+            dynamic_none_kinds::first(py::box(list<Any>::to_fill()), Optional<Int>{py::some, 3});
+            SNK_KEEP(first_3); SNK_CHECK_GC(68);
+    std::variant<Int, str, std::monostate> first_4 =
+            dynamic_none_kinds::first(py::box(list<Any>{py::box(str("a"))}),
+            Optional<Int>{py::nothing});  SNK_KEEP(first_4); SNK_CHECK_GC(68);
+    py::print(dynamic_none_kinds::union_text_(first_1), dynamic_none_kinds::union_text_(first_2),
+            dynamic_none_kinds::union_text_(first_3), dynamic_none_kinds::union_text_(first_4));
+            SNK_CHECK_GC(68);
     // L69: print(list(gen()), list(gen(3)))
     list<Optional<Int>> comp = list<Optional<Int>>::to_fill();  SNK_KEEP(comp);
     Optional<Int> elt;  SNK_KEEP(elt);
@@ -424,9 +348,9 @@ void snk_h_top()
             py::init_fresh(py::make<NT>(), 1, Optional<str>{py::nothing}));  SNK_CHECK_GC(70);
 
     // L82: print(rec(4))
-    list<Int> rec_1 = dynamic_none_kinds::rec(4, Optional<list<Int>>{py::nothing});
+    Optional<list<Int>> rec_1 = dynamic_none_kinds::rec(4, Optional<list<Int>>{py::nothing});
             SNK_KEEP(rec_1); SNK_CHECK(82);
-    py::print(rec_1);  SNK_CHECK_GC(82);
+    py::print(dynamic_none_kinds::union_text_(rec_1));  SNK_CHECK_GC(82);
 
     // L92: print(find({"a": 1}), find({"a": 1}, "a"))
     Optional<Int> find_1 = dynamic_none_kinds::find(dict<str, Int>{{"a", 1}},
@@ -462,13 +386,10 @@ void snk_h_top()
     Optional<Int> snk_u = dynamic_none_kinds::best;  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::not_none_or(dynamic_none_kinds::best,
             "unsupported operand type(s) for +: 'NoneType' and 'int'"), 97);
-            SNK_DROP(_add_1, _dyncls_Color_members_1, a_1, a_10, a_11, a_2, a_3, a_4);
-            SNK_DROP(a_5, a_6, a_7, a_8, a_9, add_1, add_2, add_3);
-            SNK_DROP(b_1, b_2, b_3, b_4, b_5, b_6, color_1, find_1);
-            SNK_DROP(find_2, gen_1, gen_2, rec_1, self_1, comp, comp_2, elt);
-            SNK_DROP(elt_2, held64_2, held64_3, held64_4, held64_5, held64_6, held64_7, held64);
-            SNK_DROP(held66_2, held66_3, held66_4, held66_5, held66_6, held66, held68_2, held68_3);
-            SNK_DROP(held68_4, held68, tmp_1, tmp_2, tmp_3); SNK_GC();
+            SNK_DROP(_add_1, _dyncls_Color_members_1, a_1, a_2, add_1, add_2, add_3, color_1);
+            SNK_DROP(find_1, find_2, first_1, first_2, first_3, first_4, gen_1, gen_2);
+            SNK_DROP(rec_1, self_1, comp, comp_2, elt, elt_2, held64_2, held64_3);
+            SNK_DROP(held64_4, held64_5, held64_6, held64_7, held64, tmp_1, tmp_2, tmp_3); SNK_GC();
     py::print(dynamic_none_kinds::union_text_(snk_u), py::not_none(dynamic_none_kinds::best) + 1);
             SNK_DROP(snk_u); SNK_CHECK_GC(97);
 
@@ -479,10 +400,11 @@ void snk_h_top()
 
     // L114: print(take(x), take(n=x), take(n=None))
     py::NoneType x_1 = nullptr;
-    Int snk_u_1 = dynamic_none_kinds::take(Optional<Int>{py::nothing});  SNK_KEEP(snk_u_1);
+    Int take_1 = dynamic_none_kinds::take(Any());  SNK_KEEP(take_1); SNK_CHECK_GC(114);
     py::NoneType x_2 = nullptr;
-    py::print(snk_u_1, dynamic_none_kinds::take(Optional<Int>{py::nothing}),
-            dynamic_none_kinds::take(Optional<Int>{py::nothing}));  SNK_CHECK_GC(114);
+    Int take_2 = dynamic_none_kinds::take(Any());  SNK_KEEP(take_2); SNK_CHECK_GC(114);
+    Int take_3 = dynamic_none_kinds::take(Any());  SNK_CHECK(114); SNK_GC_WITH(take_3);
+    py::print(take_1, take_2, take_3);  SNK_CHECK_GC(114);
 }
 
 // The module's initialisation (dynamic_none_kinds.py's top): it runs once, at the first import of
@@ -558,14 +480,6 @@ void gen::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");
-
-void co::trace_fields(py::Tracer& t) const
-{
-    Generator<py::Awaitable*, py::NoneType, Optional<Int>>::trace_fields(t);
-    py::trace(t, this->n);
-}
-
-SNK_GENERATOR_TABLES(co, "co");
 // the names of class Color for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Color_attrs_[] = {
     {"__members__",
@@ -625,7 +539,13 @@ static const py::dyn::ClassTable snk_dyn_NT_{&NT::descriptor, snk_dyn_NT_fields_
 static const bool snk_dyn_NT_registered_ = py::dyn::register_class(&snk_dyn_NT_);
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_A_fields_[] = {
-    py::dyn::any_field("m", [](Object* o) -> Any* { return &static_cast<A*>(o)->m; }),
+    {"m", [](Object* o) -> Any { return py::dyn::boxed(static_cast<A*>(o)->m); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Optional<Int>>(v, "dict[str, int | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<Int> {
+         return py::dyn::to_union<Optional<Int>>(x, "int | None"); }); if (py::raised()) return;
+        static_cast<A*>(o)->m = py::stored<dict<str, Optional<Int>>>(o, x); }},
     {"al", [](Object* o) -> Any { return py::dyn::boxed(static_cast<A*>(o)->al); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
@@ -640,9 +560,8 @@ static const py::dyn::Field snk_dyn_A_fields_[] = {
         static_cast<A*>(o)->o = py::stored<Optional<Int>>(o, x); }, true},
     {"u", [](Object* o) -> Any { return py::dyn::boxed(static_cast<A*>(o)->u); },
         [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<std::variant<double, Int, std::monostate>>(v, "float | int | None");
-        if (py::raised()) return; static_cast<A*>(o)->u =
-        py::stored<std::variant<double, Int, std::monostate>>(o, x); }, true},
+        py::dyn::to_union<Optional<double>>(v, "float | None"); if (py::raised()) return;
+        static_cast<A*>(o)->u = x; }, true},
     {"t", [](Object* o) -> Any { return py::dyn::boxed(static_cast<A*>(o)->t); },
         [](Object* o, const Any& v) { const auto x =
         [](const Any& o) -> Optional<std::pair<Int, str>> { return o.is_none()
@@ -652,12 +571,8 @@ static const py::dyn::Field snk_dyn_A_fields_[] = {
         py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(o, 2, "tuple[int, str]")));
         }(v); if (py::raised()) return;
         static_cast<A*>(o)->t = py::stored<Optional<std::pair<Int, str>>>(o, x); }, true},
-    {"e", [](Object* o) -> Any { return py::box(static_cast<Color*>(static_cast<A*>(o)->e)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Color>(v, true);
-        if (py::raised()) return; static_cast<A*>(o)->e = x; }},
-    {"cb",
-        [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'cb' of a 'A'"),
-        Any(); }, nullptr, true},
+    py::dyn::any_field("e", [](Object* o) -> Any* { return &static_cast<A*>(o)->e; }),
+    py::dyn::any_field("cb", [](Object* o) -> Any* { return &static_cast<A*>(o)->cb; }),
 };
 static const py::dyn::Param snk_dyn_A_params0_[] =
         {{"m", 0, true}, {"al", 0, true}, {"a", 0, true}, {"o", 0, true}, {"u", 0, true},
@@ -667,23 +582,27 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
     {"__init__", snk_dyn_A_params0_, 6,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<dict<str, Int>>>(Optional<dict<str, Int>>{py::nothing})
-        : [](const Any& o) -> Optional<dict<str, Int>> { return o.is_none()
-        ? Optional<dict<str, Int>>(std::monostate{})
-        : Optional<dict<str, Int>>(py::dyn::to_dict_by<str, Int>(o, "dict[str, int]",
-        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
-        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[0]));
+        ? static_cast<Optional<dict<str, Optional<Int>>>>(
+        Optional<dict<str, Optional<Int>>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, Optional<Int>>> { return o.is_none()
+        ? Optional<dict<str, Optional<Int>>>(std::monostate{})
+        : Optional<dict<str, Optional<Int>>>(
+        py::dyn::to_dict_by<str, Optional<Int>>(o, "dict[str, int | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<Int> {
+         return py::dyn::to_union<Optional<Int>>(x, "int | None"); })); }(a[0]));
         const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[2], "str | None"));
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[3], "int | None"));
         const auto a4_ = (py::dyn::missing(a[4])
-        ? static_cast<std::variant<double, Int, std::monostate>>(
-        std::variant<double, Int, std::monostate>{std::in_place_index<2>})
-        : py::dyn::to_union<std::variant<double, Int, std::monostate>>(a[4], "float | int | None"));
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
         const auto a5_ = (py::dyn::missing(a[5])
         ? static_cast<Optional<std::pair<Int, str>>>(Optional<std::pair<Int, str>>{py::nothing})
         : [](const Any& o) -> Optional<std::pair<Int, str>> { return o.is_none()
@@ -698,7 +617,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[0], "str | None"));
-        const auto a1_ = py::dyn::to_dict_by<str, Int>(a[1], "dict[str, int]", py::dyn::Given::Keep,
+        const auto a1_ = py::dyn::to_dict_by<str, Int>(a[1], "dict[str, int]", py::dyn::Given::Read,
         [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return Any();
         return py::box(static_cast<A*>(o)->add(a0_, a1_)); }},
@@ -710,23 +629,27 @@ static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 8
         snk_dyn_A_methods_, 2, nullptr, 0, nullptr, snk_dyn_A_init_, 6,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<dict<str, Int>>>(Optional<dict<str, Int>>{py::nothing})
-        : [](const Any& o) -> Optional<dict<str, Int>> { return o.is_none()
-        ? Optional<dict<str, Int>>(std::monostate{})
-        : Optional<dict<str, Int>>(py::dyn::to_dict_by<str, Int>(o, "dict[str, int]",
-        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
-        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[0]));
+        ? static_cast<Optional<dict<str, Optional<Int>>>>(
+        Optional<dict<str, Optional<Int>>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, Optional<Int>>> { return o.is_none()
+        ? Optional<dict<str, Optional<Int>>>(std::monostate{})
+        : Optional<dict<str, Optional<Int>>>(
+        py::dyn::to_dict_by<str, Optional<Int>>(o, "dict[str, int | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<Int> {
+         return py::dyn::to_union<Optional<Int>>(x, "int | None"); })); }(a[0]));
         const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[2], "str | None"));
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[3], "int | None"));
         const auto a4_ = (py::dyn::missing(a[4])
-        ? static_cast<std::variant<double, Int, std::monostate>>(
-        std::variant<double, Int, std::monostate>{std::in_place_index<2>})
-        : py::dyn::to_union<std::variant<double, Int, std::monostate>>(a[4], "float | int | None"));
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
         const auto a5_ = (py::dyn::missing(a[5])
         ? static_cast<Optional<std::pair<Int, str>>>(Optional<std::pair<Int, str>>{py::nothing})
         : [](const Any& o) -> Optional<std::pair<Int, str>> { return o.is_none()

@@ -69,6 +69,7 @@ SNK_SMALL bool is_str(Any x)
 {
     SNK_DEF("is_str", 25, bool);
 
+    const py::call_level level_;
     return py::dyn::is_str(x);
 }
 
@@ -91,14 +92,16 @@ SNK_SMALL bool is_number(Any x)
 {
     SNK_DEF("is_number", 30, bool);
 
+    const py::call_level level_;
     return py::dyn::is_int(x) || py::any_is_float(x);
 }
 
 // L34: def is_short(x: object) -> TypeIs[str]:
 SNK_SMALL Any is_short(Any x)
 {
-    SNK_DEF("is_short", 34, Any);  SNK_ROOTS(x);
+    SNK_DEF("is_short", 34, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L35: return isinstance(x, str) and len(x) < 4
     bool and_1 = py::dyn::is_str(x);  SNK_GC();
     if (and_1) {
@@ -171,6 +174,7 @@ Any union_(Any x)
 {
     SNK_DEF("union", 66, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_upper_1{"upper"};
     // L67: if is_str(x):
     //          return x.upper()
@@ -195,6 +199,7 @@ str snk_h_ov200_union(str x)
 {
     SNK_DEF("union", 66, str);
 
+    const py::call_level level_;
     if (type_is_dynamic::snk_h_ov200_is_str(x)) {  SNK_ROOTS(x);
         return x.upper();
     }
@@ -214,6 +219,7 @@ Any snk_h_ov250_union(Int x)
 {
     SNK_DEF("union", 66, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_upper_1{"upper"};
     if (type_is_dynamic::snk_h_ov250_is_str(x)) {  SNK_ROOTS(x);
         // L68: return x.upper()
@@ -235,6 +241,7 @@ Any object_(Any x)
 {
     SNK_DEF("object_", 74, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_lower_1{"lower"};
     // L75: if is_str(x) and len(x) > 1:
     //          return x.lower()
@@ -270,6 +277,7 @@ SNK_SMALL str animal(Animal* a)
 {
     SNK_DEF("animal", 84, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_bark_1{"bark"};
     if (!type_is_dynamic::is_dog(a)) {
         return "no dog";
@@ -303,6 +311,7 @@ Any snk_h_ov200_color(str c)
 {
     SNK_DEF("color", 90, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     // L91: return c.name if is_color(c) else c
     bool ov200_is_color_1 = type_is_dynamic::snk_h_ov200_is_color(c);  SNK_CHECK(91);
@@ -324,6 +333,7 @@ SNK_SMALL Any short_(Any x)
 {
     SNK_DEF("short", 94, Any);
 
+    const py::call_level level_;
     // L95: return "short" if is_short(x) else "long or int"
     Any is_short_1 = type_is_dynamic::is_short(x);  SNK_CHECK(95);
     bool tmp_1 = py::dyn::truth(is_short_1);  SNK_CHECK(95);
@@ -360,6 +370,7 @@ void main()
 {
     SNK_DEF("main", 118, void);
 
+    const py::call_level level_;
     py::stack<V> v_obj;
             SNK_ROOTS((py::stack<V>) v_obj, (Any) held119, (Any) held119_2, (str) held120,
                     (Any) held120_2, (Any) held120_3, (Any) held121, (Any) held121_2,
@@ -513,6 +524,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     type_is_dynamic::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     type_is_dynamic::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;

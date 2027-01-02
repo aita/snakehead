@@ -37,8 +37,9 @@ SNK_SMALL void Item::init_(Int n)
 // L14: def __init__(self) -> None:
 void Shop::init_()
 {
-    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 14, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1);
     // L15: self.words: dict[str, int] = {"a": 1, "b": 2, "c": 3}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2)),
@@ -69,8 +70,9 @@ void Shop::init_()
 SNK_SMALL str Shop::seen()
 {
     SNK_DEF("seen", 25, str);
-    SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5);
     // L26: return str(self.words) + str(self.names) + str(self.lists) + str(self.places) +
     //         str(self.nested) + str(self.nums)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->words));  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);

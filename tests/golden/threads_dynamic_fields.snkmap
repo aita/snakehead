@@ -135,29 +135,29 @@ f 29 40 11 __init__
 200 40 o.f = float(k)
 203 41 o.s = str(k) * 20
 206 42 o.xs = [k, k]
-211 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
-241 44 bad.append("typed")
-245 45 if o.next.v not in range(4):
-251 46 bad.append("next")
-253 47 Node.count = k
-257 48 if o.count not in range(4):
-264 49 bad.append("count")
-f 44 267 21 work
-270 52 def main():
-275 53 o = Node(0)
-281 54 bad = []
-282 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-301 56 for t in ts:
-303 57 t.start()
-305 58 for t in ts:
-307 59 t.join()
-310 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 271 317 52 main
-320 5 import threading
-326 0 
-328 9 count = 0
-331 63 main()
-f 321 332 1 <module>
-336 5 import threading
-g 401
-402 5 import threading
+210 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
+240 44 bad.append("typed")
+244 45 if o.next.v not in range(4):
+250 46 bad.append("next")
+252 47 Node.count = k
+256 48 if o.count not in range(4):
+263 49 bad.append("count")
+f 44 266 21 work
+269 52 def main():
+274 53 o = Node(0)
+280 54 bad = []
+281 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
+300 56 for t in ts:
+302 57 t.start()
+304 58 for t in ts:
+306 59 t.join()
+309 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 270 316 52 main
+319 5 import threading
+325 0 
+327 9 count = 0
+330 63 main()
+f 320 331 1 <module>
+335 5 import threading
+g 390
+391 5 import threading

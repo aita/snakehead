@@ -74,7 +74,8 @@ void Box::snk_h_set_level(Any value)
     }
     static constexpr py::Function fn_{"level", snk_file_, 18};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(this, value, (Any) aug_item21_8);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, value, (Any) aug_item21_8);
     // L19: if value == "bad":
     //          raise ValueError("no such level")
     bool tmp_1 = py::dyn::eq(value, py::box(str("bad")));  SNK_CHECK_GC(19);
@@ -100,8 +101,9 @@ SNK_SMALL Any Box::fixed()
 // L31: def level(self) -> str | None:
 SNK_SMALL Any Loud::level()
 {
-    SNK_DEF("level", 31, Any);  SNK_ROOTS(this);
+    SNK_DEF("level", 31, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L32: return "loud " + str(self._level)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->_level));
             SNK_CHECK(32); SNK_GC_WITH(tmp_1);
@@ -136,6 +138,7 @@ SNK_SMALL void Loud::snk_h_set_level(Any value)
     static constexpr py::Function fn_{"level", snk_file_, 35};
     SNK_FRAME(void);
     SNK_ENTER();
+    const py::call_level level_;
     Any aug_item36_8 = this->stores;  SNK_ROOTS(this, value, aug_item36_8);
     aug_item36_8 = py::dyn::iadd(aug_item36_8, py::box(Int(10)));
             SNK_KEEP(aug_item36_8); SNK_CHECK_GC(36);

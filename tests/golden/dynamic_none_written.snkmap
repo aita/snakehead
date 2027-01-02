@@ -2,112 +2,125 @@ snakehead-sourcemap 1
 file dynamic_none_written.cppm dynamic_none_written.py
 52 8 class P:
 64 24 class Node:
-106 63 tried(lambda: n.v + 1)
-130 64 tried(lambda: n.f(1))
-154 65 tried(lambda: len(n.name))
-178 66 tried(lambda: f())
-202 67 tried(lambda: f(None, None, None))
-226 68 tried(lambda: f(P(1), s=None))
-250 69 tried(lambda: g(None))
-274 70 tried(lambda: many(None, P(1), None, a=None))
-298 71 tried(lambda: Node.make())
-306 72 tried(lambda: Node.make(None, flag=None))
+101 63 tried(lambda: n.v + 1)
+125 64 tried(lambda: n.f(1))
+133 65 tried(lambda: len(n.name))
+141 66 tried(lambda: f())
+165 67 tried(lambda: f(None, None, None))
+189 68 tried(lambda: f(P(1), s=None))
+213 69 tried(lambda: g(None))
+221 70 tried(lambda: many(None, P(1), None, a=None))
+245 71 tried(lambda: Node.make())
+253 72 tried(lambda: Node.make(None, flag=None))
 file dynamic_none_written.impl.cpp dynamic_none_written.py
 29 9 def __init__(self, n: int) -> None:
 31 10 self.n = n
 35 25 def __init__(self, v: int = None, next: Node = None, name: str = None) -> None:
-37 26 self.v = v
-38 27 self.next = next
-39 28 self.name: str = None
-40 29 self.kids: list[Node] = None
-41 30 self.f: Callable[[int], int] = None
-45 32 def set(self, p: Node) -> None:
-47 33 self.next = p
-51 36 def make(k: float = None, *, flag: bool = None) -> Node:
-55 37 print(k, flag)
-57 38 return None
-f 52 58 36 make
-61 13 def num(i: int) -> int | None:
-63 14 return i if i > 0 else None
-67 17 def tried(f: Callable[[], object]) -> None:
-71 18 try:
-73 19 print("gives", f())
-l 72 75
-77 21 print(type(e).__name__, e)
-l 76 79
-f 68 80 17 tried
-83 41 def f(p: P = None, n: int = None, s: str = "a") -> bool:
-87 42 print(p is None, n, s)
-89 43 return p is None
-f 84 90 41 f
-93 46 def g(p: P) -> int:
-98 47 return p.n
-f 94 100 46 g
-103 50 def many(*ps: P, **kw: int) -> int:
-107 51 print(kw)
-109 52 return len([p for p in ps if p is None])
-f 104 116 50 many
-118 63 tried(lambda: n.v + 1)
-f 119 126 63 <lambda>
-f 129 136 63 <lambda>
-f 139 146 63 <lambda>
-148 64 tried(lambda: n.f(1))
-f 149 158 64 <lambda>
-f 161 170 64 <lambda>
-f 173 182 64 <lambda>
-184 65 tried(lambda: len(n.name))
-f 185 192 65 <lambda>
-f 195 202 65 <lambda>
-f 205 212 65 <lambda>
-214 66 tried(lambda: f())
-f 215 222 66 <lambda>
-f 225 232 66 <lambda>
-f 235 242 66 <lambda>
-244 67 tried(lambda: f(None, None, None))
-f 245 252 67 <lambda>
-f 255 262 67 <lambda>
-f 265 272 67 <lambda>
-274 68 tried(lambda: f(P(1), s=None))
-f 275 283 68 <lambda>
-f 286 294 68 <lambda>
-f 297 305 68 <lambda>
-307 69 tried(lambda: g(None))
-f 308 314 69 <lambda>
-f 317 323 69 <lambda>
-f 326 332 69 <lambda>
-334 70 tried(lambda: many(None, P(1), None, a=None))
-f 335 344 70 <lambda>
-f 347 356 70 <lambda>
-f 359 368 70 <lambda>
-370 71 tried(lambda: Node.make())
-f 371 378 71 <lambda>
-380 72 tried(lambda: Node.make(None, flag=None))
-f 381 388 72 <lambda>
-391 55 n = Node()
-400 56 print(n.v, n.next, n.name, n.kids, n.f is None)
-411 57 n.set(Node(1))
-413 58 n.set(None)
-414 59 n.next = Node(2)
-416 60 n.next = None
-417 61 n.kids = [Node(3), None]
-422 62 print(n.next, len(n.kids), n.kids[1])
-431 63 tried(lambda: n.v + 1)
-432 64 tried(lambda: n.f(1))
-433 65 tried(lambda: len(n.name))
-434 66 tried(lambda: f())
-435 67 tried(lambda: f(None, None, None))
-436 68 tried(lambda: f(P(1), s=None))
-437 69 tried(lambda: g(None))
+40 26 self.v = v
+42 27 self.next = next
+44 28 self.name: str = None
+45 29 self.kids: list[Node] = None
+46 30 self.f: Callable[[int], int] = None
+f 36 47 25 __init__
+50 32 def set(self, p: Node) -> None:
+52 33 self.next = p
+56 36 def make(k: float = None, *, flag: bool = None) -> Node:
+60 37 print(k, flag)
+61 38 return None
+f 57 62 36 make
+65 17 def tried(f: Callable[[], object]) -> None:
+70 18 try:
+72 19 print("gives", f())
+l 71 74
+76 21 print(type(e).__name__, e)
+l 75 78
+f 66 79 17 tried
+82 41 def f(p: P = None, n: int = None, s: str = "a") -> bool:
+86 42 print(p is None, n, s)
+88 43 return p is None
+f 83 89 41 f
+92 46 def g(p: P) -> int:
+112 47 return p.n
+f 93 115 46 g
+118 50 def many(*ps: P, **kw: int) -> int:
+123 51 print(kw)
+125 52 return len([p for p in ps if p is None])
+f 119 132 50 many
+134 63 tried(lambda: n.v + 1)
+f 135 142 63 <lambda>
+f 145 152 63 <lambda>
+f 155 162 63 <lambda>
+164 64 tried(lambda: n.f(1))
+f 165 173 64 <lambda>
+175 65 tried(lambda: len(n.name))
+f 176 183 65 <lambda>
+185 66 tried(lambda: f())
+f 186 193 66 <lambda>
+f 196 203 66 <lambda>
+f 206 213 66 <lambda>
+215 67 tried(lambda: f(None, None, None))
+f 216 223 67 <lambda>
+f 226 233 67 <lambda>
+f 236 243 67 <lambda>
+245 68 tried(lambda: f(P(1), s=None))
+f 246 254 68 <lambda>
+f 257 265 68 <lambda>
+f 268 276 68 <lambda>
+278 69 tried(lambda: g(None))
+f 279 285 69 <lambda>
+287 70 tried(lambda: many(None, P(1), None, a=None))
+f 288 296 70 <lambda>
+f 299 307 70 <lambda>
+f 310 318 70 <lambda>
+320 71 tried(lambda: Node.make())
+f 321 327 71 <lambda>
+329 72 tried(lambda: Node.make(None, flag=None))
+f 330 336 72 <lambda>
+339 55 n = Node()
+354 56 print(n.v, n.next, n.name, n.kids, n.f is None)
+364 57 n.set(Node(1))
+367 58 n.set(None)
+369 59 n.next = Node(2)
+372 60 n.next = None
+374 61 n.kids = [Node(3), None]
+379 62 print(n.next, len(n.kids), n.kids[1])
+389 63 tried(lambda: n.v + 1)
+g 392
+393 63 tried(lambda: n.v + 1)
+396 64 tried(lambda: n.f(1))
+g 399
+400 64 tried(lambda: n.f(1))
+403 65 tried(lambda: len(n.name))
+g 406
+407 65 tried(lambda: len(n.name))
+410 66 tried(lambda: f())
+g 413
+414 66 tried(lambda: f())
+417 67 tried(lambda: f(None, None, None))
+g 420
+421 67 tried(lambda: f(None, None, None))
+424 68 tried(lambda: f(P(1), s=None))
+g 427
+428 68 tried(lambda: f(P(1), s=None))
+431 69 tried(lambda: g(None))
+g 434
+435 69 tried(lambda: g(None))
 438 70 tried(lambda: many(None, P(1), None, a=None))
-439 71 tried(lambda: Node.make())
-440 72 tried(lambda: Node.make(None, flag=None))
-f 392 442 1 <module>
-446 55 n = Node()
-g 558
-559 55 n = Node()
-g 606
-607 55 n = Node()
-g 617
-618 55 n = Node()
-g 621
-622 55 n = Node()
+g 441
+442 70 tried(lambda: many(None, P(1), None, a=None))
+445 71 tried(lambda: Node.make())
+g 448
+449 71 tried(lambda: Node.make())
+452 72 tried(lambda: Node.make(None, flag=None))
+g 455
+456 72 tried(lambda: Node.make(None, flag=None))
+f 340 460 1 <module>
+464 55 n = Node()
+g 564
+565 55 n = Node()
+g 607
+608 55 n = Node()
+g 616
+617 55 n = Node()
+g 620
+621 55 n = Node()

@@ -17,138 +17,229 @@ import snakehead;
 namespace snk::dynamic_def_in_branches {
 
 namespace py = snakehead;
-using py::Int, py::fn, py::list, py::str;
+using py::Any, py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_def_in_branches.py";
 
-Int go_closure_2::operator()(Int n)
+Any snk_u_goZd2_closure_2::operator()(Any n)
 {
-    SNK_DEF_RECURSIVE("go", 8, Int);
+    SNK_DEF("go", 8, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) snk_u, (Any) tmp_2);
     // L9: return 0 if n == 0 else 1 + go(n - 1)
-    Int value_1;
-    if (n == 0) {
-        value_1 = Int(0);
-    } else {  SNK_ROOTS(n);
-        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(9); SNK_GC_WITH(result_1);
-        value_1 = 1 + result_1;
+    bool tmp_1 = py::dyn::eq(n, py::box(Int(0)));  SNK_CHECK_GC(9);
+    Any value_1;
+    if (tmp_1) {
+        value_1 = py::box(Int(0));  SNK_GC_WITH(value_1);
+    } else {
+        Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_2 = py::dyn::free(go->value, "go");  SNK_KEEP(tmp_2); SNK_CHECK(9);
+        Any tmp_3 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(9); SNK_GC_WITH(tmp_3);
+        Any tmp_4 = py::dyn::call(tmp_2, {tmp_3});  SNK_DROP(tmp_2); SNK_CHECK(9);
+        Any tmp_5 = py::dyn::add(snk_u, tmp_4);  SNK_CHECK(9);
+        value_1 = tmp_5;
     }
     return value_1;
 }
 
-Int go_closure_3::operator()(Int n)
+Any snk_u_goZd1_closure_3::operator()(Any n)
 {
-    SNK_DEF_RECURSIVE("go", 11, Int);
+    SNK_DEF("go", 11, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) snk_u, (Any) tmp_2);
     // L12: return 0 if n == 0 else 2 + go(n - 1)
-    Int value_1;
-    if (n == 0) {
-        value_1 = Int(0);
-    } else {  SNK_ROOTS(n);
-        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(12); SNK_GC_WITH(result_1);
-        value_1 = 2 + result_1;
+    bool tmp_1 = py::dyn::eq(n, py::box(Int(0)));  SNK_CHECK_GC(12);
+    Any value_1;
+    if (tmp_1) {
+        value_1 = py::box(Int(0));  SNK_GC_WITH(value_1);
+    } else {
+        Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_2 = py::dyn::free(go->value, "go");  SNK_KEEP(tmp_2); SNK_CHECK(12);
+        Any tmp_3 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(12); SNK_GC_WITH(tmp_3);
+        Any tmp_4 = py::dyn::call(tmp_2, {tmp_3});  SNK_DROP(tmp_2); SNK_CHECK(12);
+        Any tmp_5 = py::dyn::add(snk_u, tmp_4);  SNK_CHECK(12);
+        value_1 = tmp_5;
     }
     return value_1;
 }
 
 // L6: def pick(k: int) -> int:
-Int pick(std::int64_t k)
+Int pick(Int k)
 {
     SNK_DEF("pick", 6, Int);
 
-    py::Cell<fn<Int(Int)>>* go = py::make<py::Cell<fn<Int(Int)>>>();
+    const py::call_level level_;
+    py::Cell<Any>* go = py::make<py::Cell<Any>>();
+    go->value = py::stored<Any>(go, py::dyn::unbound());
+    Any f = py::dyn::unbound();
+            SNK_ROOTS(k, go, f, (fn<Any(Any)>) snk_u_goZd2, (fn<Any(Any)>) snk_u_goZd1,
+                    (Any) tmp_3);
     if (k > 1) {
-        go->value = py::stored<fn<Int(Int)>>(go, go_closure_2{go});
+        fn<Any(Any)> snk_u_goZd2 = snk_u_goZd2_closure_2{go};  SNK_KEEP(snk_u_goZd2);
+        // L9:
+        Any tmp_1 = py::dyn::function(fn<Any(Any)>(snk_u_goZd2),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"pick.<locals>.go", ps, 1}; return &info;
+                }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_DROP(snk_u_goZd2); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
+        go->value = py::stored<Any>(go, tmp_1);  SNK_CHECK(9);
     } else {
-        go->value = py::stored<fn<Int(Int)>>(go, go_closure_3{go});
+        fn<Any(Any)> snk_u_goZd1 = snk_u_goZd1_closure_3{go};  SNK_KEEP(snk_u_goZd1);
+        // L12:
+        Any tmp_2 = py::dyn::function(fn<Any(Any)>(snk_u_goZd1),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"pick.<locals>.go", ps, 1}; return &info;
+                }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_DROP(snk_u_goZd1); SNK_CHECK(12); SNK_GC_WITH(tmp_2);
+        go->value = py::stored<Any>(go, tmp_2);  SNK_CHECK(12);
     }
-    fn<Int(Int)> f = go->value;  SNK_ROOTS(go, f, (Int) result_1);
+            SNK_DROP(k);
+    f = go->value;  SNK_KEEP(f);
     // L14: return go(3) + f(1)
-    Int result_1 = go->value(Int(3));  SNK_KEEP(result_1); SNK_DROP(go); SNK_CHECK(14);
-    Int result_2 = f(Int(1));  SNK_DROP(f); SNK_CHECK(14); SNK_GC_WITH(result_2);
-    return result_1 + result_2;
+    Any tmp_3 = py::dyn::call(go->value, {py::box(Int(3))});
+            SNK_KEEP(tmp_3); SNK_DROP(go); SNK_CHECK_GC(14);
+    Any tmp_4 = py::dyn::call(f, {py::box(Int(1))});
+            SNK_DROP(f); SNK_CHECK(14); SNK_GC_WITH(tmp_4);
+    Any tmp_5 = py::dyn::add(tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(14);
+    Int tmp_6 = py::unbox_int(tmp_5, nullptr);  SNK_CHECK(14); SNK_GC_WITH(tmp_6);
+    return tmp_6;
 }
 
-Int h_closure_4::operator()(Int n)
+Int snk_u_hZd2_closure_4::operator()(Int n)
 {
     return n + i->value;
 }
 
-Int h_closure_5::operator()(Int n)
+Int snk_u_hZd1_closure_5::operator()(Int n)
 {
     return n * 100;
 }
 
 // L17: def loop(k: int) -> list[int]:
-list<Int> loop(std::int64_t k)
+list<Int> loop(Int k)
 {
     SNK_DEF("loop", 17, list<Int>);
 
     list<Int> out_ = list<Int>::to_fill();
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
     list<fn<Int(Int)>> fs = list<fn<Int(Int)>>::to_fill();
-            SNK_ROOTS(out_, i, fs, (fn<Int(Int)>) h, (list<Int>) comp, (fn<Int(Int)>) f);
-    for (std::int64_t i_value = 0; i_value < k; ) {  SNK_GC_POLL(20);
-        const std::int64_t i_value_end_1 = py::range_block_end(i_value, k, 1);
-        for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
-            i->value = py::stored<Int>(i, i_value);
-            fn<Int(Int)> h;
+    // L20: for i in range(k):
+    //          if i % 2:
+    //              def h(n: int) -> int:
+    //                  return n + i
+    //          else:
+    //              def h(n: int) -> int:
+    //                  return n * 100
+    //          out.append(h(1))
+    //          fs.append(h)
+    Int i_value_from_1 = Int(0);
+    Int i_value_to_1 = k;
+    std::int64_t i_value_a_1 = 0;
+    std::int64_t i_value_b_1 = 0;
+    bool i_value_cut_1 = false;
+    py::range_bounds(i_value_from_1, i_value_to_1, 1, i_value_a_1, i_value_b_1, nullptr,
+            &i_value_cut_1);
+            SNK_ROOTS(k, out_, i, fs, i_value_from_1, i_value_to_1,
+                    (py::RangeLoop<true>) i_value_range_1, (Int) i_value_big_1, (fn<Int(Int)>) h,
+                    (list<Int>) comp, (fn<Int(Int)>) f);
+    if (i_value_cut_1) {
+        py::RangeLoop<true> i_value_range_1 = py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
+                SNK_KEEP(i_value_range_1); SNK_GC();
+        Int i_value_big_1;  SNK_KEEP(i_value_big_1);
+        for (; i_value_range_1.next(i_value_big_1); ) {
+                    SNK_KEEP(i_value_big_1); SNK_KEEP_MOVED(i_value_range_1); SNK_GC_POLL(20);
+            i->value = py::stored<Int>(i, i_value_big_1);
+            fn<Int(Int)> h;  SNK_KEEP(h);
             if (static_cast<std::int64_t>(i->value.low_bits() & 1ULL) != 0) {
-                h = h_closure_4{i};  SNK_KEEP(h);
+                fn<Int(Int)> snk_u_hZd2 = snk_u_hZd2_closure_4{i};
+                h = snk_u_hZd2;  SNK_KEEP(h);
             } else {
-                h = h_closure_5{};  SNK_KEEP(h);
+                fn<Int(Int)> snk_u_hZd1 = fn<Int(Int)>::anew(snk_u_hZd1_closure_5{});
+                h = snk_u_hZd1;  SNK_KEEP(h);
             }
             // L27: out.append(h(1))
             Int result_1 = h(Int(1));  SNK_CHECK(27);
             out_.append(result_1);
             fs.append(h);  SNK_DROP(h); SNK_CHECK(28);
         }
+                SNK_GC();
+    } else {
+        for (std::int64_t i_value = i_value_a_1; i_value < i_value_b_1; ) {  SNK_GC_POLL(20);
+            const std::int64_t i_value_end_1 = py::range_block_end(i_value, i_value_b_1, 1);
+            for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
+                i->value = py::stored<Int>(i, i_value);
+                fn<Int(Int)> h;  SNK_KEEP(h);
+                if (static_cast<std::int64_t>(i->value.low_bits() & 1ULL) != 0) {
+                    fn<Int(Int)> snk_u_hZd2 = snk_u_hZd2_closure_4{i};
+                    h = snk_u_hZd2;  SNK_KEEP(h);
+                } else {
+                    fn<Int(Int)> snk_u_hZd1 = fn<Int(Int)>::anew(snk_u_hZd1_closure_5{});
+                    h = snk_u_hZd1;  SNK_KEEP(h);
+                }
+                // L27: out.append(h(1))
+                Int result_2 = h(Int(1));  SNK_CHECK(27);
+                out_.append(result_2);
+                fs.append(h);  SNK_DROP(h); SNK_CHECK(28);
+            }
+        }
     }
-            SNK_DROP(i);
+            SNK_DROP(i, k);
     // L29: return out + [f(1) for f in fs]
     list<Int> comp = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp);
     for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(29);
-        Int result_2 = f(Int(1));  SNK_CHECK(29);
-        comp.append(result_2);
+        Int result_3 = f(Int(1));  SNK_CHECK(29);
+        comp.append(result_3);
     }
     return out_ + comp;
 }
 
-Int w_closure_6::operator()(Int n)
+Int snk_u_wZd2_closure_6::operator()(Int n)
 {
     return n;
 }
 
-Int w_closure_7::operator()(Int n)
+Int snk_u_wZd1_closure_7::operator()(Int n)
 {
     return -n;
 }
 
 // L32: def signed(k):
-std::pair<Int, fn<Int(Int)>> signed_(std::int64_t k)
+std::pair<Int, fn<Int(Int)>> signed_(Int k)
 {
     SNK_DEF("signed", 32, std::pair<Int, fn<Int(Int)>>);
 
-    fn<Int(Int)> w;
+    fn<Int(Int)> w;  SNK_ROOTS(k, w);
     if (k != 0) {
-        w = w_closure_6{};
+        fn<Int(Int)> snk_u_wZd2 = fn<Int(Int)>::anew(snk_u_wZd2_closure_6{});
+                SNK_GC_WITH(snk_u_wZd2);
+        w = snk_u_wZd2;  SNK_KEEP(w);
     } else {
-        w = w_closure_7{};
+        fn<Int(Int)> snk_u_wZd1 = fn<Int(Int)>::anew(snk_u_wZd1_closure_7{});
+                SNK_GC_WITH(snk_u_wZd1);
+        w = snk_u_wZd1;  SNK_KEEP(w);
     }
-            SNK_ROOTS(w);
+            SNK_DROP(k);
     // L39: return w(2), w
     Int result_1 = w(Int(2));  SNK_CHECK(39); SNK_GC_WITH(result_1);
     return {result_1, w};
 }
 
-str top_closure_0::operator()(Int a)
+Any snk_u_topZd2_closure_0::operator()(Any a)
 {
-    return "many";
+    SNK_DEF("top", 43, Any);
+
+    return py::box(str("many"));
 }
 
-str top_closure_1::operator()(Int a)
+Any snk_u_topZd1_closure_1::operator()(Any a)
 {
-    return "few";
+    SNK_DEF("top", 46, Any);
+
+    return py::box(str("few"));
 }
 
 // dynamic_def_in_branches.py's top, which the initialisation runs.
@@ -156,27 +247,63 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    if (py::len(py::sys::argv) > 5) {
-        dynamic_def_in_branches::top = py::stored_global<fn<str(Int)>>(top_closure_0{});
-    } else {
-        dynamic_def_in_branches::top = py::stored_global<fn<str(Int)>>(top_closure_1{});
-    }
-            SNK_ROOTS((Int) pick_1, (Int) pick_2, (list<Int>) loop_1, (Int) snk_u,
-                    (std::pair<Int, fn<Int(Int)>>) signed_2, (Int) result_1);
-    // L49: print(pick(1), pick(2), loop(4), signed(1)[0], signed(0)[1](7), top(1))
+    const py::call_level level_;
+    dynamic_def_in_branches::top = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((fn<Any(Any)>) top2_1, (fn<Any(Any)>) top1_1, (Int) held49, (Int) held49_2,
+                    (list<Int>) held49_3, (Int) held49_4, (std::pair<Int, fn<Int(Int)>>) signed_2,
+                    (Int) held49_5, (Any) held49_6);
 
-    Int pick_1 = dynamic_def_in_branches::pick(1);  SNK_KEEP(pick_1); SNK_CHECK(49);
-    Int pick_2 = dynamic_def_in_branches::pick(2);  SNK_KEEP(pick_2); SNK_CHECK(49);
-    list<Int> loop_1 = dynamic_def_in_branches::loop(4);  SNK_KEEP(loop_1); SNK_CHECK(49);
+    if (py::len(py::sys::argv) > 5) {
+        dynamic_def_in_branches::snk_u_topZd2 =
+                py::stored_global<fn<Any(Any)>>(fn<Any(Any)>::anew(snk_u_topZd2_closure_0{}));
+                SNK_GC();
+        dynamic_def_in_branches::snk_h_set_topZd2 = true;
+        // L44:
+        fn<Any(Any)> top2_1 = dynamic_def_in_branches::snk_u_topZd2;  SNK_KEEP(top2_1);
+        Any tmp_1 = py::dyn::function(fn<Any(Any)>(top2_1),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"a", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"top", ps, 1}; return &info; }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_DROP(top2_1); SNK_CHECK(44); SNK_GC_WITH(tmp_1);
+        dynamic_def_in_branches::top = py::stored_global<Any>(tmp_1);  SNK_CHECK(44);
+    } else {
+        dynamic_def_in_branches::snk_u_topZd1 =
+                py::stored_global<fn<Any(Any)>>(fn<Any(Any)>::anew(snk_u_topZd1_closure_1{}));
+                SNK_GC();
+        dynamic_def_in_branches::snk_h_set_topZd1 = true;
+        // L47:
+        fn<Any(Any)> top1_1 = dynamic_def_in_branches::snk_u_topZd1;  SNK_KEEP(top1_1);
+        Any tmp_2 = py::dyn::function(fn<Any(Any)>(top1_1),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"a", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"top", ps, 1}; return &info; }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_DROP(top1_1); SNK_CHECK(47); SNK_GC_WITH(tmp_2);
+        dynamic_def_in_branches::top = py::stored_global<Any>(tmp_2);  SNK_CHECK(47);
+    }
+
+    // L49: print(pick(1), pick(2), loop(4), signed(1)[0], signed(0)[1](7), top(1))
+    Int held49 = dynamic_def_in_branches::pick(1);  SNK_KEEP(held49); SNK_CHECK(49);
+
+    Int held49_2 = dynamic_def_in_branches::pick(2);  SNK_KEEP(held49_2); SNK_CHECK(49);
+
+    list<Int> held49_3 = dynamic_def_in_branches::loop(4);  SNK_KEEP(held49_3); SNK_CHECK(49);
+
     std::pair<Int, fn<Int(Int)>> signed_1 = dynamic_def_in_branches::signed_(1);  SNK_CHECK(49);
-    Int snk_u = std::get<0>(signed_1);  SNK_KEEP(snk_u);
+    Int held49_4 = std::get<0>(signed_1);  SNK_KEEP(held49_4);
+
     std::pair<Int, fn<Int(Int)>> signed_2 = dynamic_def_in_branches::signed_(0);
             SNK_KEEP(signed_2); SNK_CHECK(49);
     Int result_1 = std::get<1>(signed_2)(Int(7));
-            SNK_KEEP(result_1); SNK_DROP(signed_2); SNK_CHECK_GC(49);
-    str snk_u_1 = dynamic_def_in_branches::top(Int(1));
-    py::print(pick_1, pick_2, loop_1, snk_u, result_1, snk_u_1);
-            SNK_DROP(loop_1); SNK_CHECK_GC(49);
+            SNK_DROP(signed_2); SNK_CHECK(49); SNK_GC_WITH(result_1);
+    Int held49_5 = result_1;  SNK_KEEP(held49_5);
+
+    Any held49_6 = py::dyn::call(dynamic_def_in_branches::top, {py::box(Int(1))});
+            SNK_KEEP(held49_6); SNK_CHECK_GC(49);
+
+    py::print_in_turn(held49, held49_2, held49_3, held49_4, held49_5, held49_6);
+            SNK_DROP(held49_3, held49_6); SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (dynamic_def_in_branches.py's top): it runs once, at the first import
@@ -199,39 +326,39 @@ void snk_h_init()
     }
 }
 
-// L42: if len(sys.argv) > 5:
+// L0: import sys def pick(k: int) -> int:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_def_in_branches::snk_h_init();  SNK_CHECK(42);
+    dynamic_def_in_branches::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void go_closure_2::trace_fields(py::Tracer& t) const
+void snk_u_goZd2_closure_2::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->go);
 }
 
-void go_closure_3::trace_fields(py::Tracer& t) const
+void snk_u_goZd1_closure_3::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->go);
 }
 
-void h_closure_4::trace_fields(py::Tracer& t) const
+void snk_u_hZd2_closure_4::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->i);
 }
 
-void h_closure_5::trace_fields(py::Tracer&) const {}
+void snk_u_hZd1_closure_5::trace_fields(py::Tracer&) const {}
 
-void w_closure_6::trace_fields(py::Tracer&) const {}
+void snk_u_wZd2_closure_6::trace_fields(py::Tracer&) const {}
 
-void w_closure_7::trace_fields(py::Tracer&) const {}
+void snk_u_wZd1_closure_7::trace_fields(py::Tracer&) const {}
 
-void top_closure_0::trace_fields(py::Tracer&) const {}
+void snk_u_topZd2_closure_0::trace_fields(py::Tracer&) const {}
 
-void top_closure_1::trace_fields(py::Tracer&) const {}
+void snk_u_topZd1_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_def_in_branches

@@ -38,7 +38,7 @@ COMPLEX = {"builtins_more.py", "features_operators.py", "float_pow_last_digit.py
 OWN_MODULES = {"std_colorsys.py", "std_random.py"}
 # (written in another way that does the same: a class again for each kind of contents (docs/design/flow-types.md, section 20), a default that is
 # a constant's name as its value, `except*` by a list of classes)
-REWRITTEN = {"exception_groups.py", "fields_and_defaults.py", "protocol_property.py"}
+REWRITTEN = {"exception_groups.py", "fields_and_defaults.py"}
 # (the name of a type alias is a value too, as in CPython; cast() says nothing of a value)
 TYPES_AS_VALUES = {"features_match_aliases.py", "features_structural.py", "type_statement.py", "typing_cast.py"}
 # (a number that the library gives typed code as a float, and a module in python mode as it was given)

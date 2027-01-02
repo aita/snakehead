@@ -26,9 +26,9 @@ namespace snk::dynamic_flow_wider {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::FileNotFoundError, py::Generator, py::Int,
-        py::KeyError, py::LookupError, py::OSError, py::Object, py::Optional, py::StopIteration,
-        py::TypeError, py::ValueError, py::bytearray, py::bytes, py::fn, py::list, py::str,
-        py::tuple_of;
+        py::Iterator, py::KeyError, py::LookupError, py::OSError, py::Object, py::Optional,
+        py::StopIteration, py::TypeError, py::ValueError, py::bytearray, py::bytes, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_flow_wider.py";
 

@@ -31,8 +31,9 @@ constexpr const char* snk_file_ = "dyn_typed_sets.py";
 void Shop::init_()
 {
     SNK_DEF("__init__", 11, void);
-    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L12: self.tags: set[str] = {"t"}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(str("t"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
@@ -55,24 +56,22 @@ void Shop::init_()
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(2)), py::box(Int(4))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "frozenset", {tmp_5});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK(16); SNK_GC_WITH(tmp_6);
     this->frozen = py::stored<Any>(this, tmp_6);
-    // L17: self.places: dict[tuple[int, int], str] = {(0, 1): "p", (1, 0): "q"}
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(1))}), py::box(str("p")),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))}), py::box(str("q"))});
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK(17); SNK_GC_WITH(tmp_7);
-    this->places = py::stored<Any>(this, tmp_7);
+    this->places = py::stored<dict<std::pair<Int, Int>, str>>(this,
+            dict<std::pair<Int, Int>, str>{{std::pair<Int, Int>{0, 1}, "p"},
+            {std::pair<Int, Int>{1, 0}, "q"}});
 }
 
 // L19: def seen(self) -> str:
 SNK_SMALL str Shop::seen()
 {
-    SNK_DEF("seen", 19, str);  SNK_ROOTS(this, (str) tmp_1);
+    SNK_DEF("seen", 19, str);
 
+    const py::call_level level_;  SNK_ROOTS(this, (str) tmp_1);
     // L20: return str(self.nums) + str(self.places)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->nums));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    str tmp_2 = py::dyn::as_str(py::dyn::str_text(this->places));  SNK_CHECK(20);
+    str tmp_2 = str(repr_text(this->places));  SNK_CHECK(20); SNK_GC_WITH(tmp_2);
     return tmp_1 + tmp_2;
 }
 
@@ -81,10 +80,10 @@ SNK_SMALL void Shop::grow()
 {
     SNK_DEF("grow", 22, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS(this);
     py::dyn::callmethod(site_add_1, this->nums, {py::box(Int(100))});  SNK_CHECK_GC(23);
-    py::dyn::setitem(this->places, py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(5))}),
-            py::box(str("g")));  SNK_CHECK_GC(24);
+    this->places.set(std::pair<Int, Int>{5, 5}, "g");
 }
 
 // L27: def result(f, *args):
@@ -205,8 +204,9 @@ SNK_SMALL Any merge(Any d, Any other)
 // L59: def order(s: set[int]) -> str:
 SNK_SMALL str order(Any s)
 {
-    SNK_DEF("order", 59, str);  SNK_ROOTS(s);
+    SNK_DEF("order", 59, str);
 
+    const py::call_level level_;  SNK_ROOTS(s);
     // L60: return str(s)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(s));  SNK_CHECK(60);
     return tmp_1;
@@ -217,6 +217,7 @@ void grow(Any s, Int n)
 {
     SNK_DEF("grow", 63, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};
@@ -337,7 +338,6 @@ void main()
 
     const py::call_level level_;
     py::stack<Shop> shop_obj;
-    static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
     Any own = py::dyn::unbound();
     Any held = py::dyn::unbound();
@@ -348,10 +348,10 @@ void main()
                     (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
                     (Shop*) shop_1, (Any) tmp_14, (Any) tmp_15, (str) result_2, (str) one,
                     (str) result_3, (str) two, (str) snk_u, (str) tmp_18, (str) seen_1, (Any) s,
-                    (Any) places, (Any) held109_2, (Int) held109_3, (Any) held109_5, (Any) tmp_20,
-                    (Any) held109_7, (str) held109_8, (str) seen_2, (str) corner_1, (str) order_1,
-                    (str) tmp_22, (str) order_2, (Any) tmp_23, (Int) tmp_24, (str) order_3,
-                    (str) tmp_26);
+                    (dict<std::pair<Int, Int>, str>) places, (str) item_1, (Int) snk_u_2,
+                    (list<std::pair<Int, Int>>) snk_u_4, (str) tmp_21, (str) seen_2, (str) seen_3,
+                    (str) corner_1, (str) order_1, (str) tmp_22, (str) order_2, (Any) tmp_23,
+                    (Int) tmp_24, (str) order_3, (str) tmp_26);
     Shop* shop = py::init_rooted(shop_obj.make());  SNK_KEEP(shop); SNK_CHECK_GC(95);
     // L96: both("tags", shop.tags, {"t"}, SET)
     Any typed = shop->tags;  SNK_KEEP(typed);
@@ -442,36 +442,30 @@ void main()
         }
     }
     Any s = shop->nums;  SNK_KEEP(s);
-    Any places = shop->places;  SNK_KEEP(places);
+    dict<std::pair<Int, Int>, str> places = shop->places;  SNK_KEEP(places);
     shop->grow();  SNK_CHECK(108);
     // L109: print(100 in s, places[(5, 5)], len(places), (0, 1) in places, list(places), {**places}
     //         == places, places.pop((0, 1)), shop.seen())
-    bool held109 = py::dyn::is_in(py::box(Int(100)), s);  SNK_CHECK_GC(109);
-    Any held109_2 = py::dyn::getitem(places,
-            py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(5))}));
-            SNK_KEEP(held109_2); SNK_CHECK_GC(109);
-    Int held109_3 = py::dyn::len(places);  SNK_KEEP(held109_3); SNK_CHECK(109);
-    bool held109_4 = py::dyn::is_in(py::box(std::pair<Int, Int>{0, 1}), places);  SNK_CHECK_GC(109);
-    Any held109_5 = py::dyn::run(py::dyn::Op(49), "list", {places});
-            SNK_KEEP(held109_5); SNK_CHECK_GC(109);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict*1", {places});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(109);
-    bool held109_6 = py::dyn::eq(tmp_20, places);  SNK_CHECK(109);
-    Any held109_7 = py::dyn::callmethod(site_pop_1, places,
-            {py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(1))})});
-            SNK_KEEP(held109_7); SNK_CHECK_GC(109);
-    str held109_8 = shop->seen();  SNK_KEEP(held109_8); SNK_CHECK(109);
-    py::print_in_turn(held109, held109_2, held109_3, held109_4, held109_5, held109_6, held109_7,
-            held109_8);  SNK_CHECK_GC(109);
-    py::dyn::setitem(places, py::box(std::pair<Any, Any>{py::box(Int(7)), py::box(Int(7))}),
-            py::box(str("n")));  SNK_CHECK_GC(110);
+    bool tmp_20 = py::dyn::is_in(py::box(Int(100)), s);  SNK_CHECK_GC(109);
+    str item_1{};
+    SNK_REQUIRE(places.item(std::pair<Int, Int>{5, 5}, item_1), 109);  SNK_KEEP(item_1);
+    Int snk_u_2 = py::len(places);  SNK_KEEP(snk_u_2);
+    bool snk_u_3 = places.contains(std::pair<Int, Int>{0, 1});
+    list<std::pair<Int, Int>> snk_u_4 = places.keys_view().list();  SNK_KEEP(snk_u_4); SNK_GC();
+    bool snk_u_5 = py::py_eq(py::dict_merged(dict<std::pair<Int, Int>, str>(), places.copy()),
+            places);  SNK_GC();
+    str tmp_21 = places.pop(std::pair<Int, Int>{0, 1});  SNK_KEEP(tmp_21); SNK_CHECK_GC(109);
+    str seen_2 = shop->seen();  SNK_KEEP(seen_2); SNK_CHECK(109);
+    py::print(tmp_20, item_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_21, seen_2);
+            SNK_CHECK_GC(109);
+    places.set(std::pair<Int, Int>{7, 7}, "n");
     // L111: print(shop.places is places, shop.seen(), corner({(0, 0): "o"}))
-    bool tmp_21 = py::dyn::is_same(shop->places, places);  SNK_CHECK_GC(111);
-    str seen_2 = shop->seen();  SNK_KEEP(seen_2); SNK_CHECK(111);
+    bool snk_u_6 = py::same_object(shop->places, places);
+    str seen_3 = shop->seen();  SNK_KEEP(seen_3); SNK_CHECK(111);
     str corner_1 = dyn_typed_sets::corner(
             dict<std::pair<Int, Int>, str>{{std::pair<Int, Int>{0, 0}, "o"}});
             SNK_KEEP(corner_1); SNK_CHECK(111);
-    py::print(tmp_21, seen_2, corner_1);  SNK_CHECK_GC(111);
+    py::print(snk_u_6, seen_3, corner_1);  SNK_CHECK_GC(111);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(33)), py::box(Int(1)), py::box(Int(9)), py::box(Int(17)),
             py::box(Int(65))});  SNK_KEEP(s); SNK_CHECK_GC(112);
@@ -484,11 +478,11 @@ void main()
     dyn_typed_sets::grow(s, 3);  SNK_CHECK(115);
     // L116: print(sorted(s), len(s), 14 in s, order(s) == str(s))
     Any tmp_23 = py::dyn::run(py::dyn::Op(49), "sorted", {s});
-            SNK_KEEP(tmp_23); SNK_DROP(corner_1, held, order_1, order_2, own, places, seen_2, shop);
-            SNK_DROP(held109_7, held109_8, held109_2, held109_5, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_2, tmp_20, tmp_22, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9, typed, typed_1, typed_2, typed_3, typed_4);
-            SNK_CHECK_GC(116);
+            SNK_KEEP(tmp_23);
+            SNK_DROP(corner_1, held, item_1, order_1, order_2, own, places, seen_2);
+            SNK_DROP(seen_3, shop, snk_u_4, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
+            SNK_DROP(tmp_2, tmp_21, tmp_22, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+            SNK_DROP(tmp_8, tmp_9, typed, typed_1, typed_2, typed_3, typed_4); SNK_CHECK_GC(116);
     Int tmp_24 = py::dyn::len(s);  SNK_KEEP(tmp_24); SNK_CHECK(116);
     bool tmp_25 = py::dyn::is_in(py::box(Int(14)), s);  SNK_CHECK_GC(116);
     str order_3 = dyn_typed_sets::order(s);  SNK_KEEP(order_3); SNK_CHECK(116);
@@ -2475,7 +2469,15 @@ static const py::dyn::Field snk_dyn_Shop_fields_[] = {
     py::dyn::any_field("pairs", [](Object* o) -> Any* { return &static_cast<Shop*>(o)->pairs; }),
     py::dyn::any_field("none", [](Object* o) -> Any* { return &static_cast<Shop*>(o)->none; }),
     py::dyn::any_field("frozen", [](Object* o) -> Any* { return &static_cast<Shop*>(o)->frozen; }),
-    py::dyn::any_field("places", [](Object* o) -> Any* { return &static_cast<Shop*>(o)->places; }),
+    {"places", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->places); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<std::pair<Int, Int>, str>(v, "dict[tuple[int, int], str]",
+        py::dyn::Given::Keep,
+        [](const Any& x) -> std::pair<Int, Int> {
+         return [](const Any& t) { return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, int]")); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->places = py::stored<dict<std::pair<Int, Int>, str>>(o, x); }},
 };
 static const py::dyn::Method snk_dyn_Shop_methods_[] = {
     {"__init__", nullptr, 0,

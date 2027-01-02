@@ -77,8 +77,9 @@ str Pair::str_()
 // L43: def first(self, other):
 SNK_SMALL Pair* Pair::first(Pair* other)
 {
-    SNK_DEF("first", 43, Pair*);  SNK_ROOTS(this, other);
+    SNK_DEF("first", 43, Pair*);
 
+    const py::call_level level_;  SNK_ROOTS(this, other);
     // L44: return self if self < other else other
     bool tmp_1 = py::dyn::lt(py::box(this), py::box(other));  SNK_CHECK_GC(44);
     return tmp_1 ? this : other;
@@ -89,6 +90,7 @@ bool Pair::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 39, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
@@ -135,6 +137,7 @@ bool Pair::snk_u_ZuZule_Zu(Any other)
 {
     SNK_DEF("__le__", 39, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
             SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
@@ -180,6 +183,7 @@ bool Pair::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 39, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
             SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
@@ -225,6 +229,7 @@ bool Pair::snk_u_ZuZuge_Zu(Any other)
 {
     SNK_DEF("__ge__", 39, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
             SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);

@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_callable_given;
@@ -16,7 +15,7 @@ import snakehead;
 namespace snk::dyn_callable_given {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dyn_callable_given
 
@@ -28,7 +27,7 @@ struct A : Object {
     static const py::Descriptor descriptor;
 
     // L46: def m(self, n: int) -> int:
-    SNK_SMALL Int m(Optional<Int> n);
+    SNK_SMALL Any m(Any n);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -60,19 +59,19 @@ inline Any m{};
 inline bool snk_h_set_m{};
 
 // L8: def twice(f: Callable[[int], int], x: int) -> int:
-Int twice(fn<Int(Int)> f, Int x);
+SNK_SMALL Any twice(Any f, Int x);
 
 // L12: def join(f: Callable[[str, float], str], xs: list[str]) -> str:
-str join(fn<str(str, double)> f, list<str> xs);
+str join(Any f, Any xs);
 
 // L16: def each(f: Callable[[int], None], n: int) -> None:
-SNK_SMALL void each(fn<void(Int)> f, Int n);
+SNK_SMALL void each(Any f, Int n);
 
 // L21: def maybe(f: Callable[[list[int]], int] | None) -> int:
-SNK_SMALL Int maybe(fn<Int(list<Int>)> f);
+SNK_SMALL Any maybe(Any f);
 
 // L25: def inc(n: int) -> int:
-SNK_SMALL Int inc(Optional<Int> n);
+SNK_SMALL Any inc(Any n);
 
 // L29: def add(n):
 SNK_SMALL Any add(Any n);
@@ -89,7 +88,7 @@ void fails(Any n);
 // L64: lambda n:
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
-    Int operator()(Int n);
+    Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
 };

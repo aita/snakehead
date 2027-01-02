@@ -5,29 +5,29 @@ class P: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def num(i: int) -> int | None: noalloc; escapes i
-def tried(f: Callable[[], Any]) -> None: may raise BaseException, UnicodeEncodeError, ValueError, RecursionError; may allocate
+def num(i: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
+def tried(f: Any) -> None: may raise ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes f
 class D: heap dataclass
-  field a: int | None
-  field b: str | None
-  field c: P | None
-  field e: list[int] | None
-  field g: int | None
-  dataclass eq repr; init(a: int | None = <int | None>, b: str | None = <str | None>, c: P | None = None, e: list[int] | None = <list[int] | None>, g: int | None = <int | None>)
+  field a: Any
+  field b: Any
+  field c: Any
+  field e: Any
+  field g: Any
+  dataclass eq repr; init(a: Any = call(None), b: Any = call(None), c: Any = call(None), e: Any = call(None), g: Any = call(3))
 class Base: heap
   def run(p: P | None) -> str: virtual; noalloc; overridden in dynamic_none_classes.Below
-  def get() -> int | None: noalloc
+  def get() -> int | None: virtual; noalloc; overridden in dynamic_none_classes.Below
 class Below(Base): heap
   def run(p: P | None) -> str: may raise RecursionError; may allocate
-  def get() -> int: noalloc
+  def get() -> int | None: noalloc
 class Prop: heap
   field _v: int | None
   def __init__() -> None: noalloc
   def v() -> int | None: noalloc
   def $set_v(v: int | None) -> None: noalloc; escapes v
 def outer(k: int | None) -> None: may raise ValueError, BaseException, RecursionError; may allocate; escapes k
-def cb(f: Callable[[int | None], int] | None) -> int: may raise BaseException, RecursionError; may allocate
-def one(i: int | None) -> int: noalloc; escapes i
+def cb(f: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f
+def one(i: Any) -> Any: may raise RecursionError; noalloc; escapes i
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 76b7af5f396bce5790e707ea260c3ea8
+cpp-interface 6642d45ce8e7b6e4ec18600e25b48dca

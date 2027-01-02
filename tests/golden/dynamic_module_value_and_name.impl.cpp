@@ -30,10 +30,10 @@ Any _snk_module_math(str n)
     SNK_DEF("_snk_module_math", 4, Any);
 
     const py::call_level level_;
-    ::snk::math::snk_h_init();  SNK_CHECK(4);
-    if (n == "sqrt") {  SNK_ROOTS(n);
+    ::snk::math::snk_h_init();  SNK_CHECK(4);  SNK_ROOTS(n);
+    ::snk::_dyn_math::snk_h_init();  SNK_CHECK_GC(4);
+    if (n == "sqrt") {
         // L10000001:
-
         Any tmp_1 =
                 py::dyn::module_function<py::dyn::FunctionTag<&dynamic_module_value_and_name::snk_h_called_sqrt_of_math>,
                 fn<Any(Any)>>(dynamic_module_value_and_name::snk_h_called_sqrt_of_math,
@@ -60,13 +60,12 @@ Any _snk_module_math(str n)
             n == "_floor" || n == "_frexp_exponent" || n == "_frexp_mantissa" || n == "_gcd2" ||
             n == "_ln" || n == "_log" || n == "_log10" || n == "_log2" || n == "_log_by" ||
             n == "_log_int" || n == "_modf_fraction" || n == "_modf_integer" || n == "_nextafter" ||
-            n == "_nextafter_steps" || n == "_trunc" || n == "_vector_norm") {  SNK_ROOTS(n);
+            n == "_nextafter_steps" || n == "_trunc" || n == "_vector_norm") {
         // L4: import json
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("a module that is a value does not give the name ", n,
                 ": it is private, a module, or nowhere written in the program"))), 4);
     }
-            SNK_ROOTS(n);
     // L4: import json
     SNK_RAISE(py::exception_with<AttributeError>(
             py::box(py::format("module 'math' has no attribute '", n, "'"))), 4);

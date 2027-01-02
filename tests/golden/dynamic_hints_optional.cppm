@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -19,18 +18,7 @@ import snakehead;
 namespace snk::dynamic_hints_optional {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::list, py::none, py::str;
-using py::operator*;
-
-}  // namespace snk::dynamic_hints_optional
-
-export namespace snk::dynamic_hints_optional {
-
-inline constexpr const char* snk_file_ = "dynamic_hints_optional.py";
-
-}  // namespace snk::dynamic_hints_optional
-
-namespace snk::dynamic_hints_optional {
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -64,108 +52,61 @@ export namespace snk::dynamic_hints_optional {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::int64_t n{};
+    Int n{};
 
     // L8: def __init__(self, n: int):
-    SNK_SMALL void init_(std::int64_t n);
+    SNK_SMALL void init_(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L39: class Vector[T]:
-template <class T>
 struct Vector : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<list<Optional<T>>> items{};
-    list<Optional<Int>> pairs =
-            snakehead::unfilled<snakehead::list<snakehead::Optional<snakehead::Int>>>();
+    Optional<list<Optional<Int>>> items{};
+    list<Any> pairs = py::unfilled<list<Any>>();
 
     // L40: def __init__(self, size: int = 0):
-    SNK_SMALL void init_(std::int64_t size = 0);
+    SNK_SMALL void init_(Int size = 0);
 
     // L44: def at(self, i: int) -> T | None:
-    SNK_SMALL Optional<T> at(std::int64_t i);
+    SNK_SMALL Optional<Int> at(Int i);
 
     // L47: def put(self, i: int, x: T) -> None:
-    SNK_SMALL void put(std::int64_t i, T x);
+    SNK_SMALL void put(Int i, Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L40: def __init__(self, size: int = 0):
-template <class T> SNK_SMALL void Vector<T>::init_(std::int64_t size)
-{
-    SNK_DEF("__init__", 40, void);
+// L39: class Vector[T]:
+struct snk_u_VectorZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<list<Optional<str>>> items{};
+    list<Any> pairs = py::unfilled<list<Any>>();
 
-    // L41: self.items: list[T | None] | None = None if size == 0 else [None] * size
-    Optional<list<Optional<T>>> value_1 = py::unset<Optional<list<Optional<T>>>>();
-    if (size == 0) {
-        value_1 = Optional<list<Optional<T>>>{py::nothing};
-    } else {
-        list<Optional<T>> value_2 = list<Optional<T>>::filled(size, py::none_of<T>());
-                SNK_CHECK(41); SNK_GC_WITH(this, value_2);
-        value_1 = Optional<list<Optional<T>>>{py::some, value_2};
-    }
-    this->items = py::stored<Optional<list<Optional<T>>>>(this, value_1);
-    // L42: self.pairs: list[int | None] = [None] * size * 2
-    list<Optional<Int>> value_3 = list<Optional<Int>>::filled(size, Optional<Int>{py::nothing});
-            SNK_CHECK(42); SNK_GC_WITH(this, value_3);
-    list<Optional<Int>> value_4 = value_3 * 2;  SNK_CHECK(42); SNK_GC_WITH(this, value_4);
-    this->pairs = py::stored<list<Optional<Int>>>(this, value_4);
-}
+    // L40: def __init__(self, size: int = 0):
+    SNK_SMALL void init_(Int size = 0);
 
-// L44: def at(self, i: int) -> T | None:
-template <class T> SNK_SMALL Optional<T> Vector<T>::at(std::int64_t i)
-{
-    SNK_DEF_LEAF("at", 44, Optional<T>);
+    // L44: def at(self, i: int) -> T | None:
+    SNK_SMALL void at(Any i);
 
-    // L45: return self.items[i]
-    SNK_REQUIRE(py::not_none_or(this->items, "'NoneType' object is not subscriptable"), 45);
-    Optional<T> item_1 = py::unfilled<Optional<T>>();
-    SNK_REQUIRE(py::not_none(this->items).item(i, item_1), 45);
-    return item_1;
-}
+    // L47: def put(self, i: int, x: T) -> None:
+    SNK_SMALL void put(Int i, str x);
 
-// L47: def put(self, i: int, x: T) -> None:
-template <class T> SNK_SMALL void Vector<T>::put(std::int64_t i, T x)
-{
-    SNK_DEF("put", 47, void);
-
-    if (this->items == none) {
-        // L49: self.items = [None] * max(i + 1, 4)
-        list<Optional<T>> value_1 = list<Optional<T>>::filled(py::max_of<Int>(i + 1, 4),
-                py::none_of<T>());  SNK_CHECK(49); SNK_GC_WITH(this, x, value_1);
-        this->items = py::stored<Optional<list<Optional<T>>>>(this,
-                Optional<list<Optional<T>>>{py::some, value_1});
-    }
-    // L50: self.items[i] = x
-    SNK_REQUIRE(py::holds_member<0>(this->items, "field 'items' of 'Vector'", "list",
-            "list|NoneType"), 50);
-    SNK_REQUIRE((*this->items).put(i, py::some_of<T>(x)), 50);
-}
-
-template <class T> void Vector<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->items);
-    py::trace(t, this->pairs);
-}
-
-template <class T> const py::GcType Vector<T>::gc_type{sizeof(Vector<T>),
-        &py::trace_object<Vector<T>>, nullptr, false, 0, &Vector<T>::descriptor};
-template <class T> const py::Descriptor Vector<T>::descriptor{"Vector", nullptr,
-        &Vector<T>::gc_type, "__main__", py::type_id("__main__", "Vector"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Vector<T>>};
+    void trace_fields(py::Tracer& t) const;
+};
 
 // L60: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::int64_t v{};
+    Int v{};
     py::member<Node> left{};
 
     // L61: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(std::int64_t v);
+    SNK_SMALL void init_(Int v);
 
     // L65: def succ(self) -> "Node | None":
     SNK_SMALL Node* succ();
@@ -174,206 +115,86 @@ struct Node : Object {
 };
 
 // L85: class GNode[K]:
-template <class K>
 struct GNode : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    K v{};
-    py::member<GNode<K>> left{};
+    Int v{};
+    py::member<GNode> left{};
 
     // L86: def __init__(self, v: K) -> None:
-    SNK_SMALL void init_(K v);
+    SNK_SMALL void init_(Int v);
 
     // L90: def succ(self) -> "GNode[K] | None":
-    SNK_SMALL GNode<K>* succ();
+    SNK_SMALL GNode* succ();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L86: def __init__(self, v: K) -> None:
-template <class K> SNK_SMALL void GNode<K>::init_(K v)
-{
-    this->v = py::stored<K>(this, v);
-    this->left = nullptr;
-}
-
-// L90: def succ(self) -> "GNode[K] | None":
-template <class K> SNK_SMALL GNode<K>* GNode<K>::succ()
-{
-    return this->left;
-}
-
-template <class K> void GNode<K>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->v);
-    py::trace(t, this->left);
-}
-
-template <class K> const py::GcType GNode<K>::gc_type{sizeof(GNode<K>), &py::trace_object<GNode<K>>,
-        nullptr, false, 0, &GNode<K>::descriptor};
-template <class K> const py::Descriptor GNode<K>::descriptor{"GNode", nullptr, &GNode<K>::gc_type,
-        "__main__", py::type_id("__main__", "GNode"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<GNode<K>>};
-
 // L94: class Walk[K]:
-template <class K>
 struct Walk : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
     // L95: def go(self, z: GNode[K], c: bool) -> K | None:
-    SNK_SMALL Optional<K> go(GNode<K>* z, bool c);
+    SNK_SMALL Optional<Int> go(GNode* z, bool c);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L95: def go(self, z: GNode[K], c: bool) -> K | None:
-template <class K> SNK_SMALL Optional<K> Walk<K>::go(GNode<K>* z, bool c)
-{
-    GNode<K>* y;
-    if (c) {
-        y = z;
-    } else {
-        y = z->succ();
-    }
-    if (y == none) {
-        return py::none_of<K>();
-    }
-    return py::some_of<K>(y->v);
-}
-
-template <class K> void Walk<K>::trace_fields(py::Tracer&) const {}
-
-template <class K> const py::GcType Walk<K>::gc_type{sizeof(Walk<K>), &py::trace_object<Walk<K>>,
-        nullptr, false, 0, &Walk<K>::descriptor};
-template <class K> const py::Descriptor Walk<K>::descriptor{"Walk", nullptr, &Walk<K>::gc_type,
-        "__main__", py::type_id("__main__", "Walk"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Walk<K>>};
-
 // L112: class Link[K, V]:
-template <class K, class V>
 struct Link : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    K key{};
-    V value{};
-    py::member<Link<K, V>> left{};
-    py::member<Link<K, V>> parent{};
+    Int key{};
+    str value{};
+    py::member<Link> left{};
+    py::member<Link> parent{};
 
     // L113: def __init__(self, key: K, value: V) -> None:
-    SNK_SMALL void init_(K key, V value);
+    SNK_SMALL void init_(Int key, str value);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L113: def __init__(self, key: K, value: V) -> None:
-template <class K, class V> SNK_SMALL void Link<K, V>::init_(K key, V value)
-{
-    this->key = py::stored<K>(this, key);
-    this->value = py::stored<V>(this, value);
-    this->left = nullptr;
-    this->parent = nullptr;
-}
-
-template <class K, class V> void Link<K, V>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->key);
-    py::trace(t, this->value);
-    py::trace(t, this->left);
-    py::trace(t, this->parent);
-}
-
-template <class K, class V> const py::GcType Link<K, V>::gc_type{sizeof(Link<K, V>),
-        &py::trace_object<Link<K, V>>, nullptr, false, 0, &Link<K, V>::descriptor};
-template <class K, class V> const py::Descriptor Link<K, V>::descriptor{"Link", nullptr,
-        &Link<K, V>::gc_type, "__main__", py::type_id("__main__", "Link"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Link<K, V>>};
-
 // L120: class Tree[K, V]:
-template <class K, class V>
 struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<Link<K, V>> root{};
+    Any root{};
 
     // L121: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L124: def rotate(self, x: Link[K, V]):
-    SNK_SMALL K rotate(Link<K, V>* x);
+    SNK_SMALL Int rotate(Link* x);
 
     // L127: def go(self, k: K, v: V) -> K:
-    SNK_SMALL K go(K k, V v);
+    SNK_SMALL Int go(Int k, str v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L121: def __init__(self) -> None:
-template <class K, class V> SNK_SMALL void Tree<K, V>::init_()
-{
-    this->root = nullptr;
-}
-
-// L124: def rotate(self, x: Link[K, V]):
-template <class K, class V> SNK_SMALL K Tree<K, V>::rotate(Link<K, V>* x)
-{
-    SNK_DEF_LEAF("rotate", 124, K);
-
-    // L125: return x.key
-    SNK_REQUIRE(py::not_none_attr_ok(x, "key"), 125);
-    return py::not_none(x)->key;
-}
-
-// L127: def go(self, k: K, v: V) -> K:
-template <class K, class V> SNK_SMALL K Tree<K, V>::go(K k, V v)
-{
-    SNK_DEF("go", 127, K);
-
-    Link<K, V>* n = py::init(py::make<Link<K, V>>(), k, v);
-    n->left = py::init(py::make<Link<K, V>>(), k, v);  SNK_ROOTS(this, n);
-    // L130: n.left.parent = n
-    SNK_REQUIRE(py::not_none_store_ok(n->left, "parent"), 130);  SNK_GC();
-    py::not_none(n->left)->parent = n;
-    // L131: x = n.left
-    SNK_REQUIRE(py::not_none_ok(n->left, "field 'left' of 'Link'", "Link"), 131);  SNK_GC();
-    Link<K, V>* x = py::not_none(n->left);
-    // L132: return self.rotate(x.parent)
-    K rotate_1 = rotate(x->parent);  SNK_CHECK(132);
-    return rotate_1;
-}
-
-template <class K, class V> void Tree<K, V>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->root);
-}
-
-template <class K, class V> const py::GcType Tree<K, V>::gc_type{sizeof(Tree<K, V>),
-        &py::trace_object<Tree<K, V>>, nullptr, false, 0, &Tree<K, V>::descriptor};
-template <class K, class V> const py::Descriptor Tree<K, V>::descriptor{"Tree", nullptr,
-        &Tree<K, V>::gc_type, "__main__", py::type_id("__main__", "Tree"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Tree<K, V>>};
-
-inline Vector<Int>* v{};
-inline Vector<str>* w{};
+inline Vector* v{};
+inline snk_u_VectorZd901* w{};
 inline Node* n{};
-inline GNode<Int>* m{};
-inline Walk<Int>* walk{};
-inline Tree<Int, str>* t{};
+inline GNode* m{};
+inline Walk* walk{};
+inline Tree* t{};
 
 // L12: def pick(i: int) -> P | None:
-SNK_SMALL P* pick(std::int64_t i);
+SNK_SMALL P* pick(Int i);
 
 // L16: def show(p: P) -> int:
-SNK_SMALL std::int64_t show(P* p);
+SNK_SMALL Int show(P* p);
 
 // L20: def num(i: int) -> int | None:
-SNK_SMALL Optional<Int> num(std::int64_t i);
+SNK_SMALL Optional<Int> num(Int i);
 
 // L24: def inc(i: int) -> int:
 SNK_SMALL Int inc(Optional<Int> i);
 
 // L69: def go(z: Node, c: bool) -> int:
-SNK_SMALL std::int64_t go(Node* z, bool c);
+SNK_SMALL Int go(Node* z, bool c);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

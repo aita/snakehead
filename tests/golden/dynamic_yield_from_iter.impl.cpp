@@ -11,9 +11,6 @@
 module;
 
 #include <cstdint>
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_yield_from_iter;
@@ -53,7 +50,6 @@ bool snk_u_sent::body_1(Int& out)
                 tstate_1 = 0;
                 return false;
             }
-            sent = py::none_value<decltype(sent)>();
         }
         if (py::raised()) {
             py::tb_here(&fn_, 39);
@@ -570,6 +566,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_throw_2{"throw"};
     static constinit const py::dyn::Site site_close_1{"close"};
     dynamic_yield_from_iter::snk_u_Zudyndef_makeZd_cls = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_yield_from_iter::it = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_yield_from_iter::snk_u_Zudyndef_makeZd_cls =
             py::stored_global<Any>(py::box(&Tree::descriptor));  SNK_GC();
@@ -581,10 +578,10 @@ void snk_h_top()
             SNK_ROOTS(comp, elt, (Tree*) make_1, (Iterator<Int>*) _iter_1,
                     (Iterator<Int>*) generator_1, (Int) sum_of_comp, (Int) elt_2, (Tree*) make_2,
                     (Iterator<Int>*) _iter_2, (Iterator<Int>*) generator_2, (Tree*) make_3,
-                    (Tree*) make_4, (py::dyn::Loop) loop_1, (Tree*) make_5, (Int) held62,
-                    (Int) held62_2, (Any) tmp_3, (Any) held62_3, (Int) held62_4, (Int) held62_5,
-                    (std::variant<Int, str>) tmp_4, (Int) held66, (Int) held66_2,
-                    (list<Any>) comp_2, (Int) x_2, (Generator<Int, Int, Int>*) generator_3,
+                    (Any) tmp_1, (Tree*) make_4, (py::dyn::Loop) loop_1, (Tree*) make_5,
+                    (Any) tmp_3, (Any) held62, (Any) held62_2, (Any) tmp_4, (Any) held62_3,
+                    (Any) held62_4, (Any) held62_5, (Int) held66, (Int) held66_2,
+                    (list<Any>) comp_2, (Int) x_2, (Generator<Int, py::NoneType, Int>*) generator_3,
                     (Any) held66_3, (list<Int>) comp_3, (Int) elt_3,
                     (dynamic_yield_from_iter::always*) always_1, (list<Int>) comp_4, (Int) elt_4,
                     (dynamic_yield_from_iter::always*) always_2, (Int) sum_of_comp_2, (Int) elt_5,
@@ -636,8 +633,7 @@ void snk_h_top()
     SNK_REQUIRE(py::not_none_or(make_3, "'NoneType' object is not iterable"), 55);
             SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::box(py::not_none(make_3))});
-            SNK_DROP(_iter_1, _iter_2, generator_1, generator_2, make_1, make_2, make_3, comp);
-            SNK_CHECK(55); SNK_GC_WITH(tmp_1);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
     py::print(tmp_1);  SNK_CHECK_GC(55);
     SNK_TRY {
         // L57: for x in make(7, 12, Loud):
@@ -665,36 +661,36 @@ void snk_h_top()
             SNK_KEEP(make_5); SNK_CHECK(61);
     SNK_REQUIRE(py::not_none_or(make_5, "'NoneType' object is not iterable"), 61);
             SNK_GC(); SNK_GC();
-    Iterator<Int>* _iter_3 = py::not_none(make_5)->snk_u_ZuZuiter_Zu();
-            SNK_DROP(make_5); SNK_CHECK(61);
-    dynamic_yield_from_iter::it = py::stored_global<Iterator<Int>*>(_iter_3);  SNK_CHECK(61);
+    Any tmp_3 = py::dyn::iterator_of(py::box(py::not_none(make_5)));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(61);
+    dynamic_yield_from_iter::it = py::stored_global<Any>(tmp_3);  SNK_CHECK(61);
     // L62: print(next(it), next(it), it.throw(KeyError("k")), next(it), next(it))
-    Int held62 = py::next_or_stop(dynamic_yield_from_iter::it);  SNK_KEEP(held62); SNK_CHECK_GC(62);
-    Int held62_2 = py::next_or_stop(dynamic_yield_from_iter::it);
+    Any held62 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::it});
+            SNK_KEEP(held62); SNK_CHECK_GC(62);
+    Any held62_2 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::it});
             SNK_KEEP(held62_2); SNK_CHECK_GC(62);
-    Any tmp_3 = py::dyn::method_there(site_throw_1,
-            py::dyn::from_iterator(dynamic_yield_from_iter::it));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(62);
-    Any held62_3 = py::dyn::callmethod(site_throw_2, tmp_3,
+    Any tmp_4 = py::dyn::method_there(site_throw_1, dynamic_yield_from_iter::it);
+            SNK_KEEP(tmp_4); SNK_CHECK(62);
+    Any held62_3 = py::dyn::callmethod(site_throw_2, tmp_4,
             {py::box(py::exception_with<KeyError>(py::box(str("k"))))});
-            SNK_KEEP(held62_3); SNK_DROP(tmp_3); SNK_CHECK_GC(62);
-    Int held62_4 = py::next_or_stop(dynamic_yield_from_iter::it);
+            SNK_KEEP(held62_3); SNK_CHECK_GC(62);
+    Any held62_4 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::it});
             SNK_KEEP(held62_4); SNK_CHECK_GC(62);
-    Int held62_5 = py::next_or_stop(dynamic_yield_from_iter::it);
+    Any held62_5 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::it});
             SNK_KEEP(held62_5); SNK_CHECK_GC(62);
-    py::print_in_turn(held62, held62_2, held62_3, held62_4, held62_5);
-            SNK_DROP(held62_3); SNK_CHECK_GC(62);
-    py::dyn::callmethod(site_close_1, py::dyn::from_iterator(dynamic_yield_from_iter::it), {});
-            SNK_CHECK_GC(63);
+    py::print_in_turn(held62, held62_2, held62_3, held62_4, held62_5);  SNK_CHECK_GC(62);
+    py::dyn::callmethod(site_close_1, dynamic_yield_from_iter::it, {});  SNK_CHECK(63);
     // L64: print(next(it, "ended"))
-    std::variant<Int, str> tmp_4 = py::next_or(dynamic_yield_from_iter::it,
-            std::variant<Int, str>{std::in_place_index<1>, "ended"});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
-    py::print(dynamic_yield_from_iter::union_text_(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK_GC(64);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(42), "",
+            {dynamic_yield_from_iter::it, py::box(str("ended"))});
+            SNK_DROP(_iter_1, _iter_2, generator_1, generator_2, make_1, make_2, make_3, make_5);
+            SNK_DROP(comp, held62_2, held62_3, held62_4, held62_5, held62, tmp_1, tmp_3);
+            SNK_DROP(tmp_4); SNK_CHECK(64); SNK_GC_WITH(tmp_5);
+    py::print(tmp_5);  SNK_CHECK_GC(64);
     // L65: g = sent(make(1, 4))
     Tree* make_6 = dynamic_yield_from_iter::make(1, 4, py::dyn::omitted_value());
             SNK_CHECK(65); SNK_GC_WITH(make_6);
-    dynamic_yield_from_iter::g = py::stored_global<Generator<Int, Int, Int>*>(
+    dynamic_yield_from_iter::g = py::stored_global<Generator<Int, py::NoneType, Int>*>(
             py::make<dynamic_yield_from_iter::snk_u_sent>(make_6));
     // L66: print(next(g), next(g), [x for x in g])
     Int held66 = py::next_or_stop(dynamic_yield_from_iter::g);  SNK_KEEP(held66); SNK_CHECK_GC(66);
@@ -702,7 +698,8 @@ void snk_h_top()
             SNK_KEEP(held66_2); SNK_CHECK_GC(66);
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Int x_2;  SNK_KEEP(x_2);
-    Generator<Int, Int, Int>* generator_3 = dynamic_yield_from_iter::g;  SNK_KEEP(generator_3);
+    Generator<Int, py::NoneType, Int>* generator_3 = dynamic_yield_from_iter::g;
+            SNK_KEEP(generator_3);
     while (generator_3->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(66);
         comp_2.append(py::box(x_2));  SNK_CHECK(66);
     }
@@ -726,8 +723,8 @@ void snk_h_top()
         py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(68);
     } SNK_EXCEPT(TypeError, e) {
         // L70: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_CHECK(70); SNK_GC_WITH(tmp_5);
-        py::print(tmp_5);  SNK_CHECK_GC(70);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(70); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(70);
     } SNK_END_TRY
     // L71: print(list(always(make(3, 5))))
     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
@@ -763,9 +760,9 @@ void snk_h_top()
     Int elt_5;  SNK_KEEP(elt_5);
     SNK_REQUIRE(py::not_none_or(dynamic_yield_from_iter::deep, "'NoneType' object is not iterable"),
             75);  SNK_GC();
-    Iterator<Int>* _iter_4 = py::not_none(dynamic_yield_from_iter::deep)->snk_u_ZuZuiter_Zu();
+    Iterator<Int>* _iter_3 = py::not_none(dynamic_yield_from_iter::deep)->snk_u_ZuZuiter_Zu();
             SNK_CHECK(75);
-    Iterator<Int>* generator_4 = _iter_4;  SNK_KEEP(generator_4);
+    Iterator<Int>* generator_4 = _iter_3;  SNK_KEEP(generator_4);
     SNK_TRY {
         while (generator_4->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(75);
             sum_of_comp_2 += elt_5;  SNK_KEEP(sum_of_comp_2);
@@ -778,9 +775,9 @@ void snk_h_top()
     Int elt_6;  SNK_KEEP(elt_6);
     SNK_REQUIRE(py::not_none_or(dynamic_yield_from_iter::deep, "'NoneType' object is not iterable"),
             75);  SNK_GC();
-    Iterator<Int>* _iter_5 = py::not_none(dynamic_yield_from_iter::deep)->snk_u_ZuZuiter_Zu();
+    Iterator<Int>* _iter_4 = py::not_none(dynamic_yield_from_iter::deep)->snk_u_ZuZuiter_Zu();
             SNK_CHECK(75);
-    Iterator<Int>* generator_5 = _iter_5;  SNK_KEEP(generator_5);
+    Iterator<Int>* generator_5 = _iter_4;  SNK_KEEP(generator_5);
     SNK_TRY {
         while (generator_5->next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(75);
             len_of_comp += 1;  SNK_KEEP(len_of_comp);
@@ -846,7 +843,7 @@ const py::Descriptor Loud::descriptor{"Loud", &Tree::descriptor, &Loud::gc_type,
 
 void snk_u_sent::trace_fields(py::Tracer& t) const
 {
-    Generator<Int, Int, Int>::trace_fields(t);
+    Generator<Int, py::NoneType, Int>::trace_fields(t);
     py::trace(t, this->t);
     py::trace(t, this->_dyn_from_39_4);
     py::trace(t, this->_iter_1);

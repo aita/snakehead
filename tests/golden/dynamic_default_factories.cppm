@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_default_factories {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::str;
 
 }  // namespace snk::dynamic_default_factories
 
@@ -27,15 +27,15 @@ export namespace snk::dynamic_default_factories {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
+    Int a{};
     Any b{};
     Any c{};
     Any d{};
-    Any e{};
+    str e{};
     Any f{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any a, Any b, Any c, Any d, Any e, Any f);
+    void init_(Int a, Any b, Any c, Any d, str e, Any f);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -48,7 +48,7 @@ struct U : T {
     Any g{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any a, Any b, Any c, Any d, Any e, Any f, Any g);
+    void init_(Int a, Any b, Any c, Any d, str e, Any f, Any g);
 
     void trace_fields(py::Tracer& t) const;
 };

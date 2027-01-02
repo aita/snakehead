@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_lists_added {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 }  // namespace snk::dynamic_lists_added
 
@@ -24,17 +24,17 @@ export namespace snk::dynamic_lists_added {
 inline list<Int> kept = list<Int>::of_object(nullptr);
 
 // L9: def go(n: int) -> int:
-struct go_closure_0 {
-    py::Cell<fn<Int(Int)>>* go;
-    Int operator()(Int n);
+struct snk_u_goZd2_closure_0 {
+    py::Cell<Any>* go;
+    Any operator()(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def go(n: int) -> int:
-struct go_closure_1 {
-    py::Cell<fn<Int(Int)>>* go;
-    Int operator()(Int n);
+struct snk_u_goZd1_closure_1 {
+    py::Cell<Any>* go;
+    Any operator()(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };

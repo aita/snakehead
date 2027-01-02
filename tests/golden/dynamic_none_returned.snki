@@ -3,15 +3,15 @@ module dynamic_none_returned (dynamic_none_returned.py)
 imports _dyn_docs
 class P: heap
   field n: int | None
-  def __init__(n: int) -> None: noalloc; escapes n
+  def __init__(n: int | None) -> None: noalloc; escapes n
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def num(i: int) -> int | None: noalloc; escapes i
-def tried(f: Callable[[], Any]) -> None: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def num(i: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
+def tried(f: Any) -> None: may raise ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes f
 def local(c: bool) -> int | None: may raise ValueError, RecursionError; may allocate
 def ret(c: int) -> int | None: noalloc
-def only() -> P | None: noalloc
+def only() -> Any: may raise RecursionError; noalloc
 def nothing(v: Any) -> Any: noalloc; escapes v
-def use(p: P | None) -> bool: noalloc
+def use(p: Any) -> bool: noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 5ab3aa27d8aab7f4d1e37e09ca2aee92
+cpp-interface 0d4a4618453df530f56cf89f291016b3

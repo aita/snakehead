@@ -2,17 +2,17 @@ snakehead-interface 1
 module dynamic_copy_frozen (dynamic_copy_frozen.py)
 imports copy
 class P: heap dataclass frozen
-  field x: int
-  field ys: list[int]
+  field x: Any
+  field ys: Any
   field any: Any
-  field z: str
-  dataclass eq repr; init(x: int, ys: list[int], any: Any, z: str = "z")
+  field z: Any
+  dataclass eq repr; init(x: Any, ys: Any, any: Any, z: Any = call("z"))
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 class F: heap dataclass frozen
-  field p: P
-  field q: P
+  field p: Any
+  field q: Any
   field d: Any
-  dataclass eq hash repr; init(p: P, q: P, d: Any)
+  dataclass eq hash repr; init(p: Any, q: Any, d: Any)
 class Box: heap
   field v: P
   field w: P
@@ -20,4 +20,4 @@ class Box: heap
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 86ff2bc32d1eeaa9e476df3422a2819e
+cpp-interface ecd5a56ea03aa42f012249587fa90a6b

@@ -1,28 +1,29 @@
 snakehead-sourcemap 1
 file dynamic_any_items_optional.cppm dynamic_any_items_optional.py
-30 7 class Row:
+29 7 class Row:
 file dynamic_any_items_optional.impl.cpp dynamic_any_items_optional.py
-29 8 def __init__(self) -> None:
-31 9 self.names: list[Any] | None = None
-32 10 self.table: dict[str, Any] | None = None
-36 12 def fill(self, n):
-42 13 self.names = list([(i, None) for i in range(n)])
-79 14 self.table = dict([("k" + str(i), None) for i in range(n)])
-118 15 return self
-f 37 119 12 fill
-122 18 r = Row().fill(3)
-133 19 print(len(r.names), r.names[0], r.names[1:])
-147 20 print(len(r.table), r.table["k1"], sorted(r.table))
-161 21 r.names.append("x")
-163 22 print(r.names)
-165 23 try:
-167 24 print(len(Row().names))
-l 166 171
-173 26 print(e)
-l 172 175
-f 123 176 1 <module>
-180 18 r = Row().fill(3)
-g 231
-232 18 r = Row().fill(3)
-g 234
-235 18 r = Row().fill(3)
+28 8 def __init__(self) -> None:
+32 9 self.names: list[Any] | None = None
+33 10 self.table: dict[str, Any] | None = None
+f 29 34 8 __init__
+37 12 def fill(self, n):
+43 13 self.names = list([(i, None) for i in range(n)])
+75 14 self.table = dict([("k" + str(i), None) for i in range(n)])
+106 15 return self
+f 38 107 12 fill
+110 18 r = Row().fill(3)
+125 19 print(len(r.names), r.names[0], r.names[1:])
+133 20 print(len(r.table), r.table["k1"], sorted(r.table))
+140 21 r.names.append("x")
+142 22 print(r.names)
+143 23 try:
+146 24 print(len(Row().names))
+l 144 149
+151 26 print(e)
+l 150 153
+f 111 154 1 <module>
+158 18 r = Row().fill(3)
+g 202
+203 18 r = Row().fill(3)
+g 205
+206 18 r = Row().fill(3)
