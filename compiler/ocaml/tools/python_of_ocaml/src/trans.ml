@@ -34,7 +34,7 @@ let poly_class tag holds =
 
 (* -- types ----------------------------------------------------------------------------------- *)
 
-let named : (string, unit) Hashtbl.t = Hashtbl.create 16      (* the names of types that are unions *)
+let union_names : (string, unit) Hashtbl.t = Hashtbl.create 16      (* the names of types that are unions *)
 let tv : (int, string) Hashtbl.t = Hashtbl.create 16
 
 let within m f = let c = !current in current := Some m; Fun.protect ~finally:(fun () -> current := c) f
@@ -140,7 +140,7 @@ and split_union s =
   List.rev (String.trim (String.sub s !start (String.length s - !start)) :: !parts)
 
 let has_union s =
-  String.contains s '|' || List.exists (fun part -> Hashtbl.mem named part)
+  String.contains s '|' || List.exists (fun part -> Hashtbl.mem union_names part)
     (String.split_on_char ' ' (String.map (function '[' | ']' | ',' -> ' ' | c -> c) s))
 
 let generic n = function [] -> n | l -> n ^ "[" ^ String.concat ", " l ^ "]"
@@ -164,7 +164,7 @@ let rec ty t : string = match T.get_desc t with
      | User (_, _, { kind = Record (c, _); _ }) when false -> c
      | User (m, _, { kind = Record (c, _); _ }) -> generic (qualify m c) (List.map ty args)
      | User (m, _, { kind = Enum (c, _); _ }) -> qualify m c
-     | User (m, _, { name = Some n; _ }) -> let s = qualify m n in Hashtbl.replace named s (); s
+     | User (m, _, { name = Some n; _ }) -> let s = qualify m n in Hashtbl.replace union_names s (); s
      | User (m, _, ({ kind = Union cs; _ } as i)) -> union_text m i cs args
      | User (m, _, { kind = Alias a; params; _ }) ->
        let texts = List.map ty args in
@@ -1411,7 +1411,7 @@ let hasher loc t : string option =
 
 let assign_text env n t e ~note =
   let s = t in
-  if note && (Hashtbl.mem named s || String.contains s '|' || has_union s || (String.contains s '[' && not (String.starts_with ~prefix:"tuple" s))) then
+  if note && (Hashtbl.mem union_names s || String.contains s '|' || has_union s || (String.contains s '[' && not (String.starts_with ~prefix:"tuple" s))) then
     (* (at every assignment: Out leaves it at the first of the function's text) *)
     (ignore env; strf "%s: %s = %s" n s e)
   else strf "%s = %s" n e
