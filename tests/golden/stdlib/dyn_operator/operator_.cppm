@@ -119,12 +119,12 @@ template <class T> SNK_SMALL T abs(T a);
 
 template <> inline Int abs<Int>(Int a)
 {
-    return a > 0 ? a : 0 - a;
+    return a < 0 ? -a : a + 0;
 }
 
 template <> inline double abs<double>(double a)
 {
-    return a > 0 ? a : 0.0 - a;
+    return a < 0 ? -a : a + 0.0;
 }
 
 // L138: def contains[T: Ordered](a: list[T], b: T, /) -> bool:

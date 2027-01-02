@@ -11,11 +11,11 @@ def or_[T](a: T, b: T) -> T: may allocate
 def xor[T](a: T, b: T) -> T: may allocate
 def invert(a: int) -> int: may allocate
 def index(a: int) -> int: noalloc; escapes a
-def abs[T](a: T) -> T: may allocate; escapes a
+def abs[T](a: T) -> T: may allocate
 def contains[T](a: list[T], b: T) -> bool: noalloc
 def countOf[T](a: list[T], b: T) -> int: noalloc
 def indexOf[T](a: list[T], b: T) -> int: may raise ValueError; noalloc
 def getitem[T](a: list[T], b: int) -> T: may raise IndexError; noalloc
 def setitem[T](a: list[T], b: int, c: T) -> None: may raise TypeError, IndexError; noalloc; escapes c
 def delitem[T](a: list[T], b: int) -> None: may raise TypeError, IndexError, KeyError; noalloc; escapes a, b
-cpp-interface 5e8a153b1eb7a2ca57669ba4420b5594
+cpp-interface c231883f394c0d6ba5a40a0a17672f04
