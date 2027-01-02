@@ -1192,7 +1192,7 @@ for y in ys:
 - A literal that nothing needs as a float is an int, and so is `n` in `n = 0; f(n)` where `f` takes a float: the value is converted.
 - Each such literal has the warning `cpython-diff`, as CPython keeps the int; not where the name is read beside a float only
   (`low = 0`, then `x < low` or `x - low`), which shows no int.
-- A literal that no float is (`2**53 + 1` written out) is an error where a float is expected.
+- A literal that no float is (`9007199254740993`, or `2**53 + 1`) is an error where a float is expected.
 
 In dynamic code an int literal is an int, always.
 

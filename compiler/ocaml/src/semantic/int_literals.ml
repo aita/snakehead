@@ -23,7 +23,7 @@ module W = H1.Walk
 
 type key = string * A.loc   (* a module, by its C++ name, and a place in it *)
 
-(* The literals that are floats, by their places, with the file as errors name it. Lifetime: one program *)
+(* The literals that are floats, by their places (or that of the name, in `c = d = 0`), with the file as errors name it. Lifetime: one program *)
 let floats : (key, string) Hashtbl.t = Hashtbl.create 8
 (* The names that hold them: the module, the first statement of the body that has the name, the name; the line that decided *)
 let names : (string * A.loc * string, int) Hashtbl.t = Hashtbl.create 8
@@ -62,12 +62,21 @@ let again (ended : (string * A.loc) option) =
 (* The tree of a module with its decided literals as floats *)
 let apply cname (m : A.module_) : A.module_ =
   if Hashtbl.fold (fun (c, _) _ any -> any || c = cname) floats false then
+    let as_float (e : A.expr) = A.mk (A.Call (A.mk (A.Name (Types.literal_float, A.Made)) e.loc, [ e ], [])) e.loc in
     let expr (e : A.expr) =
       if not (Hashtbl.mem floats (cname, e.loc)) then e
       else match e.desc with
-        | A.Constant (A.Int _) | A.UnaryOp _ | A.BinOp _ -> A.mk (A.Call (A.mk (A.Name (Types.literal_float, A.Made)) e.loc, [ e ], [])) e.loc
+        | A.Constant (A.Int _) | A.UnaryOp _ | A.BinOp _ -> as_float e
         | _ -> e in
-    { A.body = List.map (W.map_stmt expr) m.body }
+    (* `c = d = 0`, where c is a float and d is not: each has a literal of its own *)
+    let rec apart (s : A.stmt) : A.stmt list = match s.s with
+      | A.Assign ((_ :: _ :: _ as ts), x) when List.exists (fun (t : A.expr) -> Hashtbl.mem floats (cname, t.loc)) ts ->
+        List.map (fun (t : A.expr) -> { s with s = A.Assign ([ t ], if Hashtbl.mem floats (cname, t.loc) then as_float x else x) }) ts
+      | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = block f.body } } ]
+      | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = block c.cbody } } ]
+      | _ -> [ W.map_blocks block s ]
+    and block b = List.concat_map apart b in
+    { A.body = block (List.map (W.map_stmt expr) m.body) }
   else m
 
 (* -- a name's literals ---------------------------------------------------------------------- *)
@@ -214,6 +223,9 @@ let rec choices ~error ~asked fs n (t : ty) : (choice * (unit -> unit)) list =
       let rec stmt (s : A.stmt) =
         List.iter expr (W.own_exprs s);
         (match s.s with
+         (* (the same number for several names: noted by this one's place, for its alone) *)
+         | A.Assign ((_ :: _ :: _ as ts), x) when v.vty = TInt && t = TFloat && literal x ->
+           List.iter (fun (t : A.expr) -> match t.desc with A.Name (m, _) when m = n -> lits := here t :: !lits | _ -> ()) ts
          | A.Assign (ts, x) -> List.iter (fun t -> target t (Some x)) ts
          | A.AugAssign (into, op, x) ->
            (match of_n into, op with

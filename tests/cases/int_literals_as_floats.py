@@ -60,7 +60,7 @@ def sums() -> None:
     print(a, b)
     c = d = 0
     c += 0.5
-    print(c, f"{d:.1f}")
+    print(c, d)
     i = 0
     while i < 2:
         i += 0.75

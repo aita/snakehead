@@ -2229,13 +2229,27 @@ let warn_int_as_float ~hint loc =
   end;
   Syntax.Diag.warn Syntax.Diag.Diff loc ~hint "%s" int_as_float_text
 
-(* An int literal that no float is (2**53 + 1) has no conversion in typed code: the float would be another number *)
+(* An int literal, or an operation of nothing but them, that no float is (2**53 + 1) has no conversion in typed code: the float would be
+   another number *)
+let const_value_of : (expr -> Syntax.Bigint.t option) ref = ref (fun _ -> None)   (* (const_big, below) *)
 let no_such_float (e : expr) =
-  let other n = Int64.of_float (Int64.to_float n) <> n || n = Int64.max_int in
-  match e.e with
-  | Int n | Neg { e = Int n; _ } when other n && not (dynamic_now () || !typed_only || mixed_mod () || Hashtbl.mem marked_mods !cur_mod) ->
-    error e.loc "this int is no float: the nearest is %.1f. Write that, or keep it an int" (match e.e with Neg _ -> -. Int64.to_float n | _ -> Int64.to_float n)
-  | _ -> ()
+  let module B = Syntax.Bigint in
+  let rec literals (e : expr) = match e.e with
+    | Int _ | BigInt _ -> true
+    | Neg x -> literals x
+    | Arith (_, a, b) -> literals a && literals b
+    | _ -> false in
+  (* (53 bits from its first to its last that is set) *)
+  let is_float b =
+    let b = B.abs b in
+    let low = B.bit_length b - 53 in
+    low <= 0 || B.bit_length b <= 1024 && B.equal (B.shift_left (B.shift_right b low) low) b in
+  if literals e && not (dynamic_now () || !typed_only || mixed_mod () || Hashtbl.mem marked_mods !cur_mod) then
+    match !const_value_of e with
+    | Some b when not (is_float b) && (!Syntax.Int_mode.bigint || B.fits_int64 b) ->
+      error e.loc "this int is no float: %s. Write the float that is meant, or keep it an int"
+        (let f = B.to_float b in if Float.is_integer f then Printf.sprintf "the nearest is %.0f.0" f else "it is past the largest")
+    | _ -> ()
 
 let int_as_float (e : expr) =
   no_such_float e;
@@ -3091,6 +3105,7 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
   if e.ty <> TInt then None else match shift a b with Some r -> Some r | None -> shift b a
 
 let () =
+  const_value_of := const_big;
   Implicit.equal_hook := equal_ty;
   Implicit.joins_functions := (fun () -> !Implicit.active);
   (* (asked between the modules too, of what their runs found) *)
