@@ -810,8 +810,10 @@ def scalar_or_none(t: Ty, x: Expr) -> Expr | None:
     """What DYNTO reads as a `T | None` of an int, a float, a bool or a str: the value that builtin:union would test."""
     match t, x.e:
         case TUnion(ts), Call(CBuiltin(Builtin("dynamic", "builtin:union")), args, _) if len(ts) == 2 and NONE in ts:
-            if any(isinstance(base_ty(u), (TInt, TFloat, TBool, TStr)) for u in ts):
-                return args[0]
+            for u in ts:
+                b = base_ty(u)
+                if isinstance(b, (TInt, TFloat, TBool, TStr)):
+                    return args[0]
             return None
         case _:
             return None
