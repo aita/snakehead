@@ -196,14 +196,28 @@ UNTYPED = {
     ("tests/cases/dynamic_program_graph.py", "Graph.__init__"): "edges, whose tuples the one call gives with an int or a float in them",
     # (a list whose items come later, or are of another type later)
     **{("tests/cases/dynamic_call_for_none.py", f): "the items of self.served, ints at first and strs later" for f in ("Server.serve", "main")},
-    **{("tests/cases/dynamic_hints_optional.py", f"Vector[{t}].__init__"): "a list made by [None] * n, whose items come later" for t in ("int", "str")},
+    **{("tests/cases/dynamic_hints_optional.py", f): "self.items, None or a list made by [None] * n, whose items come later" for f in ("Vector$901.__init__", "Vector$901.put", "Vector.at", "Vector.put")},
+    ("tests/cases/dynamic_hints_optional.py", "Tree.rotate"): "x, what a field that starts as None holds later",
+    # (the hints of a module in python mode are not read: what the hints told of these is for the later values, or the values' calls, to tell)
+    ("tests/cases/dynamic_any_hints.py", "main"): "v.tag, a field that starts as None and is given a list of an int and a str",
+    ("tests/cases/dynamic_hints_params.py", "Tree.put"): "the nodes of a tree, whose fields start as None",
+    ("tests/cases/dynamic_lists_by_reference.py", "main"): "t.os, a list of None at first, which another function stores an object into",
+    ("tests/cases/dynamic_none_kinds.py", "A.__init__"): "m, None in the first call: {} or what a later one gives",
+    ("tests/cases/dynamic_none_kinds.py", "rec"): "acc, None in the first call, and a list that it makes itself",
+    **{("tests/cases/dynamic_none_params.py", f): "self.s, a list made by [None] * n, whose items come later" for f in ("Vec$901.put", "Vec.put")},
+    ("tests/cases/dynamic_none_params.py", "showp"): "x, of a function that is called as a value alone, with the items of a list of None at first",
+    ("tests/cases/dynamic_none_places.py", "A.f"): "p, of an abstract method that no call is seen of",
+    ("tests/cases/dynamic_none_places.py", "Held.put"): "p, which no call that is seen gives",
+    ("tests/cases/dynamic_none_used.py", "until"): "p, an object at first and what its field holds, which may be None, later",
+    ("tests/cases/dynamic_same_items.py", "Node.__init__"): "a list of None at first, whose items come later",
+    ("tests/cases/dynamic_dict_changed_in_loop.py", "K.__eq__"): "its operand, which a dict gives",
+    ("tests/cases/dynamic_hints_functions.py", "Table.remove"): "k, of a method that is called as a value alone",
     ("tests/cases/tables_on_freed_cells.py", "zero_lists"): "lists made by [None] * n and the like, whose items come later",
     **{("tests/cases/dynamic_quick_puts.py", f): "the items of self.items, a list of None at first" for f in ("Room.append", "Room.move", "Room.put", "Room.twice", "names")},
     **{("tests/cases/dynamic_type_copies.py", f): "what a copy that nothing calls any more is given" for f in ("$ov200_flat", "main")},
     **{("tests/cases/none_times_n.py", f): "a list made by [None] * n, whose items come later" for f in ("$init", "tree", "Slots[Node].__init__", "Slots[Node].add", "Slots[int | None].__init__", "Slots[int | None].add", "Slots[int].__init__", "Slots[int].add", "Slots[str].__init__", "Slots[str].add")},
     ("tests/cases/zeros_of_used_memory.py", "main"): "lists made by [None] * n, whose items come later",
     **{("tests/cases/dynamic_index_methods.py", f): "an item of a list of values of several types" for f in ("index_any", "store_any")},
-    **{("tests/cases/dynamic_nested_generators.py", f): "a generator made in a generator's body" for f in ("closed", "main")},
     # (one copy for the types of each call: what the name of the function as written, or a copy that nothing calls any more, is given)
     ("tests/cases/dynamic_int_or_float_more.py", "$ov200_first_over"): "xs, lists of ints and floats",
     **{("tests/cases/dynamic_index_methods.py", f"$ov{n}_anything"): "an item of a list of values of several types" for n in (200, 250)},
@@ -221,7 +235,6 @@ UNTYPED = {
     ("tests/cases/flow_function_fields.py", "Task.run"): "what its function takes",
     ("tests/cases/dynamic_bool_in_union.py", "many"): "vs, a *vs that no call is seen to give",
     ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
-    **{("tests/cases/generic_base_override_bare.py", f): "the hints of a generic class's method, with the base's arguments given" for f in ("Numbers._put", "Own.shown", "Texts._put")},
     ("tests/cases/std_sqlite3_many.py", "$init"): "tuples of narrower items than the type they go to",
     **{("tests/cases/infer_none_defaults.py", u): "a dict that begins as the None of a parameter's default" for u in ("fib", "Tree.__init__")},
     **{("tests/cases/infer_method_values.py", u): "the parameters of a method that is called as a value alone"
@@ -326,11 +339,22 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {# (programs of 0.5, each of a kind below: a copy of a function for the types of a call, a list whose later items are of another type, a
+DISPLAYS = {# (python mode, whose hints are not read: a field, a parameter or a list that is None at first, of which the compiler sees the later values too)
+            ("dynamic_any_hints.py", "Vec.__init__"), *(("dynamic_hints_optional.py", f"{c}.__init__") for c in ("Link", "Tree", "Vector")), ("dynamic_hints_params.py", "Node.__init__"),
+            ("dynamic_lists_by_reference.py", "T.__init__"), ("dyn_typed_none.py", "Zoo.__init__"), ("dynamic_none_classes.py", "Base.get"), ("dynamic_none_classes.py", "Below.get"),
+            *(("dynamic_none_params.py", f) for f in ("Vec$901.__init__", "Vec$901.first", "Vec.__init__", "Vec.first", "anything", "anything (value)", "more", "more (value)", "show", "show (value)", "showp (value)")),
+            ("dynamic_none_places.py", "A.g"), ("dynamic_none_written.py", "Node.__init__"), ("dynamic_none_written.py", "f"),
+            # (a dict that is empty at first, whose keys are ints to the verified inference until it sees one: the strs come by another name of it)
+            ("dynamic_any_items.py", "Bag.__init__"), ("dynamic_any_items.py", "Bag.names"),
+            # (a list of ints that is given a str; a display that goes where the compiler has Anys; a function or None, called with either; a result
+            # that is an Any to the compiler)
+            ("dynamic_any_items.py", "mixed"), ("dynamic_none_kinds.py", "$init"), ("any_callable_args.py", "maybe"), ("any_callable_args.py", "maybe (value)"),
+            ("dynamic_none_uses.py", "call"), ("dynamic_none_uses.py", "mk"), ("type_is_dynamic.py", "of_values[W]"),
+            # (programs of 0.5, each of a kind below: a copy of a function for the types of a call, a list whose later items are of another type, a
             # field that starts as None, a tuple of Anys where the compiler has an Any)
             # (the compiler has an Any, or None and a class below too, for what a lambda, a method or a field gives)
             *((f"dynamic_{f}.py", n) for f in ("early_calls", "none_hints", "none_places", "none_returned", "none_uses", "none_written") for n in ("lambda", "lambda (value)")),
-            ("dynamic_computed_reach.py", "lambda (value)"), ("dynamic_none_set.py", "lambda (value)"), ("dynamic_none_used.py", "lambda (value)"), ("dynamic_except_computed.py", "lambda"),
+            ("dynamic_computed_reach.py", "lambda (value)"), ("dynamic_none_used.py", "lambda (value)"), ("dynamic_except_computed.py", "lambda"),
             ("dynamic_none_returned.py", "P.__init__"), *(("dynamic_narrower_override.py", u) for u in ("B.fn", "Task.__init__", "Task.fn")),
             # (list displays: one whose later items are of another type, lists in a tuple, those of argparse and difflib)
             ("dynamic_call_for_none.py", "Server.__init__"), ("dynamic_tuple_of_lists.py", "h"), ("dynamic_tuple_of_lists.py", "i"),
