@@ -46,17 +46,17 @@ let several t =
 
 (* The built-in type of a member of a set, where a copy may be for it (no Counter, which the solver has as a dict) *)
 let builtin a = match a with
-  | Flow.Int | Float | Bool | Str | Bytes | Tup _ -> Some (Flow.type_name a)
-  | Lst _ | Dct _ -> (match Flow.type_name a with ("list" | "dict") as n -> Some n | _ -> None)
+  | Flow_base.Int | Float | Bool | Str | Bytes | Tup _ -> Some (Flow_solve.type_name a)
+  | Lst _ | Dct _ -> (match Flow_solve.type_name a with ("list" | "dict") as n -> Some n | _ -> None)
   | _ -> None
 
 (* [f] of the solver's sets, those by the places of the program among them; [none] where it has none *)
-let sets none f = match if !Flow.solved then !Flow.full_state else None with
+let sets none f = match if !Flow.solved then !Flow_solve.full_state else None with
   | None -> none
   | Some s ->
-    let hints = !Flow.st in
-    Flow.st := !Flow.full_state;
-    Fun.protect ~finally:(fun () -> Flow.st := hints) (fun () -> f s)
+    let hints = !Flow_base.st in
+    Flow_base.st := !Flow_solve.full_state;
+    Fun.protect ~finally:(fun () -> Flow_base.st := hints) (fun () -> f s)
 
 (* ... or whether the solver has several for the parameter [n] of the def at [l]. (Asked of an Any that the body tests by isinstance():
    a copy knows the answers. Without that, CD, Havlak and Json had one copy each, still with Anys or of a rare call, for twice the loads.) *)
@@ -64,8 +64,8 @@ let several_solved cname (l : A.loc) n = sets false @@ fun s ->
   List.exists (fun id ->
       let f = s.fns.(id) in
       f.orig = id && f.u.cname = cname && f.loc = l
-      && match Hashtbl.find_opt s.places (Flow.Var (id, n)) with
-      | Some { v = Of x; _ } -> List.compare_length_with (List.sort_uniq compare (List.map builtin (Flow.S.elements (Flow.S.remove None_ x)))) 1 > 0
+      && match Hashtbl.find_opt s.places (Flow_base.Var (id, n)) with
+      | Some { v = Of x; _ } -> List.compare_length_with (List.sort_uniq compare (List.map builtin (Flow_base.S.elements (Flow_base.S.remove None_ x)))) 1 > 0
       | _ -> false) (List.init s.nfns Fun.id)
 
 let note_wanted (r : Infer.result) =
@@ -94,7 +94,7 @@ let note_wanted (r : Infer.result) =
    parameters, [known] *)
 let solved cname (l : A.loc) = sets None @@ fun s ->
   match Hashtbl.find_opt s.values (cname, l) with
-  | Some (Of x) -> (match List.sort_uniq compare (List.map builtin (Flow.S.elements x)) with [ t ] -> t | _ -> None)
+  | Some (Of x) -> (match List.sort_uniq compare (List.map builtin (Flow_base.S.elements x)) with [ t ] -> t | _ -> None)
   | _ -> None
 
 let type_of cname known (e : A.expr) = match e.desc with

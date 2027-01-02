@@ -2958,7 +2958,7 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
        wraps(f)(g)            <wraps>(f, g)          g, which has f as its __wrapped__
        partial(f, x, k=y)     (lambda _f, _0, _k: <partial>(lambda *a, **b: _f(_0, *a, k=_k, **b), _f, _0, _k))(f, x, y)
 
-   The solver takes the two names as they are meant where nothing looks into such an object (Flow.looked_into). Another use is a standard module's, as
+   The solver takes the two names as they are meant where nothing looks into such an object (Flow_std.looked_into). Another use is a standard module's, as
    it was. *)
 let wraps_mark = "<wraps>"
 let partial_mark = "<partial>"

@@ -225,14 +225,20 @@ def main() -> None:
         print(f"{text.count(chr(10)) + len(f.header):6} lines, {sum(d.home == f.name for d in defs):4} definitions: {out.relative_to(ROOT)}")
     # `Check.name` of what has moved, in the other files: the compiler's, and what is written of it. (Not stdlib/: its comments are in the C++)
     old = plan.source.stem[0].upper() + plan.source.stem[1:]
-    homes = {d.key: d.home for d in defs if not d.key.startswith("`")}
-    homes |= {n: d.home for d in defs for n in d.makes}
-    homes |= {n: plan.files[at[n]].name for n in plan.forward}
-    moved = {name: home[0].upper() + home[1:] for name, home in homes.items() if home != plan.source.stem}
+    def module(home: str) -> str:
+        return home[0].upper() + home[1:]
+
+    made = {n: module(d.home) for d in defs for n in d.makes}
+    moved = made | {d.key: module(d.home) for d in defs if not d.key.startswith("`")} | {n: module(plan.files[at[n]].name) for n in plan.forward}
     writes = [*(ROOT / "compiler" / "ocaml").rglob("*.ml"), *(ROOT / "docs").glob("*.md"), *(ROOT / "tests").glob("*.py")]
     for path in sorted(writes):
         text = path.read_text(encoding="utf-8")
-        new = re.sub(rf"\b{old}\.(\w+)", lambda m: f"{moved.get(m[1], old)}.{m[1]}", text)
+        new = re.sub(rf": {old}\.([a-z]\w*)", lambda m: f": {made.get(m[1], old)}.{m[1]}", text)   # (a type)
+        new = re.sub(rf"\b{old}\.(\w+)", lambda m: f"{moved.get(m[1], old)}.{m[1]}", new)
+        if re.search(rf"(?m)^open {old}$", new):
+            words = set(re.findall(r"\w+", text))
+            named = {d.home for d in defs if d.key in words or words & set(d.makes)}
+            new = re.sub(rf"(?m)^open {old}$", "\n".join(f"open {n[0].upper()}{n[1:]}" for n in order if n in named), new)
         if new != text:
             path.write_text(new, encoding="utf-8")
 

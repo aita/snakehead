@@ -1,0 +1,145 @@
+# How flow.ml is taken apart (README.md)
+source compiler/ocaml/src/semantic/flow.ml
+rest flow
+gone `module A = Syntax.Ast` `module W = Syntax.Ast_walk`
+
+file flow_base
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): what a place can hold, the places, and the state of a solving. *)
+
+(* opens *)
+module A = Syntax.Ast
+
+--
+`type unit_in = { cname : string; py : string; path : string;` `type atom = | Int | Float | Bool | Str | Bytes | Barr (** by`
+`module S = Set.Make (struct type t = atom let compare = comp` `type v = Top | Of of S.t` cap none one of_list union_alone in_param atoms same empty
+`type key = | Var of int * string (** a function's parameter` `type place = { mutable v : v; readers : (int, unit) Hashtbl.` slices compared
+comparisons order_methods `type kind = Plain | Static | Class_method | Getter | Setter` `type ann = Prims of v | As_given | Unknown | Of_param (** a`
+`type body = Def of A.funcdef | Lam of A.arguments * A.expr |` `type fn = { id : int; u : unit_in; loc : A.loc; body : body;`
+`type cls = { cid : int; cu : unit_in; cdef : A.classdef; clo` `type uses = { reads : (string, unit) Hashtbl.t; stores : (st`
+`type gone = { mutable what : S.t; mutable any : bool }` `type dest_kind = Put | One_more | Longer`
+`type names_known = Texts of string list | Begin of string li` `type state = { units : (string, unit_in) Hashtbl.t; (** by P` st s fn_of cls_of
+`type ctx = { f : int; in_cls : int option; comp : (string *` `type name = Place of key | Builtin of string`
+
+file flow_places
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): the sets that places hold, read, joined and added to, and what has left: gone where it is
+   not followed. *)
+
+(* opens *)
+module A = Syntax.Ast
+
+--
+new_named place get1 whichever each_of enqueue reach params all_params args_of special why at_line shown_atom anything_in told_places key_text told
+touch whole_atom squeeze among too_many union whole_site made_as convert may_hold_none site_ own_items as_list named_fields is_named as_tuple
+as_tuples field_at as_lists number_methods doubt by_value only_read deep_copied list_names exactly whole_name begins_with meet action_names
+read_of_action libs_of any_lib read_by_lib nested add put_at moved at_place moved_items get join joins give leave in_any begins_so is_only
+asked_by_any read_so named_open read_computed dict_shows dict_read all_computed mix leave_atom parse_goes put_out note_gone given_to to_any to_named
+parsed_goes opened_items plain items_leave any_replaced open_fn open_cls operated any_indexed indexed_by_any all_indexed given_any types_asked
+strangers_leave lib_uses made_by_any star named_later class_star class_later self_name inst item_methods operator_methods made unparsed parsed parses
+computes named goes made_array is_rest
+
+file flow_names
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): the program's functions and classes, and what its names and hints mean. *)
+
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--
+site `let () = site_ := (fun u l x -> site ~ictx:x u l 12)` split_classes split_fns split_passes passed max_contexts max_of_class context binds yields
+lost annotation_of transparent is_cpp given_by new_fn inst_at linearise unfollowed slots exceptions exception_names exc_below rebound_of rebound
+free_names names_read lone_values lone_of lone fixed_params fixed global array_imports array_name collection_imports collection_name type_parameters
+type_parameter annotation under registering registers resolve keywords note_target bound_once
+
+file flow_std
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): what the standard modules' classes, the built-in types' methods and the built-in
+   functions give. *)
+
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--
+std_found std_class std_name std_line std_derived find_derived std_object std_hint join0 std_gives std_member str_methods bytes_methods same_bytes
+as_built_in stores_by_object builtin_names op_name number only_holds named_makers named_own named_special looked looked_into
+
+file flow_attributes
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): the items of a container, the attributes of an object, and the calls of its methods. *)
+
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--
+every_expr every_stmt exprs_of exprs_in array_item items iterated by_index walked nexts own_method static_binding class_values enum_gives empty_named
+not_followed ret named_from named_made wild_read attribute class_of_object surely deletes fresh_list all_globals dict_of call_fn put_into only_spread
+
+file flow_expr
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): what an expression can be worth, with what a test tells of it, and what goes into the
+   places that it is assigned to. What argparse's parsers give is here too, for a call fills it. *)
+
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--
+as_parsed puts has_surely fills own_actions keeps_given acts dests_of parse_called of_argparse adds_argument parser_called store read_named has_named
+store_named names_of under_key call_value method_call into_dict builtin power binop compare_ std_gives_any ordered asked_by_name narrowable under_
+narrowed tag_text unpacked_with tagged cond answer settled side instance_of receives eval joined share_sites gives eval_ eval_written written_bound
+type_of sliced comprehension defaults call latest locals_of call_with by_any_name call_built_in std_known library struct_name only_value format_texts
+unpacked made_collection assign
+
+file flow_stmt
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): statements. *)
+
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--
+falls decorator_kind leaves stmts stmt_then class_attribute stmt decorated caught named_body class_def std_top
+
+file flow_solve
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types (Flow): the fixed point over a program, and which objects are kept apart in it. *)
+
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--
+`exception Too_much` doubt_names run_fn seconds reached_top gives_namespace why_open names_computed uses_of copy_names says_copies uses_known
+uses_once feeders unseen_calls imported_by_program taking takes reach_of note_only_read plain_parsers parsers_astray wake solve1 short of_partial
+type_name choose project contexts copies plain_state full_state kept_apart solve set_text show
+
+file flow
+(* SPDX-License-Identifier: MIT *)
+(* The flow of types over the whole program (docs/design/flow-types.md).
+
+   For every place of a program (a parameter, a local, a result, a field by its object's own class, a module variable,
+   a class attribute, the elements of a list, dict, set or tuple by the place that makes it) the set of what it can
+   hold as the program runs: the least sets that the program's assignments, calls, stores and returns allow, found
+   without regard to the order of the definitions. Only what a call reaches is looked at.
+
+   A set is an upper bound, so every way a value can come to a place is followed, or the place is [Top]: anything.
+   What goes into a [Top] place, or into code that is not followed, has left: a function among it may be called with
+   anything from then on, a container be given anything (leave).
+
+   The sets are written as hints where the type inference would be asked (Infer): the checker stays the judge, and a
+   hint that it does not take is left out of the next load (reject).
+
+   This file has the hints and the answers for the other passes. The sets are found by Flow_base, Flow_places,
+   Flow_names, Flow_std, Flow_attributes, Flow_expr, Flow_stmt and Flow_solve, each of which uses only those before
+   it. *)
+
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--

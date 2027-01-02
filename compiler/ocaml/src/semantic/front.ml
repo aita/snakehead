@@ -3623,7 +3623,7 @@ let replace_methods ~project st = simplify Unreached.replaced Unreached.without_
 let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
   if not (whole_program ~project st root reached) then Hashtbl.create 1
   else
-    let given = List.exists (fun (u : unit_) -> not (Stdmods.in_dir u.path) && Flow.gives_namespace u.ast) st.order in
+    let given = List.exists (fun (u : unit_) -> not (Stdmods.in_dir u.path) && Flow_solve.gives_namespace u.ast) st.order in
     Unreached.find ~never_run:Flow.never_reached (List.map (fun (u : unit_) ->
       let std = Stdmods.in_dir u.path in
       { Unreached.path = u.path; ast = u.ast; inferred = looked_for u; reached = reached u; std; given = std && Flow.may_come u.cname;
@@ -4181,7 +4181,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       | Some p ->
         if stats then prerr_endline (Printf.sprintf "flow: %d names are typed that were Anys, %d stay Anys, in %d loads more; the solver took %.3f s"
                                        (List.length (List.filter (fun k -> not (Hashtbl.mem Flow.support k)) tried))
-                                       (Hashtbl.fold (fun k () n -> if Hashtbl.mem Flow.support k then n else n + 1) Flow.rejected 0) !Flow.loads !Flow.seconds);
+                                       (Hashtbl.fold (fun k () n -> if Hashtbl.mem Flow.support k then n else n + 1) Flow.rejected 0) !Flow.loads !Flow_solve.seconds);
         p
       | None ->
         let blamed = List.sort_uniq compare (List.filter (Hashtbl.mem Flow.live) (!Anys.flow_blamed @ List.concat_map (fun f -> !Anys.flow_blame (Anys.involved f)) !Anys.failures)) in
@@ -4214,7 +4214,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     else begin
       if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
         prerr_endline (Printf.sprintf "flow first: solved %b, %d names have the solver's hint, %d lost it, %d names are Anys, %d loads; the solver took %.3f s"
-                         !Flow.solved (Hashtbl.length Flow.live) !laid_back (Hashtbl.length Anys.names) !runs !Flow.seconds);
+                         !Flow.solved (Hashtbl.length Flow.live) !laid_back (Hashtbl.length Anys.names) !runs !Flow_solve.seconds);
       Flow.all_names := false; Anys.flow_first := false;
       turned_order := not !Flow.gave_up;
       (* (it ended with every name of a module an Any, which the present order may do better than: that order, from
@@ -4324,7 +4324,7 @@ and dynamic_copies () =
         let reached n = by (Anys.Called n) || by (Anys.Read n) in
         let stored_by_std n = List.exists (fun o -> o <> "" && Anys.reaches_by ~origin:o (Anys.Set n) (path_of c.cmod) c.cname) (Anys.from (Anys.Set n)) in
         (* (copy.deepcopy stores lists and dicts of its own making into the copy: a typed list made of one would refuse a change) *)
-        let deep_copied = !Anys.reaches ~origin:Flow.deep_copied ~computed:None (path_of c.cmod) c.cname in
+        let deep_copied = !Anys.reaches ~origin:Flow_places.deep_copied ~computed:None (path_of c.cmod) c.cname in
         (* (a field with a hint keeps its type: a list goes by reference) *)
         List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any f.fname && not (List.for_all known set_by_any && Flow.holds_only (path_of c.cmod) c.cname f.fname f.fty) || stored_by_std f.fname || hidden f.fty && (read_any || deep_copied || reached f.fname)) then
                       begin
@@ -4492,7 +4492,7 @@ and load_program_once ~first ~again ~project source : program =
       reached in
   let imports_of (u : unit_) = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] in
   let flow_units (tree : unit_ -> A.module_) =
-    List.map (fun (u : unit_) -> { Flow.cname = u.cname; py = u.pyname; path = u.path; display = u.display; ast = tree u; imports = imports_of u;
+    List.map (fun (u : unit_) -> { Flow_base.cname = u.cname; py = u.pyname; path = u.path; display = u.display; ast = tree u; imports = imports_of u;
                                    reachable = reached u; deps = u.deps; root = u == root; std = Stdmods.in_dir u.path || (Enum_twins.is_twin u.pyname && Stdmods.is_std_module (Enum_twins.python_name u.pyname)) }) st.order in
   Flow.loaded := lazy (flow_units (fun u -> u.ast));
   unreached_now := None;
@@ -4710,7 +4710,7 @@ and load_program_once ~first ~again ~project source : program =
      && whole () then begin
     Flow.had_turn := true;
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units as_loaded));
-    if !Dynamic.why && not !Flow.solved then prerr_endline ("flow: not solved: " ^ Option.value !Flow.why_open ~default:"off");
+    if !Dynamic.why && not !Flow.solved then prerr_endline ("flow: not solved: " ^ Option.value !Flow_solve.why_open ~default:"off");
     if !Type_copies.on && constants_passed ~project st then (Flow.reset (); raise Class_consts.Load_again);
     if Class_copies.found () then (Flow.reset (); raise Class_consts.Load_again);
     if Apart.found (flow_units as_loaded) then (Flow.reset (); raise Class_consts.Load_again);
@@ -4726,8 +4726,8 @@ and load_program_once ~first ~again ~project source : program =
      let units = flow_units as_loaded in
      if not (whole_program ~project st root reached) then prerr_endline "flow: not solved: the program is not seen whole"
      else if !Flow.had_turn && not !Flow.own_load && Hashtbl.length Types.mixed_mods > 0 then prerr_endline "flow: not solved: the load that is made for it ended before it"
-     else if Flow.names_computed units then prerr_endline ("flow: not solved: " ^ Option.value !Flow.why_open ~default:"a name may be computed")
-     else (match Flow.solve units with () -> Flow.show () | exception Unreached.Open what -> prerr_endline ("flow: not solved: " ^ what));
+     else if Flow_solve.names_computed units then prerr_endline ("flow: not solved: " ^ Option.value !Flow_solve.why_open ~default:"a name may be computed")
+     else (match Flow_solve.solve units with () -> Flow_solve.show () | exception Unreached.Open what -> prerr_endline ("flow: not solved: " ^ what));
      exit 0
    | _ -> ());
   let record_path = match !Infer.record_file with

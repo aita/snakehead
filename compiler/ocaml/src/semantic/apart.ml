@@ -7,13 +7,17 @@
    - A field that the objects of a class and those of one below it hold with values of other types (an array, a list of
      arrays), each set by its own class's code: two fields.
 
-   Both are found from the sets of the first load's solving (Flow.values: what the object and the index of each place are), and
+   Both are found from the sets of the first load's solving (Flow_base.values: what the object and the index of each place are), and
    made in the trees of the next loads, before any type is looked for; the solver then runs again, on the program so
    written. A set is an upper bound, so what is done here is what every run does. Where one place of a name is
    not sure (an object or an index of either kind, or of any), all of it stays as it is written. *)
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module O = Syntax.Overloads
+open Flow_base
+open Flow_places
+open Flow_names
+open Flow_solve
 open Flow
 
 let off = ref (Sys.getenv_opt "SNAKEHEAD_APART" = Some "0")

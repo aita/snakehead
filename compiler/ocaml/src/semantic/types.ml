@@ -1871,7 +1871,7 @@ let boxed_in_dynamic (t : ty) =
   | t -> table t || unboxable t = None
 
 (* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
-   namespace, which is its own unless the program gives it one (Flow.gives_namespace), copy for what it copies (Flow.call_fn), dataclasses' functions
+   namespace, which is its own unless the program gives it one (Flow_solve.gives_namespace), copy for what it copies (Flow_attributes.call_fn), dataclasses' functions
    for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
 let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
 (* (what the dict that vars(o) is does, the program does; so does what object.__setattr__(o, n, v) is) *)

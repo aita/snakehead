@@ -10,31 +10,31 @@ let on = Sys.getenv_opt "SNAKEHEAD_ANYS_SHOW" <> None
 let solver path (key : Anys.key) of_class =
   if not !Flow.solved then ("", "not solved")
   else begin
-    let s = Flow.s () in
-    let set k = match Hashtbl.find_opt s.places k with Some (p : Flow.place) -> p.v | None -> Flow.none in
+    let s = Flow_base.s () in
+    let set k = match Hashtbl.find_opt s.places k with Some (p : Flow_base.place) -> p.v | None -> Flow_base.none in
     let v, hint = match key with
       | Anys.Local (_, at, n) -> (match Hashtbl.find_opt Flow.fn_at_place (path, at) with
-          | Some id when s.fns.(id).reached -> (Some (set (Flow.Var (id, n))), Flow.hint_of key)
+          | Some id when s.fns.(id).reached -> (Some (set (Flow_base.Var (id, n))), Flow.hint_of key)
           | _ -> (None, None))
       | Result (_, at) -> (match Hashtbl.find_opt Flow.fn_at_place (path, at) with
-          | Some id when s.fns.(id).reached -> (Some (set (Flow.Ret id)), Flow.hint_of key)
+          | Some id when s.fns.(id).reached -> (Some (set (Flow_base.Ret id)), Flow.hint_of key)
           | _ -> (None, None))
       | Global (_, n) ->
-        (match Hashtbl.fold (fun _ (u : Flow.unit_in) acc -> if u.path = path then Some u else acc) s.units None with
-         | Some u -> (Some (set (Flow.Glob (u.cname, n))), Flow.hint_of key)
+        (match Hashtbl.fold (fun _ (u : Flow_base.unit_in) acc -> if u.path = path then Some u else acc) s.units None with
+         | Some u -> (Some (set (Flow_base.Glob (u.cname, n))), Flow.hint_of key)
          | None -> (None, None))
       | Field x ->
-        let v = ref (set (Flow.Wild x)) and hint = ref None in
+        let v = ref (set (Flow_base.Wild x)) and hint = ref None in
         for c = 0 to s.ncls - 1 do
           let k = s.classes.(c) in
-          if Flow.short k.cdef.cname = of_class || k.cdef.cname = of_class then begin
-            v := Flow.union !v (set (Flow.Field (c, 0, x)));
+          if Flow_solve.short k.cdef.cname = of_class || k.cdef.cname = of_class then begin
+            v := Flow_places.union !v (set (Flow_base.Field (c, 0, x)));
             if !hint = None && List.mem_assoc x (Flow.field_sites k) then hint := Flow.field_hint c x
           end
         done;
         (Some !v, !hint)
       | Display _ | Ends _ -> (None, None) in
-    (Option.value hint ~default:"", match v with None -> "not reached" | Some v -> Flow.set_text v)
+    (Option.value hint ~default:"", match v with None -> "not reached" | Some v -> Flow_solve.set_text v)
   end
 
 let rec cause key depth = match Hashtbl.find_opt Anys.causes key with

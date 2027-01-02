@@ -18,6 +18,10 @@
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module C = Const_params
+open Flow_base
+open Flow_places
+open Flow_names
+open Flow_solve
 open Flow
 
 let off = Sys.getenv_opt "SNAKEHEAD_CLASS_COPIES" = Some "0"
@@ -310,7 +314,7 @@ let decide (units : unit_in list) used =
   let stands x = match Hashtbl.find_opt stands x with
     | Some r -> r
     | None -> let r = (match place_of x with (Some p, a) -> Some (p, enclosing p a) | (None, _) -> None) in Hashtbl.replace stands x r; r in
-  (* the calls: of a function that is its caller's object's, each place that calls it so (Flow.passed), by that object *)
+  (* the calls: of a function that is its caller's object's, each place that calls it so (Flow_names.passed), by that object *)
   let stands (t, x) = match t with
     | A_function f when Hashtbl.mem passed (f, x) ->
       List.filter_map (fun at -> match Hashtbl.find_opt site_at at with
@@ -471,8 +475,8 @@ let decide (units : unit_in list) used =
                             else if Hashtbl.mem whole c then "an object of whichever place" else "one kind"))) (List.init s.ncls Fun.id)
   end
 
-(* Asked with the sets of the solving that keeps the objects apart, before they are put together by the program's names (Flow.solve) *)
-let () = Flow.kept_apart := (fun units ->
+(* Asked with the sets of the solving that keeps the objects apart, before they are put together by the program's names (Flow_solve.solve) *)
+let () = Flow_solve.kept_apart := (fun units ->
     if not (off || !barred || !decided || !C.off || not convert || Sys.getenv_opt "SNAKEHEAD_FLOW_SHOW" <> None) then begin
       decided := true;
       match used units with

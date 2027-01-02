@@ -87,7 +87,7 @@ let text_of (e : A.expr) = match one_field e, e.desc with
   | None, A.Call ({ desc = A.Name n; _ }, x :: _, []) when List.mem_assoc n calls && not (plain x) -> Some x
   | _ -> None
 
-(* What of it [m] has, which the solver of the flow of types asks too (Flow.builtin) *)
+(* What of it [m] has, which the solver of the flow of types asks too (Flow_expr.builtin) *)
 let look (m : A.module_) =
   let was = active () in
   let rec note (s : A.stmt) =
