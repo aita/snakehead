@@ -62,6 +62,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `snakehead.log` under CPython is its twin, which writes the same lines but for times, thread numbers and, in an exception's
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
+- In python mode, a function without hints given as a sink (`log.configure(sink=f)`) is a compile-time error where the module's types are lost (`got Callable[[Any], None]`): write its hint.
 
 - After `gc.disable()`, a program with the mini collector (a board, `gc = "mini"`) is still collected when its memory is all taken, rather than end. CPython goes on
   freeing by its reference counts and makes no such collection.
