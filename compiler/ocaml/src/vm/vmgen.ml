@@ -136,6 +136,20 @@ let closure_keys : (string, unit) Hashtbl.t = Hashtbl.create 16
 let is_closure (f : func) = Hashtbl.mem closure_keys (func_key f)
 let fn_link (f : func) = if is_closure f then Printf.sprintf "%s@%d:%d" (func_link f) f.floc_.line f.floc_.col else func_link f
 
+(* The closures that the image's code makes, by that link. An image has one function of a link: two that the compiler made at one place
+   would be one there, called with what the other captures. So it is an error of the compiler's, and no wrong image. (A copy of a closure,
+   which captures and gives the same, may share it.) *)
+let closures_made : (string, func) Hashtbl.t = Hashtbl.create 64
+let made_closure (f : func) =
+  let link = fn_link f in
+  let shape (g : func) = (List.map (fun (v : var) -> (v.vname, v.boxed)) g.captures, g.captures_self <> None, List.length g.fsig.params) in
+  (match Hashtbl.find_opt closures_made link with
+   | Some g when g != f && shape g <> shape f ->
+     Syntax.Diag.error f.floc_ "internal error: two functions of the compiler's have one place, %s (please report it)" link
+   | Some _ -> ()
+   | None -> Hashtbl.replace closures_made link f);
+  link
+
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op *)
 let dyn_ops = Semantic.Dynamic.ops
 
@@ -1503,7 +1517,7 @@ and into fc (x : expr) d =
      if f.captures_self <> None then abc fc "MOV" (base + caps - 1) fc.self_reg 0;
      abc fc "FUNC" d (if caps = 0 then 0 else base) caps;
      (* in a generic function's instance: the closure's instance for the same type arguments *)
-     word fc (funcref (if !tsubst = [] then fn_link f else !request_closure loc f))
+     word fc (funcref (if !tsubst = [] then made_closure f else !request_closure loc f))
    | FuncRef f ->
      (* (a host function as a value is a lambda calling it: Check's host_value_lambda) *)
      if f.extern <> None then unsupported loc "a host function as a value in the VM";
@@ -5583,6 +5597,7 @@ let register_closures (p : program) =
   Hashtbl.reset own_modules;
   List.iter (fun (m : module_) -> Hashtbl.replace own_modules m.mod_name ()) p.modules;
   Hashtbl.reset closure_keys;
+  Hashtbl.reset closures_made;
   List.iter (fun (m : module_) ->
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.closures;
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.method_closures) p.modules
