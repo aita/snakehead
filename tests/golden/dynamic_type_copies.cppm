@@ -63,14 +63,11 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dynamic_type_copies {
 
-Any snk_h_ov200_deep(Int x);
-Any snk_h_ov250_deep(Any x);
-
 // L25: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    std::variant<Int, str> v{};
     Any dyn_attrs_{};
 
     // L26: def __init__(self, v):
@@ -83,7 +80,7 @@ struct Node : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L149: def __init__(self):
@@ -99,7 +96,7 @@ struct Box : Object {
     SNK_SMALL Box* snk_h_ov250_put(Int x);
 
     // L157: def shown(x):
-    static Any shown(Any x);
+    SNK_SMALL static Any shown(Any x);
 
     // L157: def shown(x):
     SNK_SMALL static Int snk_h_ov200_shown(Int x);
@@ -149,9 +146,6 @@ struct yields final : Generator<Int, py::NoneType, py::NoneType> {
 //         call's argument has.""" import functools import traceback def size(x, k):
 Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
-
-// L7: def size(x, k):
-Any size(Any x, Any k);
 
 // L7: def size(x, k):
 Int snk_h_ov200_size(Int x, Int k);
@@ -322,16 +316,10 @@ Any binds(Int x);
 str snk_h_ov200_binds(str x);
 
 // L73: def assigns(x):
-SNK_SMALL Any assigns(Any x);
-
-// L73: def assigns(x):
 str snk_h_ov200_assigns(std::variant<Int, str> x);
 
 // L73: def assigns(x):
 str snk_h_ov250_assigns(str x);
-
-// L80: def named(x="none", sep="-"):
-Any named(Any x = py::box(str("none")), Any sep = py::box(str("-")));
 
 // L80: def named(x="none", sep="-"):
 str snk_h_ov200_named(Int x = 0, str sep = "-");
@@ -372,9 +360,6 @@ fn<std::variant<Int, str>(Int)> closes(std::variant<Int, str> x);
 SNK_SMALL Int adds(std::variant<Int, str> x);
 
 // L162: def pair(a, b, *, last=0):
-Any pair(Any a, Any b, Any last = py::box(Int(0)));
-
-// L162: def pair(a, b, *, last=0):
 Int snk_h_ov200_pair(Int a, Int b, Int last = 0);
 
 // L162: def pair(a, b, *, last=0):
@@ -384,22 +369,16 @@ str snk_h_ov250_pair(str a, Int b, Int last = 0);
 Any snk_h_ov300_pair(Int a, str b, Int last = 0);
 
 // L169: def fails(x):
-Any fails(Any x);
-
-// L169: def fails(x):
 Int snk_h_ov200_fails(Int x);
 
 // L169: def fails(x):
 Int snk_h_ov250_fails(str x);
 
 // L175: def deep(x):
-SNK_SMALL Any deep(Any x);
-
-// L175: def deep(x):
 Any snk_h_ov200_deep(Int x);
 
 // L175: def deep(x):
-Any snk_h_ov250_deep(Any x);
+Any snk_h_ov250_deep(str x);
 
 // L181: def main():
 void main();

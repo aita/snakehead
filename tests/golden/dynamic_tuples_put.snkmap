@@ -2,31 +2,31 @@ snakehead-sourcemap 1
 file dynamic_tuples_put.cppm dynamic_tuples_put.py
 file dynamic_tuples_put.impl.cpp dynamic_tuples_put.py
 28 9 def put(xs: Any, item: Any) -> None:
-35 10 xs.append(item)
-36 11 xs[0] = item
-37 12 xs.insert(1, item)
-38 13 xs += [item]
-39 14 xs[1:2] = [item, item]
-41 15 xs.reverse()
-f 29 42 9 put
-45 18 def main():
-50 19 pairs: list[tuple[int, str]] = [(1, "a"), (2, "b")]
-66 20 put(pairs, (3, "c"))
-69 21 print(pairs, [n + 1 for n, s in pairs])
-82 22 floats: list[tuple[float, float]] = [(0.5, 1.5)]
-84 23 put(floats, (2.0, 4.0))
-87 24 print(floats, sum([a / b for a, b in floats]))
-101 25 nested: list[tuple[int, tuple[str, bool]]] = []
-102 26 nested.append((1, ("x", True)))
-106 27 put(nested, (2, ("y", False)))
-110 28 print(nested, [t[1][0] for t in nested])
-122 29 rows: list[tuple[int, ...]] = [(1, 2, 3)]
-127 30 put(rows, ())
-128 31 put(rows, (4, 5))
-131 32 print(rows, [sum(r) for r in rows])
-144 33 held: list[tuple[str, list[int]]] = [("k", [1])]
-149 34 put(held, ("l", [2, 3]))
-152 35 print(held)
-f 46 153 18 main
-156 38 main()
-f 157 161 1 <module>
+36 10 xs.append(item)
+37 11 xs[0] = item
+38 12 xs.insert(1, item)
+39 13 xs += [item]
+40 14 xs[1:2] = [item, item]
+42 15 xs.reverse()
+f 29 43 9 put
+46 18 def main():
+51 19 pairs: list[tuple[int, str]] = [(1, "a"), (2, "b")]
+59 20 put(pairs, (3, "c"))
+64 21 print(pairs, [n + 1 for n, s in pairs])
+70 22 floats: list[tuple[float, float]] = [(0.5, 1.5)]
+72 23 put(floats, (2.0, 4.0))
+77 24 print(floats, sum([a / b for a, b in floats]))
+87 25 nested: list[tuple[int, tuple[str, bool]]] = []
+89 26 nested.append((1, ("x", True)))
+91 27 put(nested, (2, ("y", False)))
+97 28 print(nested, [t[1][0] for t in nested])
+102 29 rows: list[tuple[int, ...]] = [(1, 2, 3)]
+104 30 put(rows, ())
+108 31 put(rows, (4, 5))
+113 32 print(rows, [sum(r) for r in rows])
+118 33 held: list[tuple[str, list[int]]] = [("k", [1])]
+121 34 put(held, ("l", [2, 3]))
+128 35 print(held)
+f 47 129 18 main
+132 38 main()
+f 133 137 1 <module>

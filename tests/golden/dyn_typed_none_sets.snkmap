@@ -1,74 +1,46 @@
 snakehead-sourcemap 1
 file dyn_typed_none_sets.cppm dyn_typed_none_sets.py
 0 40 main()
-29 7 class Animal:
-42 12 class Zoo:
-63 22 "add": lambda z: z.some.add(None),
-71 23 "update": lambda z: z.some.update([None]),
-79 24 "ior": lambda z: ior(z.some, {None}),
-87 25 "field": lambda z: setattr(z, "some", {None}),
-95 23 "update": lambda z: z.some.update([None]),
-103 24 "ior": lambda z: ior(z.some, {None}),
-111 25 "field": lambda z: setattr(z, "some", {None}),
-119 22 "add": lambda z: z.some.add(None),
-127 23 "update": lambda z: z.some.update([None]),
-135 24 "ior": lambda z: ior(z.some, {None}),
-143 25 "field": lambda z: setattr(z, "some", {None}),
+28 7 class Animal:
+41 12 class Zoo:
+62 22 "add": lambda z: z.some.add(None),
+70 23 "update": lambda z: z.some.update([None]),
+78 24 "ior": lambda z: ior(z.some, {None}),
+86 25 "field": lambda z: setattr(z, "some", {None}),
 file dyn_typed_none_sets.impl.cpp dyn_typed_none_sets.py
 0 40 main()
-28 8 def __init__(self, n: str) -> None:
-30 9 self.n = n
-34 13 def __init__(self) -> None:
+27 8 def __init__(self, n: str) -> None:
+29 9 self.n = n
+33 13 def __init__(self) -> None:
 39 14 self.some: set[Animal] = {Animal("a")}
-f 35 42 13 __init__
+f 34 42 13 __init__
 45 17 def ior(s, x):
-63 18 s |= x
-f 46 64 17 ior
-67 29 def main() -> None:
-81 30 for name, f in CASES.items():
-86 31 z = Zoo()
-87 32 try:
-88 33 f(z)
-90 34 print(name, len(z.some))
-l 88 92
-93 36 print(name, "refused")
-l 93 94
-f 68 97 29 main
-99 22 "add": lambda z: z.some.add(None),
-f 100 111 22 <lambda>
-113 23 "update": lambda z: z.some.update([None]),
-f 114 125 23 <lambda>
-127 24 "ior": lambda z: ior(z.some, {None}),
-f 128 141 24 <lambda>
-143 25 "field": lambda z: setattr(z, "some", {None}),
-f 144 154 25 <lambda>
-156 23 "update": lambda z: z.some.update([None]),
-f 157 168 23 <lambda>
-170 24 "ior": lambda z: ior(z.some, {None}),
-f 171 184 24 <lambda>
-186 25 "field": lambda z: setattr(z, "some", {None}),
-f 187 197 25 <lambda>
-199 22 "add": lambda z: z.some.add(None),
-f 200 211 22 <lambda>
-213 23 "update": lambda z: z.some.update([None]),
-f 214 225 23 <lambda>
-227 24 "ior": lambda z: ior(z.some, {None}),
-f 228 241 24 <lambda>
-243 25 "field": lambda z: setattr(z, "some", {None}),
-f 244 254 25 <lambda>
-257 21 CASES = {
-g 274
-275 21 CASES = {
-g 281
-282 21 CASES = {
-g 288
-289 21 CASES = {
-g 295
-296 21 CASES = {
-f 258 302 1 <module>
-325 29 def main() -> None:
-330 40 main()
-g 382
-383 40 main()
-g 402
-403 40 main()
+64 18 s |= x
+f 46 65 17 ior
+68 29 def main() -> None:
+74 30 for name, f in CASES.items():
+78 31 z = Zoo()
+79 32 try:
+80 33 f(z)
+82 34 print(name, len(z.some))
+l 80 84
+85 36 print(name, "refused")
+l 85 86
+89 30 for name, f in CASES.items():
+f 69 90 29 main
+92 22 "add": lambda z: z.some.add(None),
+f 93 99 22 <lambda>
+101 23 "update": lambda z: z.some.update([None]),
+f 102 109 23 <lambda>
+111 24 "ior": lambda z: ior(z.some, {None}),
+f 112 121 24 <lambda>
+123 25 "field": lambda z: setattr(z, "some", {None}),
+f 124 136 25 <lambda>
+139 21 CASES = {
+f 140 160 1 <module>
+183 29 def main() -> None:
+188 40 main()
+g 226
+227 40 main()
+g 246
+247 40 main()

@@ -138,7 +138,7 @@ dynamic.py: 1 names without hints: 0 are Any (module variables 0 of 1), 0 hold A
 dynamic.py: ok
 ```
 
-Dynamic code is not all of Python either: `eval()` and `exec()` are still refused, and some forms that
+Dynamic code is not all of Python either: `eval()` and `exec()` take a text that is written in the program (`eval("a + b")`) and are refused for any other, and some forms that
 typed code has are not there yet ([Differences](differences.md#not-yet)).
 
 
@@ -200,29 +200,42 @@ In a program that loads modules while it runs, a hint that binds and says the it
 too where such a module may get at that list: a `list[int]` would be a copy of the list that the module has. Inside a `Callable[[list[int]], int]` that list alone becomes an `Any`.
 One that went still says what to expect: a list made there is stored by what its items are until another value goes in, and loops over it are as fast. Hints that name a type
 parameter (`list[T]`) stay, as does that of a name whose list a typed module is given and keeps; and all of them do where the program compiles with them alone.
+
+Some programs run although a type checker refuses their hints. Where hints bind, dynamic code takes these, and the value decides:
+
+- a `T | None` given where a hint says `T`: the hint is read as `T | None`, also the `T` of a `Callable[[T], None]`, a `list[T]` or a `tuple[T, int]`. A None passes, and what is done with it raises
+  what CPython raises (`'NoneType' object has no attribute 'n'`), or nothing. So it is where a value comes of which nothing is known (`json.loads()`). So is a `None` that is written there: `def f(p: P = None)`, `self.p: P = None`, `f(None)`, `return None`;
+- an object of a class where a hint says a class below it: tested as the program runs, a `TypeError` where it does not fit;
+- a local without a hint that is a `T` first and a `T | None` later is a `T | None` from the start;
+- a function that returns something, given for a `Callable[[T], None]`: what it returns is dropped;
+- functions whose hints name different classes, held in one field or list: one type, of what those classes derive from, each function with a test of its own class;
+- an attribute or a method of a value of a type parameter without a bound (`self.key.compare_to(key)` of a `class Node[K, V]`), and `==` of two such values: looked up by what the parameter stands for;
+- `class Nodes(Set)` of a `class Set[T]` of the program: the same type parameter, found for each object.
+
 `snakehead check --report=types` names every hint that was dropped, and why.
 
 ## Making them fast
 
 An `Any` costs time: each operation on it looks at the value's type first, and numbers in it are not held
-as plain machine values. A name with a type costs nothing extra. So:
+as plain machine values. A name with a type costs nothing extra. Where many names are `Any`s, `check --report=types` begins with the line of the
+program that most of them come from (`most types are lost here, 25 of the 62 Anys: game.py:35: ...`): start there. So:
 
 1. **Keep dynamic code to the modules that need it.** Do not mark a whole program dynamic for one module.
-2. **Ask which names have no type.** `--untyped-warnings=warn` (or the word `untyped-warnings=warn` in the
+2. **Ask which names have no type.** `untyped = "warn"` in `[lints]` (or the word `untyped-warnings=warn` in the
    comment) names the first of them for each cause:
 
    <!-- from: examples/dynamic_warned.py -->
    ```python
    # snakehead: mode=python, untyped-warnings=warn
-   setting = 80
-   print(f"{setting}")
-   setting = "eighty"
+   import json
+
+   setting = json.loads("80")
    print(f"{setting}")
    ```
 
    <!-- from: examples/dynamic_warned.warn -->
    ```
-   dynamic_warned.py:2:1: warning: no type found: setting is an Any: on line 4, expected int, got str [untyped]
+   dynamic_warned.py:4:1: warning: no type found: setting is an Any: on line 4, what `json.loads("80")` gives has no type known when compiling [untyped]
      hint: write its type, `setting: T`, or Any for T where any value is meant
    ```
 

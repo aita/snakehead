@@ -50,6 +50,7 @@ SNK_SMALL bool Base::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 7};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L7: return self.v == o.v
@@ -80,6 +81,7 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
     static constexpr py::Function fn_{"__le__", snk_file_, 9};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L9: return self.v <= o.v
     Int tmp_1 = this->v;  SNK_ROOTS(o, tmp_1);
@@ -93,6 +95,7 @@ bool A::snk_u_ZuZuge_Zu(Any other)
 {
     SNK_DEF("__ge__", 11, bool);
 
+    const py::call_level level_;
     // L11: class A(M):
     //          __slots__ = ()
     Any tmp_1 = py::box(this);  SNK_CHECK(11); SNK_GC_WITH(this, other, tmp_1);
@@ -130,6 +133,7 @@ bool A::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 11, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L11: class A(M):
     //          __slots__ = ()
@@ -170,6 +174,7 @@ bool A::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 11, bool);
 
+    const py::call_level level_;
     // L11: class A(M):
     //          __slots__ = ()
     Any tmp_1 = py::box(this);  SNK_CHECK(11); SNK_GC_WITH(this, other, tmp_1);
@@ -201,6 +206,7 @@ SNK_SMALL bool B::snk_u_ZuZult_Zu(Any o)
 {
     SNK_DEF("__lt__", 14, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(this, o, (Int) tmp_1);
     py::print("B.lt");  SNK_GC();
@@ -238,6 +244,7 @@ SNK_SMALL bool P::snk_u_ZuZuge_Zu(Any o)
     static constexpr py::Function fn_{"__ge__", snk_file_, 20};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L20: return self.x >= o.x
     Any snk_u = py::box(this->x);  SNK_GC_WITH(this, o, snk_u);  SNK_ROOTS(o, snk_u);
@@ -250,8 +257,9 @@ SNK_SMALL bool P::snk_u_ZuZuge_Zu(Any o)
 // L18: class P:
 bool P::snk_u_ZuZule_Zu(Any other)
 {
-    SNK_DEF("__le__", 18, bool);  SNK_ROOTS(this, other, (Any) tmp_1, (Any) r, (Any) tmp_2);
+    SNK_DEF("__le__", 18, bool);
 
+    const py::call_level level_;  SNK_ROOTS(this, other, (Any) tmp_1, (Any) r, (Any) tmp_2);
     // L18: class P:
     //          x: int
     //          def __ge__(self, o): return self.x >= o.x
@@ -289,8 +297,9 @@ bool P::snk_u_ZuZule_Zu(Any other)
 bool P::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 18, bool);
-    SNK_ROOTS(this, other, (Any) tmp_1, (Any) r, (Any) tmp_2, (Any) boolop);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) r, (Any) tmp_2, (Any) boolop);
     // L18: class P:
     //          x: int
     //          def __ge__(self, o): return self.x >= o.x
@@ -331,6 +340,7 @@ bool P::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 18, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_1, (Any) r, (Any) tmp_2);
     // L18: class P:
     //          x: int
@@ -365,6 +375,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<B> b_obj;
     dynamic_orders_above::snk_u_Zudyncls_AZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());

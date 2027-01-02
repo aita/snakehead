@@ -57,6 +57,7 @@ SNK_SMALL bool V::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 6};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, o, (Any) snk_u);
     // L6: return isinstance(o, V) and self.x == o.x
@@ -76,6 +77,7 @@ SNK_SMALL Int V::hash_()
 {
     SNK_DEF("__hash__", 7, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L7: return hash(self.x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->x});  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
@@ -88,6 +90,7 @@ SNK_SMALL Any V::up()
 {
     SNK_DEF("up", 8, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_UP_1{"UP"};
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, (Any) tmp_1);
     // L8: return V.UP.x + self.x
@@ -104,6 +107,7 @@ Any total(V* o, Int n)
 {
     SNK_DEF("total", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_UP_1{"UP"};
     static constinit const py::dyn::Site site_UP_2{"UP"};
     static constinit const py::dyn::Site site_x_1{"x"};
@@ -164,6 +168,7 @@ SNK_SMALL void late()
 {
     SNK_DEF("late", 29, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_LATE_1{"LATE"};
     py::dyn::setattr(site_LATE_1, py::box(&W::descriptor), py::box(Int(3)));  SNK_CHECK_GC(29);
 }
@@ -172,6 +177,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_NOPE_1{"NOPE"};
     // L26: V.NOPE
     Any tmp_1 = py::dyn::getattr(site_NOPE_1, py::box(&V::descriptor));
@@ -183,6 +189,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_NOPE_1{"NOPE"};
     // L26: V(1).NOPE
     Any tmp_1 = py::box(py::init(py::make<V>(), py::box(Int(1))));
@@ -195,6 +202,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_LATE_1{"LATE"};
     // L26: W.LATE
     Any tmp_1 = py::dyn::getattr(site_LATE_1, py::box(&W::descriptor));
@@ -207,6 +215,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ZERO_1{"ZERO"};
     static constinit const py::dyn::Site site_UP_1{"UP"};
     static constinit const py::dyn::Site site_ZERO_2{"ZERO"};

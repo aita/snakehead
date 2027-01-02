@@ -39,23 +39,25 @@ SNK_SMALL str KeepCase::optionxform(str optionstr)
 void basics()
 {
     SNK_DEF("basics", 34, void);
-    SNK_ROOTS((::snk::configparser::ConfigParser*) c, (list<str>) snk_u, (Int) snk_u_3,
-            (list<str>) comp, (str) elt,
-            (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_1,
-            (::snk::configparser::SectionProxy*) s, (str) print_arg1, (str) print_arg2,
-            (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) print_arg6, (str) tmp_1,
-            (Int) tmp_2, (Optional<Int>) tmp_4, (Int) tmp_5, (Optional<str>) tmp_6, (str) tmp_7,
-            (str) tmp_9, (str) tmp_10, (Int) tmp_11, (str) tmp_12, (str) tmp_13,
-            (list<str>) options_1, (std::pair<str, str>) item46_8,
-            (::snk::configparser::SectionProxy_items*) SectionProxy_items_1,
-            (py::shadow::ErasedWide) held, (list<str>) comp_2, (str) k_2,
-            (::snk::configparser::SectionProxy_ZuZuiter_Zu*) SectionProxy_iter_1, (Int) _len_1,
-            (list<str>) comp_3, (str) elt_2,
-            (::snk::configparser::SectionProxy_keys*) SectionProxy_keys_1, (Optional<str>) item_1,
-            (str) section,
-            (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_2,
-            (::snk::configparser::SectionProxy*) print_arg1_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::configparser::ConfigParser*) c, (list<str>) snk_u, (Int) snk_u_3,
+                    (list<str>) comp, (str) elt,
+                    (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_1,
+                    (::snk::configparser::SectionProxy*) s, (str) print_arg1, (str) print_arg2,
+                    (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) print_arg6,
+                    (str) tmp_1, (Int) tmp_2, (Optional<Int>) tmp_4, (Int) tmp_5,
+                    (Optional<str>) tmp_6, (str) tmp_7, (str) tmp_9, (str) tmp_10, (Int) tmp_11,
+                    (str) tmp_12, (str) tmp_13, (list<str>) options_1,
+                    (std::pair<str, str>) item46_8,
+                    (::snk::configparser::SectionProxy_items*) SectionProxy_items_1,
+                    (py::shadow::ErasedWide) held, (list<str>) comp_2, (str) k_2,
+                    (::snk::configparser::SectionProxy_ZuZuiter_Zu*) SectionProxy_iter_1,
+                    (Int) _len_1, (list<str>) comp_3, (str) elt_2,
+                    (::snk::configparser::SectionProxy_keys*) SectionProxy_keys_1,
+                    (Optional<str>) item_1, (str) section,
+                    (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_2,
+                    (::snk::configparser::SectionProxy*) print_arg1_2);
     ::snk::configparser::ConfigParser* c =
             py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
             Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # snakehead: mode=python
-# pedantic_test: --untyped-warnings=warn
-# pedantic_test: --unchecked-any-warnings=off
+# pedantic_test: --config=lints.untyped="warn"
+# pedantic_test: --config=lints.unchecked-any="off"
 # The program of untyped.py with a hint where it reports a name: no name is left to report, and what is done with the
 # Anys that are written now is `unchecked-any`'s
 import json

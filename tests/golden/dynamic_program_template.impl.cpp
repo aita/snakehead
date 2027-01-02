@@ -35,6 +35,7 @@ SNK_SMALL void Template::init_(str src)
 {
     SNK_DEF("__init__", 6, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_TAG_1{"TAG"};
     static constinit const py::dyn::Site site_split_1{"split"};  SNK_ROOTS(this, src, (Any) tmp_1);
     // L6: self.tokens = self.TAG.split(src); self.pos = 0; self.root = self.parse()
@@ -54,6 +55,7 @@ Any Template::parse(tuple_of<Any> ends)
 {
     SNK_DEF_RECURSIVE("parse", 7, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_strip_1{"strip"};
@@ -282,6 +284,7 @@ Any Template::value(Any e, Any ctx)
 {
     SNK_DEF("value", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_strip_1{"strip"};
     static constinit const py::dyn::Site site_split_2{"split"};
@@ -378,6 +381,7 @@ str Template::render(Any ctx, Any nodes)
 {
     SNK_DEF_RECURSIVE("render", 30, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -581,9 +585,11 @@ str Template::render(Any ctx, Any nodes)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) compile_1, (Template*) template_1, (Template*) t_1, (Any) snk_u, (Any) snk_u_1,
-            (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_3, (Any) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) compile_1, (Template*) template_1, (Template*) t_1, (Any) snk_u,
+                    (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_3,
+                    (Any) tmp_3);
     ::snk::re::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);

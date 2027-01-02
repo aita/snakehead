@@ -43,15 +43,12 @@ GAPS = {
 # (on the VM alone)
 ONLY_VM = {
     "cases/many_locals": "a function of more than 256 registers",
-    "cases/enum_isinstance_union": "isinstance() of a union that has an IntFlag",
 }
 UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError when compiled yet"
 # (compiled alone)
 COMPILED = {
     "cases/threads_dataclass": UNION_FIELD,
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
-    "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
-    "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/protocol_left_out": "a method of a Protocol called by dynamic code is not compiled to C++ yet",
     "cases/protocol_generic_forms": "a Protocol below an instance of a generic one is not compiled to C++ in dynamic code yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
@@ -172,7 +169,7 @@ def outcome(program: Path, want: bytes, cc: str | None) -> tuple[str, str]:
     if cc is None:
         command = [SNAKEHEAD, "run", program.name, "--mode=python", "--build-dir", program.stem + "_vm"]
     else:
-        command = [SNAKEHEAD, "run", "--native", program.name, "--mode=python", "--cc", cc, "--debug=none", "--build-dir", program.stem + "_" + cc]
+        command = [SNAKEHEAD, "run", "--native", program.name, "--mode=python", "--cc", cc, '--config=profile.dev.debug="none"', "--build-dir", program.stem + "_" + cc]
     _, out, err = run([*command], program.parent, timeout=600)
     if out == want:
         return "same", ""

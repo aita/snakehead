@@ -10,7 +10,7 @@ type Binop = Add | Sub | Mult | MatMult | Div | Mod | Pow | LShift | RShift | Bi
 type Unaryop = Invert | Not | UAdd | USub
 type Cmpop = Eq | NotEq | Lt | LtE | Gt | GtE | Is | IsNot | In | NotIn
 
-type Expr { kind as desc, loc } =
+type Expr by desc at loc =
   | BoolOp | NamedExpr | BinOp | UnaryOp | Lambda | IfExp | Dict | Set | ListComp | SetComp | DictComp | GeneratorExp
   | Yield | YieldFrom | Await | Compare | Call | FormattedValue | JoinedStr | Constant | Attribute | Subscript
   | Starred | Name | List | Tuple | Slice
@@ -20,11 +20,11 @@ type Arguments = { posonlyargs, args, vararg, kwonlyargs, kw_defaults, kwarg, de
 type Arg = { name, annotation, aloc }
 type Alias = { aname, asname, alias_loc }
 
-type Stmt { kind as s, loc as sloc } =
+type Stmt by s at sloc =
   | FunctionDef | ClassDef | Return | Delete | Assign | AugAssign | AnnAssign | For | While | If | With | Raise | Try
   | Assert | Import | ImportFrom | Global | Nonlocal | Expr | Pass | Break | Continue | Match
 type Case as match_case = { pattern, guard, mbody }
-type Pattern { kind as p, loc as ploc } =
+type Pattern by p at ploc =
   | MatchValue | MatchSingleton | MatchSequence | MatchMapping | MatchClass | MatchStar | MatchAs | MatchOr
 type Funcdef = { fname, fargs, body, decorators, returns, type_params, is_async }
 type TypeParam = { tname, tbound, tloc }

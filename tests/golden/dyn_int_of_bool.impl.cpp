@@ -25,6 +25,7 @@ Any snk_h_ov200_f(bool a)
 {
     SNK_DEF("f", 3, Any);
 
+    const py::call_level level_;
     // L5: return [int(a), +a, round(a), a]
     Any tmp_1 = py::box(Int(a));  SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::box(Int(a));  SNK_GC_WITH(tmp_1, tmp_2);  SNK_ROOTS(tmp_1, tmp_2);
@@ -49,6 +50,7 @@ str snk_h_ov200_g(Any a)
 {
     SNK_DEF("g", 9, str);
 
+    const py::call_level level_;
     if (py::any_is_int(a)) {  SNK_ROOTS((decltype(a)) a, (Int) tmp_3);
         // L11: a = int(a)
         Int tmp_1 = py::dyn::whole_of(a);  SNK_CHECK(11);

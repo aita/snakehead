@@ -164,8 +164,17 @@ A typed tuple made into an Any is a new object each time, which only `x is y` of
 tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
 such question is met after that, the program is loaded again with every tuple held as one object.
 
+An error may also be about a value whose type comes from no name without a hint: a standard module's function, a hint, or code that the compiler
+writes (a namedtuple's `_make`, the function that makes an object of a class below `int`). No name is left to add there, and the place is left
+instead (`Anys.left`, `Anys.left_stmts`): what the last step would do there is done in that statement alone, and the other names keep their types. First a typed value that
+becomes an `Any` is copied there, as where every name is one; then the whole statement is checked as dynamic code. Three errors are never left so: a
+function whose parameters have types as an `Any`, since what calls it from dynamic code gives it anything; a function that a value gives, whose `*args`
+and defaults are known only where it is made; and an `Any` that goes to a name of one type,
+since the type may be a wrong guess and the conversion a TypeError that CPython does not have. There the names of the functions around the place, ring by ring, are
+added before all of the program's.
+
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
-finitely many names. Of 444 programs of the tests without hints, it is reached by 14 (`tests/types_lost.py`). A name that only a
+finitely many names or places. Of 952 programs of the tests without hints, none reaches it (`tests/types_lost.py`); 50 did before places were left. A name that only a
 def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
 
 A function that is called with several types has its hints in several forms (`Infer.forms_of`: a type parameter, then one with
@@ -437,7 +446,7 @@ the name another value, so the names it stores are collected before anything is 
   Protocol that has the method. For a name that only a computed `setattr` may be, the method itself is taken there (docs/differences.md).
 - **`setattr` with a computed name** may store any name, of the objects that it is used on alone: the next section. `setattr` as a value, which anything
   may call, stores to any object: then every method is looked up. argparse's own such stores count only where the program gives `parse_args` an object of
-  its own. The prompt, which has not seen what comes, looks every method up.
+  its own, and then for that object's class ([flow-types.md](flow-types.md), 22). The prompt, which has not seen what comes, looks every method up.
 - **Before the arguments**: `o.step(f(o))` reads `o.step` and then runs `f`, for such a name. Where the arguments run nothing it is one call by name.
   Where they do, the C++ holds the object itself in place of the method, if the method is its class's, and calls it as any other
   (`Lexpr.kept_method`, `dyn::method_kept`): no method object is made.
@@ -458,8 +467,8 @@ the name another value, so the names it stores are collected before anything is 
 
 `setattr(o, name, v)`, `getattr(o, name)`, `hasattr(o, name)`, `vars(o)` and `o.__dict__` may be of any attribute, but only of `o`. One of them
 used to take from the whole program what it knew: every method was looked up, every field was an `Any`, and the flow of types was not
-solved. Now the flow of types says which classes `o` may be of ([flow-types.md](flow-types.md), `Flow.of_any_name`), and the checker
-takes for unknown what is of those classes and of the ones above them (`Dynamic.know_names`):
+solved. Now the flow of types says which classes `o` may be of ([flow-types.md](flow-types.md), section 22), and the checker
+takes for unknown what is of those classes and of the ones above them (`Dynamic.stores_so`, `Anys.reaches`):
 
 - **A store**, `vars(o)`, `o.__dict__`: their fields without a hint are `Any`s; a field with one tests what it is given, as ever.
 - **`setattr`** besides: their methods are looked up. The call asks whether the object has attributes of its own and calls the method directly if not.
@@ -770,7 +779,7 @@ are filed by a static initialiser, so the linker keeps each, and with it every m
 constructor, called or not. A program without a dynamic module has no tables.
 
 `tests/cases/std_calendar.py` shows it: calendar is dynamic and takes `datetime.date` alone from datetime, whose seven classes
-are typed. Clang 18, x86-64, `--release --debug=none`; the tables were cut from the generated C++ by hand, and the output
+are typed. Clang 18, x86-64, `--release --config 'profile.release.debug="none"'`; the tables were cut from the generated C++ by hand, and the output
 stayed the same:
 
 | datetime's tables | the program |

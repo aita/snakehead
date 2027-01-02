@@ -196,56 +196,57 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 699 0 
 file dynamic_list_narrowed.cppm dynamic_list_narrowed.py
 file dynamic_list_narrowed.impl.cpp dynamic_list_narrowed.py
-35 11 def change(xs: Any, v: Any) -> None:
-47 13 xs.append(v)
-49 14 xs[0] = 9
-50 15 xs += [7]
-53 16 xs.extend([5])
+32 11 def change(xs: Any, v: Any) -> None:
+43 12 if isinstance(xs, list):
+44 13 xs.append(v)
+45 14 xs[0] = 9
+47 15 xs += [7]
+51 16 xs.extend([5])
 55 17 xs.insert(1, 4)
 57 18 xs[0] += 1
-66 19 del xs[2]
-68 20 xs.sort()
-72 21 print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
-f 36 94 11 change
-97 24 def refuses(xs, v):
-101 27 xs.append(v)
-106 28 return len(xs)
-f 98 107 24 refuses
-110 24 def refuses(xs, v):
-115 26 raise TypeError("no list")
-f 111 116 24 refuses
-119 31 def heaps():
-123 32 h: list[int] = []
-127 33 for x in [3, 1, 2]:
-130 34 heapq.heappush(h, x)
-134 35 print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
-138 36 t = 0
-139 37 while h:
-141 38 t = t * 10 + heapq.heappop(h)
-144 39 print(t, h)
-145 40 k: list[tuple[float, str]] = [(2.5, "b"), (0.5, "a"), (1.5, "c")]
-147 41 heapq.heapify(k)
-149 42 print(k[0], heapq.heappop(k), len(k))
-154 43 s: list[str] = ["b", "d"]
-155 44 bisect.insort(s, "c")
-156 45 print(s)
-f 120 157 31 heaps
-160 48 def main():
-164 49 typed: list[int] = [1, 2]
-169 50 change(typed, 3)
-170 51 print(typed)
-171 52 of_any = [1, 2.5]
-175 53 change(of_any, 3)
-177 54 print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
-183 55 try:
-184 56 refuses((1, 2), 3)
-l 184 185
-187 58 print(e)
-l 186 189
-190 59 heaps()
-f 161 191 48 main
+59 19 del xs[2]
+60 20 xs.sort()
+62 21 print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
+f 33 82 11 change
+85 24 def refuses(xs, v):
+91 27 xs.append(v)
+95 28 return len(xs)
+f 86 97 24 refuses
+100 24 def refuses(xs, v):
+105 26 raise TypeError("no list")
+f 101 106 24 refuses
+109 31 def heaps():
+113 32 h: list[int] = []
+117 33 for x in [3, 1, 2]:
+120 34 heapq.heappush(h, x)
+124 35 print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
+128 36 t = 0
+129 37 while h:
+131 38 t = t * 10 + heapq.heappop(h)
+134 39 print(t, h)
+135 40 k: list[tuple[float, str]] = [(2.5, "b"), (0.5, "a"), (1.5, "c")]
+137 41 heapq.heapify(k)
+139 42 print(k[0], heapq.heappop(k), len(k))
+144 43 s: list[str] = ["b", "d"]
+145 44 bisect.insort(s, "c")
+146 45 print(s)
+f 110 147 31 heaps
+150 48 def main():
+155 49 typed: list[int] = [1, 2]
+158 50 change(typed, 3)
+160 51 print(typed)
+161 52 of_any = [1, 2.5]
+162 53 change(of_any, 3)
+164 54 print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
+172 55 try:
+173 56 refuses((1, 2), 3)
+l 173 174
+176 58 print(e)
+l 175 178
+179 59 heaps()
+f 151 180 48 main
+183 0 
+187 7 import heapq
+189 62 main()
+f 184 190 1 <module>
 194 0 
-198 7 import heapq
-200 62 main()
-f 195 201 1 <module>
-205 0 

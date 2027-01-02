@@ -50,31 +50,30 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 259 87 def pop(self, key, *default):
 271 88 if default:
 274 89 return self._snk_d.pop(key, default[0])
-282 90 return self._snk_d.pop(key)
-287 92 def popitem(self):
-293 93 return self._snk_d.popitem()
-300 95 def clear(self):
-305 96 self._snk_d.clear()
-311 98 def update(self, /, *args, **kwds):
-318 99 self._snk_merge(self._snk_d, "update", args, kwds)
-322 101 def _snk_merge(self, d, what, args, kwds):
-326 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-332 103 if len(args) > 1:
-335 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-345 105 for other in args:
-348 106 _fill(d, other)
-354 107 for key in kwds:
-358 108 d[key] = kwds[key]
-361 107 for key in kwds:
-370 111 def _fill(d, other):
-378 113 if isinstance(other, DictBase):
-380 114 d.update(other._snk_held())
-386 116 d.update(other)
-395 0 
-401 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-403 826 def update(self, other=(), /, **kwds):
-409 0 
-g 484
+284 90 return self._snk_d.pop(key)
+289 92 def popitem(self):
+295 93 return self._snk_d.popitem()
+302 95 def clear(self):
+307 96 self._snk_d.clear()
+313 98 def update(self, /, *args, **kwds):
+320 99 self._snk_merge(self._snk_d, "update", args, kwds)
+324 101 def _snk_merge(self, d, what, args, kwds):
+328 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+334 103 if len(args) > 1:
+337 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+347 105 for other in args:
+350 106 _fill(d, other)
+356 107 for key in kwds:
+360 108 d[key] = kwds[key]
+363 107 for key in kwds:
+372 111 def _fill(d, other):
+379 113 if isinstance(other, DictBase):
+381 114 d.update(other._snk_held())
+389 116 d.update(other)
+398 0 
+404 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+406 826 def update(self, other=(), /, **kwds):
+412 0 
 g 487
 g 490
 g 493
@@ -89,12 +88,13 @@ g 517
 g 520
 g 523
 g 526
-g 531
-g 536
-g 540
+g 529
+g 534
+g 539
 g 543
 g 546
-g 551
+g 549
+g 554
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 41 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -299,95 +299,95 @@ file dynamic_named_attributes.impl.cpp dynamic_named_attributes.py
 38 14 def m(self):
 40 15 return self.x
 44 18 def twice(self):
-68 19 return self.x * 2
-f 45 70 18 twice
-73 22 def none(self):
-78 23 raise AttributeError("none here")
-f 74 79 22 none
-88 34 def __init__(self, x):
-92 35 self.x = x
-f 89 93 34 __init__
-96 38 def tried(f):
-101 39 try:
-103 40 return f()
-l 102 105
-107 42 return type(e).__name__ + ": " + str(e)
-l 106 111
-112 39 try:
-f 97 113 38 tried
-115 47 tried(lambda: getattr(o, "x")),
-f 116 123 47 <lambda>
-125 48 tried(lambda: getattr(o, "kind")),
-f 126 133 48 <lambda>
-135 49 tried(lambda: getattr(o, "m")()),
-f 136 144 49 <lambda>
-146 50 tried(lambda: getattr(o, "twice")),
-f 147 154 50 <lambda>
-156 51 tried(lambda: getattr(o, "none")),
-f 157 164 51 <lambda>
-166 52 tried(lambda: getattr(o, "gone")),
-f 167 174 52 <lambda>
-176 53 tried(lambda: setattr(o, "x", 8)),
-f 177 185 53 <lambda>
-187 54 tried(lambda: getattr(o, "x")),
-f 188 195 54 <lambda>
-198 45 def look(o):
-243 47 tried(lambda: getattr(o, "x")),
-246 48 tried(lambda: getattr(o, "kind")),
-249 49 tried(lambda: getattr(o, "m")()),
-252 50 tried(lambda: getattr(o, "twice")),
-255 51 tried(lambda: getattr(o, "none")),
-258 52 tried(lambda: getattr(o, "gone")),
-261 53 tried(lambda: setattr(o, "x", 8)),
-264 54 tried(lambda: getattr(o, "x")),
-267 56 hasattr(o, "x"),
-268 57 hasattr(o, "m"),
-269 58 hasattr(o, "twice"),
-270 59 hasattr(o, "none"),
-271 60 hasattr(o, "gone"),
-273 46 return [
-274 47 tried(lambda: getattr(o, "x")),
-275 48 tried(lambda: getattr(o, "kind")),
-276 49 tried(lambda: getattr(o, "m")()),
-277 50 tried(lambda: getattr(o, "twice")),
-278 51 tried(lambda: getattr(o, "none")),
-279 52 tried(lambda: getattr(o, "gone")),
-280 53 tried(lambda: setattr(o, "x", 8)),
-281 54 tried(lambda: getattr(o, "x")),
-282 56 hasattr(o, "x"),
-283 57 hasattr(o, "m"),
-284 58 hasattr(o, "twice"),
-285 59 hasattr(o, "none"),
-286 60 hasattr(o, "gone"),
-f 199 287 45 look
-289 78 print(tried(lambda: vars(i)))
-f 290 299 78 <lambda>
-302 0 
-326 9 kind = "p"
-328 32 __slots__ = ("x",)
-331 65 for turn in range(2):
-340 66 for o in (P(1), F(2), S(3), P("t")):
-350 67 print(look(o))
-357 68 p = P(1)
-366 70 setattr(p, "new", 5),
-368 71 p.new,
-370 72 getattr(p, "new"),
-372 73 hasattr(p, "new"),
-374 74 hasattr(P(2), "new"),
-378 69 print(
-379 76 for i in range(3):
-385 77 print(vars(p), len(vars(p)), vars(P(i)), sorted(vars(p)))
-401 78 print(tried(lambda: vars(i)))
-407 79 xs = [1, 2, 3]
-411 80 print([list(zip(*([xs] * n))) for n in range(1, 7)], list(zip(xs, [4, 5], (7, 8, 9))))
-433 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-g 440
-441 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-g 452
-453 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-466 82 print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
-f 303 480 1 <module>
-484 0 
-g 596
-g 599
-g 639
+69 19 return self.x * 2
+f 45 71 18 twice
+74 22 def none(self):
+79 23 raise AttributeError("none here")
+f 75 80 22 none
+89 34 def __init__(self, x):
+93 35 self.x = x
+f 90 94 34 __init__
+97 38 def tried(f):
+102 39 try:
+104 40 return f()
+l 103 106
+108 42 return type(e).__name__ + ": " + str(e)
+l 107 112
+113 39 try:
+f 98 114 38 tried
+116 47 tried(lambda: getattr(o, "x")),
+f 117 125 47 <lambda>
+127 48 tried(lambda: getattr(o, "kind")),
+f 128 136 48 <lambda>
+138 49 tried(lambda: getattr(o, "m")()),
+f 139 148 49 <lambda>
+150 50 tried(lambda: getattr(o, "twice")),
+f 151 159 50 <lambda>
+161 51 tried(lambda: getattr(o, "none")),
+f 162 170 51 <lambda>
+172 52 tried(lambda: getattr(o, "gone")),
+f 173 181 52 <lambda>
+183 53 tried(lambda: setattr(o, "x", 8)),
+f 184 193 53 <lambda>
+195 54 tried(lambda: getattr(o, "x")),
+f 196 204 54 <lambda>
+207 45 def look(o):
+253 47 tried(lambda: getattr(o, "x")),
+256 48 tried(lambda: getattr(o, "kind")),
+259 49 tried(lambda: getattr(o, "m")()),
+262 50 tried(lambda: getattr(o, "twice")),
+265 51 tried(lambda: getattr(o, "none")),
+268 52 tried(lambda: getattr(o, "gone")),
+271 53 tried(lambda: setattr(o, "x", 8)),
+274 54 tried(lambda: getattr(o, "x")),
+277 56 hasattr(o, "x"),
+278 57 hasattr(o, "m"),
+279 58 hasattr(o, "twice"),
+280 59 hasattr(o, "none"),
+281 60 hasattr(o, "gone"),
+283 46 return [
+284 47 tried(lambda: getattr(o, "x")),
+285 48 tried(lambda: getattr(o, "kind")),
+286 49 tried(lambda: getattr(o, "m")()),
+287 50 tried(lambda: getattr(o, "twice")),
+288 51 tried(lambda: getattr(o, "none")),
+289 52 tried(lambda: getattr(o, "gone")),
+290 53 tried(lambda: setattr(o, "x", 8)),
+291 54 tried(lambda: getattr(o, "x")),
+292 56 hasattr(o, "x"),
+293 57 hasattr(o, "m"),
+294 58 hasattr(o, "twice"),
+295 59 hasattr(o, "none"),
+296 60 hasattr(o, "gone"),
+f 208 297 45 look
+299 78 print(tried(lambda: vars(i)))
+f 300 309 78 <lambda>
+312 0 
+337 9 kind = "p"
+339 32 __slots__ = ("x",)
+342 65 for turn in range(2):
+351 66 for o in (P(1), F(2), S(3), P("t")):
+361 67 print(look(o))
+368 68 p = P(1)
+377 70 setattr(p, "new", 5),
+379 71 p.new,
+381 72 getattr(p, "new"),
+383 73 hasattr(p, "new"),
+385 74 hasattr(P(2), "new"),
+389 69 print(
+390 76 for i in range(3):
+396 77 print(vars(p), len(vars(p)), vars(P(i)), sorted(vars(p)))
+412 78 print(tried(lambda: vars(i)))
+418 79 xs = [1, 2, 3]
+422 80 print([list(zip(*([xs] * n))) for n in range(1, 7)], list(zip(xs, [4, 5], (7, 8, 9))))
+444 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+g 451
+452 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+g 463
+464 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+477 82 print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
+f 313 491 1 <module>
+495 0 
+g 607
+g 610
+g 653

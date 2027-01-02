@@ -10,49 +10,47 @@ file dynamic_field_ranges_beside_setattr.impl.cpp dynamic_field_ranges_beside_se
 39 12 self.k = (self.k + 1) & 255
 40 13 return self.k
 44 17 def __init__(self):
-48 18 self.level = 0
-f 45 49 17 __init__
-52 20 def raise_level(self):
-75 21 self.level = (self.level + 3) % 10
-f 53 79 20 raise_level
-82 25 def __init__(self):
-95 26 super().__init__()
-96 27 self.jobs = 1
-f 83 97 25 __init__
-100 29 def limit(self):
-118 30 self.jobs = min(self.jobs, 8)
-f 101 120 29 limit
-123 33 def put(names):
-129 34 o = Options()
-130 35 o.raise_level()
-133 36 o.limit()
-136 37 for n in names:
-137 38 setattr(o, n, 2**70)
-145 39 return o
-f 124 146 33 put
-149 42 def first(xs):
-154 43 return xs[0]
-f 150 159 42 first
-162 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-182 47 c = Counter()
-184 48 for _ in range(1000):
-189 49 c.step()
-193 50 o = put(["jo" + "bs", "le" + "vel"])
-199 51 print(c.k, o.jobs, o.level)
-205 52 b = Base()
-209 53 b.raise_level()
-215 54 print(b.level, Options().jobs)
-f 163 219 1 <module>
-223 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 285
-286 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 288
-289 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 304
-305 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 307
-308 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 323
-324 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 326
-327 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+46 18 self.level = 0
+50 20 def raise_level(self):
+52 21 self.level = (self.level + 3) % 10
+56 25 def __init__(self):
+69 26 super().__init__()
+70 27 self.jobs = 1
+f 57 71 25 __init__
+74 29 def limit(self):
+78 30 self.jobs = min(self.jobs, 8)
+f 75 79 29 limit
+82 33 def put(names):
+89 34 o = Options()
+90 35 o.raise_level()
+93 36 o.limit()
+96 37 for n in names:
+97 38 setattr(o, n, 2**70)
+105 39 return o
+f 83 106 33 put
+109 42 def first(xs):
+115 43 return xs[0]
+f 110 120 42 first
+123 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+144 47 c = Counter()
+146 48 for _ in range(1000):
+151 49 c.step()
+155 50 o = put(["jo" + "bs", "le" + "vel"])
+161 51 print(c.k, o.jobs, o.level)
+166 52 b = Base()
+169 53 b.raise_level()
+175 54 print(b.level, Options().jobs)
+f 124 179 1 <module>
+183 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 245
+246 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 248
+249 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 266
+267 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 269
+270 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 287
+288 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 290
+291 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)

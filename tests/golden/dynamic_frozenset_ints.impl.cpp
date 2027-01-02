@@ -90,6 +90,7 @@ Any told(Any a, Any b)
 {
     SNK_DEF("told", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_issubset_1{"issubset"};
     static constinit const py::dyn::Site site_issuperset_1{"issuperset"};
     static constinit const py::dyn::Site site_isdisjoint_1{"isdisjoint"};
@@ -235,8 +236,9 @@ Any told(Any a, Any b)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(_value);
+    SNK_DEF("<lambda>", 55, Any);
 
+    const py::call_level level_;  SNK_ROOTS(_value);
     // L55: min
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "min", {_value});
             SNK_DROP(_value); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
@@ -245,8 +247,9 @@ Any lambda_closure_0::operator()(Any _value)
 
 Any lambda_closure_1::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(_value);
+    SNK_DEF("<lambda>", 55, Any);
 
+    const py::call_level level_;  SNK_ROOTS(_value);
     // L55: min
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "min", {_value});
             SNK_DROP(_value); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
@@ -255,8 +258,9 @@ Any lambda_closure_1::operator()(Any _value)
 
 Any lambda_closure_2::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS(_value);
+    SNK_DEF("<lambda>", 59, Any);
 
+    const py::call_level level_;  SNK_ROOTS(_value);
     // L59: min
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "min", {_value});
             SNK_DROP(_value); SNK_CHECK(59); SNK_GC_WITH(tmp_1);
@@ -268,6 +272,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_frozenset_ints::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_frozenset_ints::snk_h_set_a = false;
     dynamic_frozenset_ints::b = py::stored_global<Any>(py::dyn::unbound());

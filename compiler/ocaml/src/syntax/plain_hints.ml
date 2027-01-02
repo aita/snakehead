@@ -83,6 +83,11 @@ let rec field name (a : A.expr) = match a.desc with
   (* (a Final is held to by no one here) *)
   | _ when is [ "Any"; "Final" ] a || a.desc = A.Constant A.None_ -> any a.loc
   | _ -> guessed := (!Diag.file, a, name) :: !guessed; a
+(* (`b: str = None`: a `str | None`, a better guess) *)
+let with_value (a : A.expr) (v : A.expr option) = match v, a.desc with
+  | Some { desc = A.Constant A.None_; _ }, (A.Name ("int" | "float" | "str" | "bool" | "bytes") | A.Subscript ({ desc = A.Name ("list" | "dict" | "set" | "tuple"); _ }, _)) ->
+    { a with desc = A.BinOp (a, A.BitOr, { a with desc = A.Constant A.None_ }) }
+  | _ -> a
 (* (`x: "ClassVar[int]"`: dataclasses reads the text) *)
 let written (a : A.expr) = match a.desc with
   | A.Constant (A.Str s) when List.exists (fun w -> Ast_walk.mentions_word w s) [ "ClassVar"; "InitVar"; "KW_ONLY" ] -> (try W.parse_string_annotation a.loc s with Diag.Error _ -> a)
@@ -235,7 +240,7 @@ let module_ ?(keeps = fun _ -> false) (m : A.module_) : A.module_ =
       [ { s with s = A.ClassDef { c with ctype_params = cbody_params; bases = bases c.bases; cbody = block ~fields:(c.cdecorators <> [] || Loaded.reads_hints c || List.exists (is [ "<namedtuple>" ]) c.bases) c.cbody } } ]
     | A.AnnAssign (_, h, _, _) when special h -> [ s ]
     | A.AnnAssign (_, h, _, _) when is [ "TypeAlias" ] h -> [ s ]
-    | A.AnnAssign (t, h, v, simple) when fields && not (class_var (written h)) -> [ { s with s = A.AnnAssign (t, field (last t) (written h), v, simple) } ]
+    | A.AnnAssign (t, h, v, simple) when fields && not (class_var (written h)) -> [ { s with s = A.AnnAssign (t, field (last t) (with_value (written h) v), v, simple) } ]
     | A.AnnAssign (t, _, Some v, _) -> [ { s with s = A.Assign ([ t ], v) } ]
     (* (`y: int` alone makes y the function's own, which a read before a value finds unbound) *)
     | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, true) when Option.fold ~none:false ~some:(fun f -> W.only_declared f n) within ->

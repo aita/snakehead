@@ -14,7 +14,7 @@ Every engine first gives a CRC-32 of the picture and one of the game's state for
 and for 54 still views of nine levels; all must be what CPython 3.14 gave (REFERENCE), CPython's too.
 Then they take turns at the first --frames frames, at 320x200, and the fastest run of each counts.
 The time is the program's own, loading left out. --before measures a second checkout of Snakehead in the
-same turns. `no-bigint` is Snakehead with --int=native (ints of 64 bits that wrap), `VM with JIT` and `VM` the
+same turns. `no-bigint` is Snakehead with int = "native" (ints of 64 bits that wrap), `VM with JIT` and `VM` the
 register VM. A second table has what the program costs to compile: the compiler's own time, and sizes. PyPy is PYPY, or pypy3 on PATH; CPython is the
 interpreter that runs this script.
 """
@@ -88,7 +88,7 @@ def cost(build: fetch.Snakehead, replay: Path, made: Path) -> dict[str, float]:
     seconds = []
     for _ in range(3):
         began = time.perf_counter()
-        run([str(build.exe), "emit", "cpp", str(replay), "--mode=python", "--runtime", str(build.tree / "runtime"), "-o", str(out)])
+        run([str(build.exe), "emit", "cpp", str(replay), "--mode=python", "-X", f"runtime={str(build.tree / "runtime")}", "-o", str(out)])
         seconds.append(time.perf_counter() - began)
     code = out / "engine.o"
     run(["clang++", "-O2", "-c", "-x", "ir", str(made / "duum.engine.o"), "-o", str(code)])

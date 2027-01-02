@@ -34,6 +34,7 @@ SNK_SMALL Any held(Int x)
 {
     SNK_DEF("held", 15, Any);
 
+    const py::call_level level_;
     // L16: return a if x else b"x"
     Any value_1;
     if (x != 0) {  SNK_ROOTS(x, value_1);
@@ -50,6 +51,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     // L29: h.get(3)
     Any tmp_1 = py::dyn::callmethod(site_get_1, dynamic_dict_other_keys::h, {py::box(Int(3))});
@@ -61,6 +63,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     // L29: 5 in h
     bool tmp_1 = py::dyn::is_in(py::box(Int(5)), dynamic_dict_other_keys::h);  SNK_CHECK_GC(29);
     return py::box(tmp_1);
@@ -70,6 +73,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L29: h.pop(4, None)
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_dict_other_keys::h,
@@ -81,6 +85,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     // L29: h[5]
     Any tmp_1 = py::dyn::getitem(dynamic_dict_other_keys::h, py::box(Int(5)));
             SNK_CHECK(29); SNK_GC_WITH(tmp_1);
@@ -91,6 +96,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L29: h.pop(6)
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_dict_other_keys::h, {py::box(Int(6))});
@@ -102,6 +108,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L29: h.pop("k")
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_dict_other_keys::h, {py::box(str("k"))});
@@ -114,6 +121,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS((Any) tmp_1, (Any) held_1, (Any) held23, (Any) held_2, (Any) held23_2,

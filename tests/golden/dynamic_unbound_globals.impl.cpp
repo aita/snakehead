@@ -43,6 +43,7 @@ SNK_SMALL Any early()
 {
     SNK_DEF("early", 14, Any);
 
+    const py::call_level level_;
     // L15: return config["a"]
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_globals::snk_h_set_config, py::FaultKind::NameError,
             "name 'config' is not defined"), 15);  SNK_GC();
@@ -103,6 +104,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_unbound_globals::made = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unbound_globals::snk_h_set_made = false;
     dynamic_unbound_globals::total = py::stored_global<Any>(py::dyn::unbound());

@@ -181,7 +181,7 @@ def main() -> None:
         if sys.argv[1] == "numbers":
             numbers(3, 1500, 700)
         else:
-            texts(3, 1500, 700)
+            texts(3, 900, 400)   # (each key is a text or more, all of them live at every collection of a build that collects at every step)
         return
     for seed, span in ((1, 12), (2, 90)):
         numbers(seed, 1500, span)

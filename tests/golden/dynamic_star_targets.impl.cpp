@@ -35,8 +35,9 @@ SNK_SMALL void Pair::init_(Any a, Any b)
 // L12: def rows(loops, n):
 SNK_SMALL Any rows(Any loops, Any n)
 {
-    SNK_DEF("rows", 12, Any);  SNK_ROOTS(loops, n);
+    SNK_DEF("rows", 12, Any);
 
+    const py::call_level level_;  SNK_ROOTS(loops, n);
     // L13: return [n] * loops
     Any tmp_1 = py::dyn::mul(py::box(list<Any>{n}), loops);
             SNK_DROP(loops, n); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
@@ -66,6 +67,7 @@ SNK_SMALL Any words(Any loops, Any text)
     static constexpr py::Function fn_{"words", snk_file_, 16};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L17: return text * loops
     Any tmp_1 = py::dyn::mul(text, loops);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -76,6 +78,7 @@ SNK_SMALL Any pair(Any loops, Any a, Any b, Any make)
 {
     SNK_DEF("pair", 20, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};  SNK_ROOTS(loops, (Any) p, (Any) tmp_2);
     Any p = py::dyn::call(make, {a, b});  SNK_KEEP(p); SNK_CHECK_GC(21);
@@ -93,6 +96,7 @@ Any named(Any name)
 {
     SNK_DEF("named", 28, Any);
 
+    const py::call_level level_;
     Any args = py::dyn::unbound();
             SNK_ROOTS(name, args, (Any) unpacked29_4, (std::pair<Any, Any>) items29_4, (Any) func,
                     (Any) tmp_1);
@@ -117,6 +121,7 @@ Any crossed(Any one, Any two)
 {
     SNK_DEF("crossed", 33, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any b = py::dyn::unbound();
@@ -171,6 +176,7 @@ list<Any> again(Any names)
 {
     SNK_DEF("again", 42, list<Any>);
 
+    const py::call_level level_;
     list<Any> out_ = list<Any>::to_fill();
     Any name;
             SNK_ROOTS(names, out_, name, (py::dyn::Loop) loop_1, (Any) unpacked45_8,
@@ -214,8 +220,9 @@ list<Any> again(Any names)
 
 Any call_closure_0::operator()(Any loops)
 {
-    SNK_DEF("call", 55, Any);  SNK_ROOTS(loops, (Any) tmp_1);
+    SNK_DEF("call", 55, Any);
 
+    const py::call_level level_;  SNK_ROOTS(loops, (Any) tmp_1);
     // L56: return func(loops, *args)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {loops, args});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
@@ -230,6 +237,7 @@ Any inside(Any name)
 {
     SNK_DEF("inside", 52, Any);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Any(Any)>, call_closure_0>> call_frame;
             SNK_ROOTS(name, (py::stack<py::fn_object<fn<Any(Any)>, call_closure_0>>) call_frame,
                     (Any) unpacked53_4);
@@ -253,6 +261,7 @@ Any changed(Any name)
 {
     SNK_DEF("changed", 62, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
             SNK_ROOTS(name, (Any) unpacked63_4, (std::pair<Any, Any>) items63_4, (Any) func,
@@ -291,6 +300,7 @@ SNK_SMALL Any middle(Any t)
 {
     SNK_DEF("middle", 69, Any);
 
+    const py::call_level level_;
     Any unpacked70_4 = t;  SNK_ROOTS(t, unpacked70_4);
     std::tuple<Any, Any, Any> items70_4 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -308,6 +318,7 @@ SNK_SMALL Any too_few(Any t)
 {
     SNK_DEF("too_few", 74, Any);
 
+    const py::call_level level_;
     Any unpacked75_4 = t;  SNK_ROOTS(t, unpacked75_4, (Any) rest);
     std::tuple<Any, Any, Any> items75_4 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -336,6 +347,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_star_targets::t = py::stored_global<Any>(py::dyn::unbound());
     dynamic_star_targets::snk_h_set_t = false;
 

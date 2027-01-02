@@ -49,7 +49,8 @@ SNK_SMALL Any Sub::snk_u_ZuZumissing_Zu(Any key)
     }
     static constexpr py::Function fn_{"__missing__", snk_file_, 31};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(key);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(key);
     // L31: return key * 2
     Any tmp_1 = py::dyn::mul(key, py::box(Int(2)));
             SNK_DROP(key); SNK_CHECK(31); SNK_GC_WITH(tmp_1);
@@ -73,6 +74,7 @@ void ordered()
 {
     SNK_DEF("ordered", 42, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_keys_2{"keys"};
     static constinit const py::dyn::Site site_join_1{"join"};
@@ -306,6 +308,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_items_1{"items"};

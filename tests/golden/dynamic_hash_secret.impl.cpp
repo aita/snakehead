@@ -29,16 +29,18 @@ constexpr const char* snk_file_ = "dynamic_hash_secret.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (str) text_item_1, (str) text_1,
-            (str) text_2, (bytes) tmp_2, (str) cut_1, (Int) tmp_3, (str) text_3, (str) text_4,
-            (dict<str, Int>) tmp_4, (str) cut_2, (Int) item_1, (Int) held8_2, (str) cut_3,
-            (Any) snk_u, (str) text_5, (Any) tmp_5, (bytes) b_1, (Int) tmp_6, (bytes) b_2,
-            (bytes) b_3, (Any) snk_u_1, (Any) snk_u_2, (str) text_6, (Any) tmp_7, (bytes) tmp_8,
-            (bytes) b_4, (Any) held8_5, (Any) held9, (Any) held9_2, (Any) held9_3, (Int) held9_4,
-            (Int) held9_5, (Int) held10, (Int) held10_2, (Int) held10_3, (Any) held10_4,
-            (Any) held10_5, (Any) held10_6, (Any) held10_7, (Int) i_1, (Int) tmp_9, (Int) i_2,
-            (Int) i_3, (set<str>) comp, (py::shadow::ErasedWide) held_2, (str) k);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (str) text_item_1, (str) text_1,
+                    (str) text_2, (bytes) tmp_2, (str) cut_1, (Int) tmp_3, (str) text_3,
+                    (str) text_4, (dict<str, Int>) tmp_4, (str) cut_2, (Int) item_1, (Int) held8_2,
+                    (str) cut_3, (Any) snk_u, (str) text_5, (Any) tmp_5, (bytes) b_1, (Int) tmp_6,
+                    (bytes) b_2, (bytes) b_3, (Any) snk_u_1, (Any) snk_u_2, (str) text_6,
+                    (Any) tmp_7, (bytes) tmp_8, (bytes) b_4, (Any) held8_5, (Any) held9,
+                    (Any) held9_2, (Any) held9_3, (Int) held9_4, (Int) held9_5, (Int) held10,
+                    (Int) held10_2, (Int) held10_3, (Any) held10_4, (Any) held10_5, (Any) held10_6,
+                    (Any) held10_7, (Int) i_1, (Int) tmp_9, (Int) i_2, (Int) i_3, (set<str>) comp,
+                    (py::shadow::ErasedWide) held_2, (str) k);
     // L4: table = {"one": 1, b"two": 2, 3: "three", None: 4}
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",

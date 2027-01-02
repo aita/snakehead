@@ -78,6 +78,7 @@ Any edited(Any e, str what)
 {
     SNK_DEF("edited", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_insert_2{"insert"};
     static constinit const py::dyn::Site site_remove_1{"remove"};
@@ -203,8 +204,9 @@ Any edited(Any e, str what)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) e);
+    SNK_DEF("<lambda>", 40, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) e);
     // L40: edited(ET.Element("a"), what)
     ::snk::xml::etree::ElementTree::Element* element_1 =
             py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(), py::box(str("a")),
@@ -219,8 +221,9 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Any) x, (Any) deepcopy_1);
+    SNK_DEF("<lambda>", 41, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) x, (Any) deepcopy_1);
     // L41: edited(copy.deepcopy(ET.Element("a", k="v")), what)
     ::snk::xml::etree::ElementTree::Element* element_1 =
             py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(), py::box(str("a")),
@@ -296,6 +299,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_tag_2{"tag"};
     static constinit const py::dyn::Site site_append_1{"append"};

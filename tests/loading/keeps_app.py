@@ -49,6 +49,16 @@ def total(d: dict[str, int]) -> int:
     return n
 
 
+def total_or_none(d: dict[str, int] | None) -> int:
+    if d is None:
+        return -1
+    n = 0
+    for k, v in d.items():
+        n += v + len(k)
+    d["total"] = n
+    return n
+
+
 def anys(it: Iterator[Any]) -> int:
     n = 0
     for x in it:
@@ -104,6 +114,7 @@ def main() -> None:
     e = {"one": 1, "three": 3}
     print(total(e))
     print(m.totals(total), m.shows(show))
+    print(m.totals(total_or_none), total_or_none(None))
     print(anys(m.gen(4)), anys(iter([1, 2])))
     print(b.d, dict(b.d) == b.d, b.d | {"v": 2}, list(reversed(b.d)), b.d == {"a": 1})
     c = b.d.copy()

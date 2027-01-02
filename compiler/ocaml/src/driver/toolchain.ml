@@ -24,9 +24,9 @@ let msvc_flags =
    optimisation (-O0, /Od) and links with lld where it is found (not with clang on Windows:
    link.exe, incremental); [Release] (--release) is -O3
    (-O2 with Emscripten, whose programs are downloaded; /O2) with link-time optimisation: ThinLTO with clang (which needs lld), /GL and /LTCG with
-   MSVC. Debug information (-g, /Zi), which gives a fatal error's report its lines, is --debug=none's choice in
+   MSVC. Debug information (-g, /Zi), which gives a fatal error's report its lines, is the choice of debug in [profile.NAME] in
    both; the runtime's debug checks (SNAKEHEAD_DEBUG) are [Dev]'s, with it, and [Release]'s only
-   with --debug-checks. *)
+   with debug-checks. *)
 type profile = Dev | Release
 
 let profile_name = function Dev -> "dev" | Release -> "release"
@@ -57,19 +57,20 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
 (* [lld]: the lld that clang or GCC links with through -fuse-ld=lld (ld.lld, or lld-link with
    clang on Windows); None: the platform's linker. Always None for MSVC (link.exe) and
    Emscripten (whose wasm-ld is lld already).
-   [static_cxx]: the C++ standard library is linked into the program (--static-cxx).
-   [small]: a release build is optimised for size before speed (--size=small). [separate_methods]: [methods_apart].
-   [cpu]: the processor a release build may take every instruction of (--cpu); None: the toolchain's
+   [static_cxx]: the C++ standard library is linked into the program (static-cxx).
+   [small]: a release build is optimised for size before speed (opt-level = "s"). [separate_methods]: [methods_apart].
+   [cpu]: the processor a release build may take every instruction of (cpu in [profile.NAME]); None: the toolchain's
    baseline, which every machine of the target runs.
    [pgo]: a release build with a profile (--pgo; Build.with_profile): one that counts what it does as it runs, or the one
-   that is optimised by the counts, whose file it names.
-   [debug_lines]: whether the debug information is of the lines alone (--debug=lines), or all of it (--debug=full); None:
+   that is optimised by the counts, whose file it names; [relocs]: its link keeps the relocations and the symbols, for
+   llvm-bolt to lay the code out (--bolt; [lay_out]).
+   [debug_lines]: whether the debug information is of the lines alone (debug = "lines" in [profile.NAME]), or all of it ("full"); None:
    what the profile has (debug_info). *)
-type pgo = No_profile | Counting | Profile of string
+type pgo = No_profile | Counting | Profile of { counts : string; relocs : bool }
 type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option; pgo : pgo; debug_lines : bool option }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
-   Unless it is asked for ([checks], --debug-checks), a dev build with debug information has them. *)
+   Unless it is asked for ([checks], debug-checks), a dev build with debug information has them. *)
 let checks_of ~checks ~debug profile = checks || (debug && profile = Dev)
 
 let check_define prefix t = if t.checks then [ prefix ^ "SNAKEHEAD_DEBUG" ] else []
@@ -85,7 +86,7 @@ let lto t =
 
 (* Whether methods are compiled in their module alone, and not inline in its header: always but in a release
    build without link-time optimisation, where only an inline one is inlined into another module, unless it is
-   asked for ([separate_methods]: --separate-methods) *)
+   asked for ([separate_methods]: separate-methods) *)
 let methods_apart t = t.profile = Dev || lto t || t.separate_methods
 
 (* The build directory of this toolchain and profile (under -o): the two profiles keep separate
@@ -117,8 +118,8 @@ let cpu_flags t =
   | Some "x86-64-v2", Msvc _, Release -> []
   | Some "x86-64-v3", Msvc _, Release -> [ "/arch:AVX2" ]
   | Some "x86-64-v4", Msvc _, Release -> [ "/arch:AVX512" ]
-  | Some _, Msvc _, Release -> failwith "--cpu with MSVC takes x86-64-v2, x86-64-v3 or x86-64-v4 (or baseline)"
-  | Some _, Emscripten _, Release -> failwith "--cpu is of machine code: WebAssembly has no processors to choose from"
+  | Some _, Msvc _, Release -> failwith "cpu with MSVC takes x86-64-v2, x86-64-v3 or x86-64-v4 (or baseline)"
+  | Some _, Emscripten _, Release -> failwith "cpu is of machine code: WebAssembly has no processors to choose from"
 
 (* --pgo (clang): the counts are of its LLVM IR, before link-time optimisation. A part of the program that the training
    run did not reach has none, which is no mistake to warn of *)
@@ -126,7 +127,7 @@ let pgo_flags t =
   match t.pgo with
   | No_profile -> []
   | Counting -> "-fprofile-generate" :: (if !Syntax.Threads.on then [ "-fprofile-update=atomic" ] else [])
-  | Profile f -> [ "-fprofile-use=" ^ f; "-Wno-profile-instr-unprofiled"; "-Wno-profile-instr-out-of-date"; "-Wno-backend-plugin" ]
+  | Profile { counts; _ } -> [ "-fprofile-use=" ^ counts; "-Wno-profile-instr-unprofiled"; "-Wno-profile-instr-out-of-date"; "-Wno-backend-plugin" ]
 
 (* ([engine]: a standard module that is one, Semantic.Stdmods.engines) *)
 let opt_flags ?(engine = false) t =
@@ -300,22 +301,22 @@ let write_file_atomic path text =
     if not same then raise e
 
 (* [f] with the build directory [dir] locked (dir/snakehead.lock): two builds into the same directory
-   (say, with and without --debug=none, which share it) run one after the other, so that neither
+   (say, with and without debug = "none", which share it) run one after the other, so that neither
    compiles an object the other is writing or keys it. The lock goes with the process. A file
    system without locks (ENOLCK and the like) builds unlocked, and says so, since two builds
    into one directory are then not serialised. *)
 let with_lock ?(quiet = false) dir f =
-  let prerr_endline s = if not quiet then prerr_endline s in
+  let notice s = if not quiet then Syntax.Diag.notice s in
   match Unix.openfile (Filename.concat dir "snakehead.lock") [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_CLOEXEC ] 0o644 with
   | exception Unix.Unix_error _ when quiet -> f ()
   | fd ->
   Fun.protect ~finally:(fun () -> Unix.close fd) (fun () ->
       (try Unix.lockf fd Unix.F_TLOCK 0 with
        | Unix.Unix_error ((Unix.EAGAIN | Unix.EACCES | Unix.EWOULDBLOCK), _, _) ->
-         prerr_endline ("note: waiting for another build in " ^ dir);
+         notice ("note: waiting for another build in " ^ dir);
          Unix.lockf fd Unix.F_LOCK 0
        | Unix.Unix_error ((Unix.ENOLCK | Unix.EINVAL | Unix.EOPNOTSUPP | Unix.ENOSYS), _, _) ->
-         prerr_endline ("note: " ^ dir ^ " cannot be locked (its file system has no locks): builds into it at the same time are not serialised"));
+         notice ("note: " ^ dir ^ " cannot be locked (its file system has no locks): builds into it at the same time are not serialised"));
       f ())
 
 let rec mkdir_p d =
@@ -498,16 +499,16 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
 
 (* Compile one translation unit: the steps to run, one after another. [interface]: a module
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
-   --cxx-modules=off), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
+   cxx-modules = false), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
-(* --hash-seed, hash-seed in [build]: the seed of the hashes of strs and bytes, which a program else draws or reads from the
+(* hash-seed in [build]: the seed of the hashes of strs and bytes, which a program else draws or reads from the
    environment (docs/design/core-tables.md) *)
 let hash_seed : int option ref = ref None
 
 (* --int (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_INT_BITS *)
 let int_mode_defines d =
   (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_INT_BITS=" ^ string_of_int !Syntax.Int_mode.bits ])
-  (* a program that imports threading, and --threads=racy (Syntax.Threads): the same *)
+  (* a program that imports threading, and threads = "racy" (Syntax.Threads): the same *)
   @ (if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else [])
   @ (if !Syntax.Threads.on && Syntax.Threads.unlocked () then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.alone then [ d ^ "SNAKEHEAD_THREADS_ALONE" ] else [])
@@ -568,7 +569,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
         step exe (flags @ [ "-c"; pcm; "-o"; obj ]) ]
     else [ step exe (flags @ pch_args @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
-    if modules then failwith "GCC builds only the header form (--cxx-modules=off)";
+    if modules then failwith "GCC builds only the header form (cxx-modules = false)";
     let debug = (if t.debug then gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ debug_info t @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
@@ -822,24 +823,24 @@ let archive_symbols path =
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
 
-(* [t] with a release build for size (--size=small, opt-level = "s" in [profile.release]). *)
+(* [t] with a release build for size (opt-level = "s" in [profile.release]). *)
 let with_small t = { t with small = true }
 
-(* [t] whose release build keeps methods out of the headers (--separate-methods, separate-methods = true in [profile.release]). *)
+(* [t] whose release build keeps methods out of the headers (separate-methods = true in [profile.release]). *)
 let with_separate_methods t = { t with separate_methods = true }
 
-(* [t] with release builds for the processor [cpu] (--cpu, cpu in [profile.release]); "baseline": for any *)
+(* [t] with release builds for the processor [cpu] (cpu in [profile.release]); "baseline": for any *)
 let valid_cpu c = c <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' | '_' | '.' | '+' -> true | _ -> false) c
 let with_cpu cpu t = { t with cpu = (if cpu = "baseline" then None else Some cpu) }
 
 (* An executable's manifest, which MSVC's linker embeds: written beside it (write_manifest) *)
 let manifest_file exe = Filename.remove_extension exe ^ ".manifest"
 
-(* [t] with the C++ standard library in the program (--static-cxx, static-cxx = true in [build]). *)
+(* [t] with the C++ standard library in the program (static-cxx = true in [build]). *)
 let with_static_cxx t =
   (match t.kind with
    | (Clang _ | Gcc _) when not Sys.win32 && not (Lazy.force elf) ->
-     failwith "--static-cxx (static-cxx = true in [build] of the project file): macOS has no static C++ standard library to link: \
+     failwith "static-cxx = true in [build] of the project file: macOS has no static C++ standard library to link: \
                its libc++ is a part of the system, on every Mac a program runs on"
    | _ -> ());
   { t with static_cxx = true }
@@ -869,7 +870,7 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
       | None ->
         let lld = if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then "lld-link" else "ld.lld" in
         if note then
-          prerr_endline ("note: " ^ lld ^ " not found: linking with the platform's linker"
+          Syntax.Diag.notice ("note: " ^ lld ^ " not found: linking with the platform's linker"
                          ^ (if t.profile = Release && (match t.kind with Clang _ -> true | _ -> false)
                             then ", without link-time optimisation" else ""));
         [] in
@@ -920,9 +921,11 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
        code finds by __start_NAME and __stop_NAME alone, as a host library's registry may, is kept:
        lld drops it by default. Functions of the same code are one where nothing takes their address (safe: all would
        make `f is g` true of two functions with one body). ELF only *)
+    let relocs = match t.pgo with Profile { relocs; _ } -> relocs | No_profile | Counting -> false in
     let trim =
       if t.debug || t.profile <> Release || not (Lazy.force elf) then []
-      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc"; "-Wl,--icf=safe" ] else []) @ [ "-Wl,-s" ] in
+      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc"; "-Wl,--icf=safe" ] else []) @ (if relocs then [] else [ "-Wl,-s" ]) in
+    let trim = trim @ if relocs then [ "-Wl,--emit-relocs" ] else [] in
     (* the fault report's DbgHelp calls and the hashes' random secret on Windows: the runtime's sources carry
        #pragma comment(lib, "dbghelp.lib") and bcrypt's, which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp"; "-lbcrypt" ] | _ -> [] in
@@ -947,31 +950,77 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
 
 (* What --pgo needs of clang beside the compiler: llvm-profdata, of its own version, and the library that writes the
    counts, which Debian and Ubuntu have in a package of its own. [dir]: where a program may be made to see. *)
+let clang_version t = match String.split_on_char '-' t.name with _ :: v :: _ -> v | _ -> ""
+
+(* A tool of LLVM's: beside [exe], a clang, or on PATH, of its version or any *)
+let llvm_tool t exe name =
+  let suffix = if Sys.win32 then ".exe" else "" in
+  let beside = List.map (fun d -> Filename.concat (Filename.dirname d) (name ^ suffix))
+      [ (try Unix.realpath exe with Unix.Unix_error _ -> exe); exe ] in
+  let path = try Sys.getenv "PATH" with Not_found -> "" in
+  match List.find_opt Sys.file_exists beside with
+  | Some f -> Some f
+  | None ->
+    match List.find_map (find_on_path path) [ name ^ "-" ^ clang_version t ^ suffix; name ^ suffix ] with
+    | Some f -> Some f
+    | None ->
+      let f = String.trim (try capture exe [ "-print-prog-name=" ^ name ] with _ -> "") in
+      if f <> "" && Sys.file_exists f then Some f else None
+
 let profdata t ~dir =
   match t.kind with
   | Clang exe when t.profile = Release ->
-    let version = match String.split_on_char '-' t.name with _ :: v :: _ -> v | _ -> "" in
-    let suffix = if Sys.win32 then ".exe" else "" in
-    let beside = List.map (fun d -> Filename.concat (Filename.dirname d) ("llvm-profdata" ^ suffix))
-        [ (try Unix.realpath exe with Unix.Unix_error _ -> exe); exe ] in
-    let path = try Sys.getenv "PATH" with Not_found -> "" in
-    let tool = match List.find_opt Sys.file_exists beside with
+    let version = clang_version t in
+    let tool = match llvm_tool t exe "llvm-profdata" with
       | Some f -> f
-      | None ->
-        match List.find_map (find_on_path path) [ "llvm-profdata-" ^ version ^ suffix; "llvm-profdata" ^ suffix ] with
-        | Some f -> f
-        | None ->
-          let f = String.trim (try capture exe [ "-print-prog-name=llvm-profdata" ] with _ -> "") in
-          if f <> "" && Sys.file_exists f then f
-          else failwith "--pgo needs llvm-profdata, a tool of LLVM's, beside clang++ or on PATH (Debian, Ubuntu: the package llvm)" in
+      | None -> failwith "--pgo needs llvm-profdata, a tool of LLVM's, beside clang++ or on PATH (Debian, Ubuntu: the package llvm)" in
     mkdir_p dir;
     let src = Filename.concat dir "counts.c" in
     write_file src "int main(void) { return 0; }\n";
     if run ~quiet:true ~silent:true exe ([ "-fprofile-generate"; "-x"; "c"; src; "-o"; Filename.concat dir "counts" ]) <> 0 then
       failwith (Printf.sprintf "--pgo needs clang's library that counts (Debian, Ubuntu: the package libclang-rt-%s-dev)" version);
     tool
-  | Clang _ -> failwith "--pgo makes a release build: not with --dev"
+  | Clang _ -> failwith "--pgo makes a release build: not in the profile dev"
   | Gcc _ | Msvc _ | Emscripten _ -> failwith "--pgo is built with clang only (--cc clang)"
+
+(* What --bolt needs: llvm-bolt and the program that joins its counts. Linux alone: BOLT reads no other system's
+   executables so far. *)
+type bolt = { bolt : string; merge : string }
+let bolt t =
+  match t.kind with
+  | Clang exe ->
+    if not (Lazy.force elf) then failwith "--bolt is for Linux: LLVM's BOLT reads no other system's executables";
+    let find name = match llvm_tool t exe name with
+      | Some f -> f
+      | None -> failwith (Printf.sprintf "--bolt needs %s, a tool of LLVM's, beside clang++ or on PATH (Debian, Ubuntu: the package bolt-%s)" name (clang_version t)) in
+    { bolt = find "llvm-bolt"; merge = find "merge-fdata" }
+  | Gcc _ | Msvc _ | Emscripten _ -> failwith "--bolt is built with clang only (--cc clang)"
+
+(* [exe], linked with its relocations, laid out again by what a run of it does ([train]: runs the executable that it is
+   given), which takes its place: the blocks that run often one after the other and the functions that call each other near,
+   what never runs apart. [dir]: where the counts go. *)
+let lay_out t (b : bolt) ~dir ~train exe =
+  let at = Filename.concat dir in
+  let counts () = List.filter (fun f -> String.starts_with ~prefix:"layout." f) (Array.to_list (Sys.readdir dir)) |> List.map at in
+  List.iter Sys.remove (counts ());
+  let counting = at (Filename.basename exe) in
+  (* (a file for each process, where the program starts others) *)
+  run_exn ~quiet:true b.bolt [ exe; "-instrument"; "-o"; counting; "--instrumentation-file=" ^ at "layout"; "--instrumentation-file-append-pid" ];
+  train counting;
+  Sys.remove counting;
+  (match counts () with
+   | [] -> failwith "--bolt: the training run left no counts: the program must end by itself, not by os._exit() or a signal"
+   | files ->
+     let merged = at "layout.merged" in
+     (* (it writes what it joined to its standard output) *)
+     let fd = Unix.openfile merged [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o644 in
+     let n = Fun.protect ~finally:(fun () -> Unix.close fd) (fun () -> run ~stdout:fd b.merge files) in
+     if n <> 0 then failwith (Printf.sprintf "%s failed (%d)" (Filename.basename b.merge) n);
+     let made = exe ^ ".laid" in
+     (* (a build without debug information has no symbols: BOLT leaves them out, as strip after it makes a file that does not run) *)
+     run_exn ~quiet:true b.bolt ([ exe; "-o"; made; "-data=" ^ merged; "-reorder-blocks=ext-tsp"; "-reorder-functions=hfsort+"; "-split-functions"; "-split-all-cold"; "-icf=1" ]
+                     @ if t.debug then [ "-update-debug-sections" ] else [ "-remove-symtab" ]);
+     Sys.rename made exe)
 
 let write_manifest exe =
   let text = {|<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

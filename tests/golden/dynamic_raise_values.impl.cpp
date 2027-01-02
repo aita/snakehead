@@ -29,6 +29,7 @@ Int read(Int n)
 {
     SNK_DEF("read", 9, Int);
 
+    const py::call_level level_;
     if (n < 0) {  SNK_ROOTS(n);
         // L11: raise "Length Error"
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {py::box(str("Length Error"))});
@@ -45,6 +46,7 @@ str attempt(Int what)
 {
     SNK_DEF("attempt", 15, str);
 
+    const py::call_level level_;
     str result = {};
     bool returning = false;
             SNK_ROOTS(what, result, (ValueError*) snk_u, (Any) tmp_15, (str) value_1);
@@ -155,8 +157,9 @@ str attempt(Int what)
 // dynamic_raise_values.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) read_1, (BaseException*) print_arg1, (Int) i_1);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Int) read_1, (BaseException*) print_arg1, (Int) i_1);
     // L44: print(read(3))
 
     Int read_1 = dynamic_raise_values::read(3);  SNK_KEEP(read_1); SNK_CHECK(44);

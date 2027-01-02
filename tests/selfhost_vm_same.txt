@@ -244,7 +244,6 @@ dyn_sys_exit
 dyn_typed_dict_changes
 dyn_typed_dict_steps
 dyn_typed_none
-dyn_typed_none_sets
 dyn_vars_loop
 dynabstract
 dynamic_abstract_family
@@ -290,6 +289,7 @@ dynamic_class_lambdas
 dynamic_class_lists
 dynamic_class_numbers
 dynamic_class_numbers_named
+dynamic_class_of_any
 dynamic_class_scope
 dynamic_class_value_methods
 dynamic_codec_name_surrogate
@@ -297,6 +297,8 @@ dynamic_collections_int_float
 dynamic_compare_types
 dynamic_computed_names
 dynamic_computed_names_apart
+dynamic_computed_reach
+dynamic_const_eval
 dynamic_constant_branches
 dynamic_copied_vars
 dynamic_copies_assigned
@@ -312,7 +314,9 @@ dynamic_dataclass_text
 dynamic_declared_only
 dynamic_declined_by_name
 dynamic_deepcopy_fields
+dynamic_deepcopy_lists
 dynamic_deepcopy_reduce
+dynamic_def_in_branches
 dynamic_default_calls_later
 dynamic_default_factories
 dynamic_default_text_names
@@ -334,9 +338,11 @@ dynamic_ellipsis_body
 dynamic_enum_call
 dynamic_enum_isinstance
 dynamic_enum_loops
+dynamic_enum_member_typed
 dynamic_enum_members
 dynamic_enum_mixins
 dynamic_enum_reflected
+dynamic_enum_set_member
 dynamic_eq_declined
 dynamic_eq_no_method
 dynamic_equal_raises
@@ -393,6 +399,7 @@ dynamic_hint_fits
 dynamic_hint_guarded
 dynamic_hints_dropped
 dynamic_hints_import
+dynamic_hints_optional
 dynamic_import_dataclasses
 dynamic_import_names
 dynamic_in_tuple_of_values
@@ -450,6 +457,7 @@ dynamic_mul_errors
 dynamic_namedtuple_asdict
 dynamic_namedtuple_hash_kept
 dynamic_names_computed
+dynamic_narrower_override
 dynamic_none_lists
 dynamic_none_operands
 dynamic_none_updates
@@ -457,7 +465,6 @@ dynamic_object_dict
 dynamic_object_identity
 dynamic_object_text
 dynamic_operator_defaults
-dynamic_operator_order
 dynamic_orders_above
 dynamic_orders_inherited
 dynamic_override_defaults
@@ -476,6 +483,7 @@ dynamic_program_vector
 dynamic_properties
 dynamic_property_called
 dynamic_protocol_classes
+dynamic_protocol_methods_kept
 dynamic_protocol_modules
 dynamic_protocol_none_member
 dynamic_protocol_special_inherited
@@ -499,9 +507,9 @@ dynamic_repr_cycles
 dynamic_repr_holds_itself
 dynamic_same_items
 dynamic_same_tuple
+dynamic_scalar_or_none
 dynamic_seen_dels
 dynamic_self_by_name
-dynamic_set_changed_by_eq
 dynamic_set_looked_for
 dynamic_set_operators_sizes
 dynamic_set_strs
@@ -528,11 +536,13 @@ dynamic_translate_once
 dynamic_tuple_boxes
 dynamic_tuple_identity
 dynamic_tuple_identity_asked
+dynamic_tuple_of_lists
 dynamic_tuples_put
 dynamic_type_copies_modules
 dynamic_type_parameter_names
 dynamic_type_union
 dynamic_type_values
+dynamic_typed_dict_any_key
 dynamic_typed_list_places
 dynamic_typed_list_raises
 dynamic_typed_list_reads
@@ -550,7 +560,9 @@ dynamic_union_texts
 dynamic_unpack_texts
 dynamic_unreached_attribute
 dynamic_unread_table
+dynamic_vars_init_orders
 dynamic_vars_order
+dynamic_vars_order_optional
 dynamic_vars_order_quick
 dynamic_vars_updated
 dynamic_ways_at_once
@@ -570,6 +582,7 @@ dyniters
 dynkept
 dynlists_tuples
 dynnesteddict
+dynnone
 dynnone_one
 dynnone_typed
 dynoverride
@@ -1393,6 +1406,7 @@ system_exit_alias
 system_exit_message
 system_exit_zero
 tables
+tables_on_freed_cells
 taken_after_arguments
 taken_source_first
 tee_again
@@ -1487,6 +1501,7 @@ visibility
 vm_dynamic_abc_derived
 vm_dynamic_abc_values
 vm_dynamic_ascii
+vm_dynamic_attributes_refused
 vm_dynamic_augmented
 vm_dynamic_bare_return
 vm_dynamic_bases_abc
@@ -1551,7 +1566,6 @@ vm_dynamic_frozen_post_init
 vm_dynamic_frozen_store
 vm_dynamic_frozenset
 vm_dynamic_function_class_bases
-vm_dynamic_function_class_defaults
 vm_dynamic_function_class_kinds
 vm_dynamic_function_class_runs
 vm_dynamic_generator_close
@@ -1585,15 +1599,15 @@ vm_dynamic_methods_stored_fields
 vm_dynamic_methods_stored_kinds
 vm_dynamic_methods_stored_order
 vm_dynamic_methods_stored_self_computed
-vm_dynamic_named_tuples
+vm_dynamic_methods_under_vars
 vm_dynamic_namedtuple_frozen
 vm_dynamic_nested
 vm_dynamic_nested_class_bodies
 vm_dynamic_nested_classes
 vm_dynamic_nested_over_method
-vm_dynamic_new_arguments
 vm_dynamic_new_method
 vm_dynamic_none_item_store
+vm_dynamic_object_delattr
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_pickle_batches
@@ -1614,11 +1628,11 @@ vm_dynamic_setattr_targets
 vm_dynamic_sets
 vm_dynamic_slice_errors
 vm_dynamic_slices_held
+vm_dynamic_slots_documented
 vm_dynamic_special_attrs
 vm_dynamic_special_attrs_more
 vm_dynamic_special_calls
 vm_dynamic_star_beside_tuple
-vm_dynamic_star_objects
 vm_dynamic_star_targets
 vm_dynamic_stored_builtin_names
 vm_dynamic_stored_nested

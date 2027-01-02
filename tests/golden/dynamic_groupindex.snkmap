@@ -3712,201 +3712,200 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 1558 339 out.append(string[last:])
 1564 340 return string[:0].join(out), n
 1571 342 def __eq__(self, other):
-1576 343 if not isinstance(other, Pattern):
-1578 344 return NotImplemented
-1585 345 if self is other:
-1587 346 return True
-1591 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
-1618 349 def __hash__(self):
-1624 350 return hash((self.flags, self.pattern))
-1633 352 def __repr__(self):
-1639 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
-1668 18 def _no_text(string, of_str):
-1672 20 if isinstance(string, str):
-1673 21 return TypeError("cannot use a bytes pattern on a string-like object")
-1678 22 if of_str and isinstance(string, (bytes, bytearray)):
-1691 23 return TypeError("cannot use a string pattern on a bytes-like object")
-1696 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
-1703 27 def _str(string) -> str:
-1707 28 if isinstance(string, str):
-1709 29 return string
-1713 30 raise _no_text(string, True)
-1721 33 def _bytes(string) -> bytes:
-1727 34 if isinstance(string, bytes):
-1732 35 return string
-1737 36 if isinstance(string, bytearray):
-1742 37 return bytes(string)
-1747 38 raise _no_text(string, False)
-1757 41 def _group(group):
-1761 43 if isinstance(group, (int, str)):
-1762 44 return group
-1765 45 raise IndexError("no such group")
-1773 360 def compile(pattern, flags: int = 0):
-1779 361 "Compile a regular expression pattern, returning a Pattern object."
-1782 362 if isinstance(pattern, Pattern):
-1783 363 if flags:
-1785 364 raise ValueError("cannot process flags argument with a compiled pattern")
-1788 365 return pattern
-1792 366 if not isinstance(pattern, (str, bytes)):
-1801 367 raise TypeError("first argument must be string or compiled pattern")
-1804 368 bits = flags
-1806 369 key = (type(pattern), pattern, bits)
-1808 370 p = _known.get(key)
-1809 371 if p is None:
-1812 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
-1836 373 if len(_known) >= _MAXCACHE:
-1839 374 _known.clear()
-1843 375 if not bits & 128:   # (DEBUG)
-1846 376 _known[key] = p
-1849 377 return p
-1853 12 import re
-1858 0 
-1869 15 _END = 9223372036854775807
-1872 267 def match(self, string, pos=0, endpos=_END):
-1874 273 def fullmatch(self, string, pos=0, endpos=_END):
-1876 279 def search(self, string, pos=0, endpos=_END):
-1878 287 def finditer(self, string, pos=0, endpos=_END):
-1880 295 def findall(self, string, pos=0, endpos=_END):
-1882 356 _MAXCACHE = 512
-1884 357 _known = {}
-1890 12 import re
-g 1988
-1989 12 import re
-g 1991
-1992 12 import re
-g 1994
-1995 12 import re
-g 1997
-1998 12 import re
-g 2000
-2001 12 import re
-g 2003
-2004 12 import re
-g 2006
-2007 12 import re
-g 2009
-2010 12 import re
-g 2012
-2013 12 import re
-g 2015
-2016 12 import re
-g 2018
-2019 12 import re
-g 2021
-2022 12 import re
-g 2024
-2025 12 import re
-g 2028
-2029 12 import re
-g 2031
-2032 12 import re
-g 2034
-2035 12 import re
-g 2037
-2038 12 import re
-g 2081
-2082 12 import re
-g 2087
-2088 12 import re
-g 2090
-2091 12 import re
-g 2093
-2094 12 import re
-g 2097
-2098 12 import re
-g 2100
-2101 12 import re
-g 2104
-2105 12 import re
-g 2108
-2109 12 import re
-g 2112
-2113 12 import re
-g 2116
-2117 12 import re
-g 2120
-2121 12 import re
-g 2123
-2124 12 import re
-g 2200
-2201 12 import re
-g 2205
-2206 12 import re
-g 2208
-2209 12 import re
-g 2212
-2213 12 import re
-g 2217
-2218 12 import re
-g 2223
-2224 12 import re
-g 2229
-2230 12 import re
-g 2235
-2236 12 import re
-g 2241
-2242 12 import re
-g 2247
-2248 12 import re
-g 2251
-2252 12 import re
-g 2255
-2256 12 import re
-g 2259
-2260 12 import re
-g 2262
-2263 12 import re
-g 2265
-2266 12 import re
+1577 343 if not isinstance(other, Pattern):
+1579 344 return NotImplemented
+1586 345 if self is other:
+1588 346 return True
+1592 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
+1619 349 def __hash__(self):
+1625 350 return hash((self.flags, self.pattern))
+1634 352 def __repr__(self):
+1640 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+1669 18 def _no_text(string, of_str):
+1673 20 if isinstance(string, str):
+1674 21 return TypeError("cannot use a bytes pattern on a string-like object")
+1679 22 if of_str and isinstance(string, (bytes, bytearray)):
+1692 23 return TypeError("cannot use a string pattern on a bytes-like object")
+1697 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
+1704 27 def _str(string) -> str:
+1708 28 if isinstance(string, str):
+1710 29 return string
+1714 30 raise _no_text(string, True)
+1722 33 def _bytes(string) -> bytes:
+1728 34 if isinstance(string, bytes):
+1733 35 return string
+1738 36 if isinstance(string, bytearray):
+1743 37 return bytes(string)
+1748 38 raise _no_text(string, False)
+1758 41 def _group(group):
+1762 43 if isinstance(group, (int, str)):
+1763 44 return group
+1766 45 raise IndexError("no such group")
+1774 360 def compile(pattern, flags: int = 0):
+1780 361 "Compile a regular expression pattern, returning a Pattern object."
+1783 362 if isinstance(pattern, Pattern):
+1784 363 if flags:
+1786 364 raise ValueError("cannot process flags argument with a compiled pattern")
+1789 365 return pattern
+1793 366 if not isinstance(pattern, (str, bytes)):
+1802 367 raise TypeError("first argument must be string or compiled pattern")
+1805 368 bits = flags
+1807 369 key = (type(pattern), pattern, bits)
+1809 370 p = _known.get(key)
+1810 371 if p is None:
+1813 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
+1837 373 if len(_known) >= _MAXCACHE:
+1840 374 _known.clear()
+1844 375 if not bits & 128:   # (DEBUG)
+1847 376 _known[key] = p
+1850 377 return p
+1854 12 import re
+1859 0 
+1870 15 _END = 9223372036854775807
+1873 267 def match(self, string, pos=0, endpos=_END):
+1875 273 def fullmatch(self, string, pos=0, endpos=_END):
+1877 279 def search(self, string, pos=0, endpos=_END):
+1879 287 def finditer(self, string, pos=0, endpos=_END):
+1881 295 def findall(self, string, pos=0, endpos=_END):
+1883 356 _MAXCACHE = 512
+1885 357 _known = {}
+1891 12 import re
+g 1989
+1990 12 import re
+g 1992
+1993 12 import re
+g 1995
+1996 12 import re
+g 1998
+1999 12 import re
+g 2001
+2002 12 import re
+g 2004
+2005 12 import re
+g 2007
+2008 12 import re
+g 2010
+2011 12 import re
+g 2013
+2014 12 import re
+g 2016
+2017 12 import re
+g 2019
+2020 12 import re
+g 2022
+2023 12 import re
+g 2025
+2026 12 import re
+g 2029
+2030 12 import re
+g 2032
+2033 12 import re
+g 2035
+2036 12 import re
+g 2038
+2039 12 import re
+g 2082
+2083 12 import re
+g 2088
+2089 12 import re
+g 2091
+2092 12 import re
+g 2094
+2095 12 import re
+g 2098
+2099 12 import re
+g 2101
+2102 12 import re
+g 2105
+2106 12 import re
+g 2109
+2110 12 import re
+g 2113
+2114 12 import re
+g 2117
+2118 12 import re
+g 2121
+2122 12 import re
+g 2124
+2125 12 import re
+g 2201
+2202 12 import re
+g 2206
+2207 12 import re
+g 2209
+2210 12 import re
+g 2213
+2214 12 import re
+g 2218
+2219 12 import re
+g 2224
+2225 12 import re
+g 2230
+2231 12 import re
+g 2236
+2237 12 import re
+g 2242
+2243 12 import re
+g 2248
+2249 12 import re
+g 2252
+2253 12 import re
+g 2256
+2257 12 import re
+g 2260
+2261 12 import re
+g 2263
+2264 12 import re
+g 2266
+2267 12 import re
 file dynamic_groupindex.cppm dynamic_groupindex.py
 46 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
 file dynamic_groupindex.impl.cpp dynamic_groupindex.py
 28 7 def attempt(f):
-34 8 try:
-36 9 return f()
-l 35 39
-42 11 return type(e).__name__, str(e)
-l 40 47
-48 8 try:
-f 29 51 7 attempt
-54 12 def store(): g['other'] = 0
-f 55 60 12 store
-63 13 def drop(): del g['a']
-f 64 68 13 drop
-71 17 def f(**k): return k
-f 72 77 17 f
-79 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-f 80 87 14 <lambda>
-f 90 98 14 <lambda>
-f 101 109 14 <lambda>
-f 112 119 14 <lambda>
-122 3 import re
-157 0 
-159 4 p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
-163 5 g = p.groupindex
-167 6 print(g, repr(g), dict(g), g['a'], len(g), list(g), 'a' in g, 'q' in g, type(g).__name__)
-186 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 191
-192 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 199
-200 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 205
-206 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 211
-212 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 217
-218 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 223
-224 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-230 15 print(g.get('other'), g.get('b'), list(g.keys()), list(g.values()), list(g.items()), g == {'a': 1, 'b': 2}, g == p.groupindex, g != {}, bool(g), bool(re.compile('x').groupindex))
-270 16 print(g | {'c': 9}, {'c': 9} | g, {**g, 'z': 1}, isinstance(g, dict), g.copy(), list(reversed(g)))
-298 18 print(f(**g))
-g 304
+35 8 try:
+37 9 return f()
+l 36 40
+43 11 return type(e).__name__, str(e)
+l 41 48
+49 8 try:
+f 29 52 7 attempt
+55 12 def store(): g['other'] = 0
+f 56 62 12 store
+65 13 def drop(): del g['a']
+f 66 71 13 drop
+74 17 def f(**k): return k
+f 75 80 17 f
+82 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+f 83 91 14 <lambda>
+f 94 103 14 <lambda>
+f 106 115 14 <lambda>
+f 118 126 14 <lambda>
+129 3 import re
+166 4 p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
+170 5 g = p.groupindex
+174 6 print(g, repr(g), dict(g), g['a'], len(g), list(g), 'a' in g, 'q' in g, type(g).__name__)
+193 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 198
+199 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 206
+207 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 212
+213 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 218
+219 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 224
+225 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 230
+231 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+237 15 print(g.get('other'), g.get('b'), list(g.keys()), list(g.values()), list(g.items()), g == {'a': 1, 'b': 2}, g == p.groupindex, g != {}, bool(g), bool(re.compile('x').groupindex))
+277 16 print(g | {'c': 9}, {'c': 9} | g, {**g, 'z': 1}, isinstance(g, dict), g.copy(), list(reversed(g)))
 305 18 print(f(**g))
-312 19 c = g.copy(); c['new'] = 1
-320 20 print(g, c, sorted(g), [k for k in g], max(g.values()))
-341 21 print({'a': 1, 'b': 2} == g)
-348 22 for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
-362 23 print({n: m.group(i) for n, i in m.re.groupindex.items()})
-f 123 384 1 <module>
-388 3 import re
+g 311
+312 18 print(f(**g))
+319 19 c = g.copy(); c['new'] = 1
+327 20 print(g, c, sorted(g), [k for k in g], max(g.values()))
+348 21 print({'a': 1, 'b': 2} == g)
+355 22 for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
+369 23 print({n: m.group(i) for n, i in m.re.groupindex.items()})
+f 130 391 1 <module>
+395 3 import re

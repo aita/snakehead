@@ -7,36 +7,36 @@ file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 29 18 def doc_of(x):
-38 19 if isinstance(x, type):
-59 20 name = x.__qualname__
-64 21 for module, doc in _noted.get(name, []):
-74 22 if module == x.__module__:
-77 23 return doc
-84 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-85 24 raise TypeError(
-86 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-88 27 own = attributes(x)
-91 28 if own is not None and "__doc__" in own:
-95 29 return own["__doc__"]
-101 30 name = getattr(x, "__qualname__", None)
-103 31 if name is None:
-105 32 return doc_of(type(x))
-112 33 if name.endswith("<lambda>"):
-116 34 return None
-118 35 docs = _noted.get(name)
-120 36 if docs is None:
-122 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
-128 38 doc = docs[0][1]
-164 39 for other in docs:
-167 40 if other[1] != doc:
-194 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-196 41 raise TypeError(
-197 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-203 44 return doc
-207 6 from _dyn_class_parts import attributes
-211 0 
-214 8 _noted = {}
-220 6 from _dyn_class_parts import attributes
+39 19 if isinstance(x, type):
+60 20 name = x.__qualname__
+65 21 for module, doc in _noted.get(name, []):
+75 22 if module == x.__module__:
+78 23 return doc
+85 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+86 24 raise TypeError(
+87 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+89 27 own = attributes(x)
+92 28 if own is not None and "__doc__" in own:
+96 29 return own["__doc__"]
+102 30 name = getattr(x, "__qualname__", None)
+104 31 if name is None:
+106 32 return doc_of(type(x))
+113 33 if name.endswith("<lambda>"):
+117 34 return None
+119 35 docs = _noted.get(name)
+121 36 if docs is None:
+123 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+129 38 doc = docs[0][1]
+165 39 for other in docs:
+168 40 if other[1] != doc:
+195 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+197 41 raise TypeError(
+198 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+204 44 return doc
+208 6 from _dyn_class_parts import attributes
+212 0 
+215 8 _noted = {}
+221 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 67 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
@@ -95,9 +95,9 @@ g 265
 311 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
 320 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
-29 25 class M:
-56 58 class N(M):
-91 41 def gen(self, n):
+30 25 class M:
+57 58 class N(M):
+92 41 def gen(self, n):
 123 7 @functools.wraps(f)
 134 17 def w(*a, **k):
 143 16 def deco(f):
@@ -108,137 +108,140 @@ file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
 198 59 @log
 file dynamic_decorated_methods.impl.cpp dynamic_decorated_methods.py
 46 42 for i in range(n):
-66 43 yield i + self.x
-c 37 77 41 M__snk_plain_dynamic_decorated_methods_M_snk_as_gen
-104 26 def __init__(self, x=0, **kw):
-109 27 self.x = x
-110 28 self.kw = kw
-f 105 111 26 __init__
-115 31 def go(self, x, y=2):
-147 33 return x + y + self.x
-f 116 150 31 go
-153 37 def twice(self, x):
-175 38 return x * 2
-f 154 177 37 twice
-180 41 def gen(self, n):
-f 181 186 41 gen
-189 46 def __add__(self, o):
+63 43 yield i + self.x
+c 37 74 41 M__snk_plain_dynamic_decorated_methods_M_snk_as_gen
+101 26 def __init__(self, x=0, **kw):
+106 27 self.x = x
+107 28 self.kw = kw
+f 102 108 26 __init__
+112 31 def go(self, x, y=2):
+145 33 return x + y + self.x
+f 113 148 31 go
+151 37 def twice(self, x):
+174 38 return x * 2
+f 152 176 37 twice
+179 41 def gen(self, n):
+f 180 185 41 gen
+188 46 def __add__(self, o):
 214 47 return self.x + o
-f 190 216 46 __add__
+f 189 216 46 __add__
 219 50 def make(cls, d):
-224 51 return cls(**d)
-f 220 229 50 make
-232 54 def made(cls, *a):
-238 55 return cls(*a, z=1)
-f 233 245 54 made
-248 45 @log
-f 249 260 45 __add__
-263 60 def go(self, x, y=3):
-268 61 return ("N", super().go(x, y))
-f 264 275 60 go
-278 63 def twice(self, x):
-282 64 return "plain"
-f 279 283 63 twice
-285 7 @functools.wraps(f)
-290 8 def w(self, *a, **k):
-294 9 print("call", f.__name__, a, k)
-297 10 return f(self, *a, **k)
-f 286 302 7 w
-305 6 def log(f):
-309 7 @functools.wraps(f)
-g 322
-323 7 @functools.wraps(f)
-328 12 return w
-f 306 329 6 log
-331 17 def w(*a, **k):
-337 18 return [f(*a, **k) for i in range(n)]
-f 332 372 17 w
-374 16 def deco(f):
-378 17 def w(*a, **k):
-381 20 return w
-g 387
-388 20 return w
-f 375 392 16 deco
-395 15 def times(n):
-399 16 def deco(f):
-402 22 return deco
-g 406
-407 22 return deco
-f 396 409 15 times
-411 30 @log
-f 412 431 30 go
-g 450
-451 30 @log
-f 435 455 30 <class>M
-457 35 @times(2)
-f 458 477 35 twice
-g 496
-497 35 @times(2)
-f 481 501 35 <class>M
-503 40 @log
-f 504 523 40 gen
-g 542
-543 40 @log
-f 527 547 40 <class>M
-549 45 @log
-f 550 569 45 __add__
-g 589
-590 45 @log
-f 573 594 45 <class>M
-596 59 @log
-f 597 613 59 go
-g 631
-632 59 @log
-f 617 636 59 <class>N
-639 67 def f(o):
-648 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
-f 640 660 67 f
-663 83 def swap(s):
-681 84 x, y = s
-683 85 return y, x
-f 664 684 83 swap
-687 3 import functools
-713 0 
-731 30 @log
-742 35 @times(2)
-757 40 @log
-769 45 @log
-788 59 @log
-798 71 m = M(10)
-802 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
-817 73 print(f(m))
-821 74 print(f(N(1)))
-826 75 g = m.go
-831 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
-857 77 a, *b = "abc"
-874 78 print(a, b)
-876 79 for i, j in ["ab", "cd"]:
-887 80 print(j, i)
-894 88 print(swap("pq"), swap([1, 2]))
-902 89 try:
-904 90 a, b = "abc"
-l 903 909
-911 92 print(e)
-l 910 913
-f 688 914 1 <module>
-918 3 import functools
-g 1025
-1026 3 import functools
-g 1030
-1031 3 import functools
-g 1035
-1036 3 import functools
-g 1038
-1039 3 import functools
-g 1042
-1043 3 import functools
-g 1046
-1047 3 import functools
-g 1049
-1050 3 import functools
-g 1053
-1054 3 import functools
-g 1097
-1098 3 import functools
-g 1102
-1103 3 import functools
+225 51 return cls(**d)
+f 220 231 50 make
+234 54 def made(cls, *a):
+241 55 return cls(*a, z=1)
+f 235 249 54 made
+252 45 @log
+f 253 265 45 __add__
+268 60 def go(self, x, y=3):
+274 61 return ("N", super().go(x, y))
+f 269 281 60 go
+284 63 def twice(self, x):
+286 64 return "plain"
+289 7 @functools.wraps(f)
+295 8 def w(self, *a, **k):
+299 9 print("call", f.__name__, a, k)
+302 10 return f(self, *a, **k)
+f 290 307 7 w
+310 6 def log(f):
+315 7 @functools.wraps(f)
+g 328
+329 7 @functools.wraps(f)
+334 12 return w
+f 311 335 6 log
+337 17 def w(*a, **k):
+344 18 return [f(*a, **k) for i in range(n)]
+f 338 376 17 w
+378 16 def deco(f):
+383 17 def w(*a, **k):
+386 20 return w
+g 392
+393 20 return w
+f 379 397 16 deco
+400 15 def times(n):
+405 16 def deco(f):
+408 22 return deco
+g 412
+413 22 return deco
+f 401 415 15 times
+417 30 @log
+f 418 438 30 go
+g 459
+460 30 @log
+f 442 464 30 <class>M
+466 35 @times(2)
+f 467 487 35 twice
+g 508
+509 35 @times(2)
+f 491 513 35 <class>M
+515 40 @log
+f 516 536 40 gen
+g 557
+558 40 @log
+f 540 562 40 <class>M
+564 45 @log
+f 565 585 45 __add__
+g 607
+608 45 @log
+f 589 612 45 <class>M
+614 59 @log
+f 615 632 59 go
+g 651
+652 59 @log
+f 636 656 59 <class>N
+659 67 def f(o):
+669 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
+f 660 682 67 f
+685 83 def swap(s):
+690 84 x, y = s
+694 85 return y, x
+f 686 697 83 swap
+700 83 def swap(s):
+704 84 x, y = s
+719 85 return y, x
+f 701 720 83 swap
+723 3 import functools
+747 0 
+764 30 @log
+775 35 @times(2)
+789 40 @log
+801 45 @log
+820 59 @log
+830 71 m = M(10)
+834 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
+849 73 print(f(m))
+853 74 print(f(N(1)))
+858 75 g = m.go
+863 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
+886 77 a, *b = "abc"
+903 78 print(a, b)
+905 79 for i, j in ["ab", "cd"]:
+916 80 print(j, i)
+923 88 print(swap("pq"), swap([1, 2]))
+928 89 try:
+930 90 a, b = "abc"
+l 929 935
+937 92 print(e)
+l 936 939
+f 724 940 1 <module>
+944 3 import functools
+g 1050
+1051 3 import functools
+g 1055
+1056 3 import functools
+g 1060
+1061 3 import functools
+g 1063
+1064 3 import functools
+g 1067
+1068 3 import functools
+g 1071
+1072 3 import functools
+g 1074
+1075 3 import functools
+g 1078
+1079 3 import functools
+g 1122
+1123 3 import functools
+g 1127
+1128 3 import functools

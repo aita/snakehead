@@ -50,6 +50,7 @@ SNK_SMALL Deep* Deep::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
     SNK_DEF("__deepcopy__", 23, Deep*);
 
+    const py::call_level level_;
     // L24: return Deep(("deep", self.x, isinstance(memo, dict)))
     Any tmp_1 = py::box(str("deep"));  SNK_GC_WITH(this, memo, tmp_1);
     Any tmp_2 = this->x;  SNK_ROOTS(this, memo, tmp_1, tmp_2);
@@ -77,6 +78,7 @@ SNK_SMALL Any Reduced::snk_u_ZuZureduce_Zu()
 {
     SNK_DEF("__reduce__", 36, Any);
 
+    const py::call_level level_;
     // L37: return (Reduced, (self.a,), {"b": self.b})
     Any tmp_1 = py::box(&Reduced::descriptor);  SNK_GC_WITH(this, tmp_1);
     Any tmp_2 = py::box(std::tuple<Any>{this->a});  SNK_GC_WITH(this, tmp_1, tmp_2);
@@ -92,16 +94,6 @@ SNK_SMALL Itself* Itself::snk_u_ZuZudeepcopy_Zu(Any memo)
     return this;
 }
 
-// L46: def __getstate__(self):
-SNK_SMALL Any States::snk_u_ZuZugetstate_Zu()
-{
-    SNK_DEF("__getstate__", 46, Any);
-
-    // L47: return {}
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(47);
-    return tmp_1;
-}
-
 // (the __init__ @dataclass generates)
 void Point::init_(Any x, Any y)
 {
@@ -110,27 +102,11 @@ void Point::init_(Any x, Any y)
 }
 
 // L50: Point = collections.namedtuple("Point", "x y") def refused(x):
-SNK_SMALL Any Point::_make(Any iterable)
-{
-    SNK_DEF("_make", 50, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-
-    // L50: Point
-    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
-            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(50);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_DROP(iterable, made); SNK_CHECK(50); SNK_GC_WITH(tmp_2);
-    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(50);
-    return tmp_3;
-}
-
-// L50: Point = collections.namedtuple("Point", "x y") def refused(x):
 SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 50, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L50: Point
 
@@ -149,8 +125,9 @@ SNK_SMALL void Asked::init_(Any x)
 // L138: def __getattr__(self, name):
 Any Asked::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 138, Any);  SNK_ROOTS(this, name);
+    SNK_DEF("__getattr__", 138, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, name);
     // L139: if name == "__deepcopy__":
     //           return lambda memo: "asked for " + name
     bool tmp_1 = py::dyn::eq(name, py::box(str("__deepcopy__")));  SNK_CHECK_GC(139);
@@ -174,6 +151,7 @@ Any lambda_closure_1::operator()(Any memo)
 {
     SNK_DEF("<lambda>", 140, Any);
 
+    const py::call_level level_;
     // L140: "asked for " + name
     Any tmp_1 = py::dyn::add(py::box(str("asked for ")), name);  SNK_CHECK(140); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -311,6 +289,7 @@ void shared()
 {
     SNK_DEF("shared", 61, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any inner = py::dyn::unbound();
     Any pair = py::dyn::unbound();
@@ -385,6 +364,7 @@ void circles()
 {
     SNK_DEF("circles", 74, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_x_1{"x"};
     Any a = py::dyn::unbound();
@@ -437,6 +417,7 @@ void objects()
 {
     SNK_DEF("objects", 89, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_more_1{"more"};
@@ -589,6 +570,7 @@ void own_memo()
 {
     SNK_DEF("own_memo", 107, void);
 
+    const py::call_level level_;
     Any memo = py::dyn::unbound();
     memo = py::dyn::empty_dict();  SNK_CHECK(108);
     list<Any> x{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})};  SNK_GC_WITH(memo, x);
@@ -658,6 +640,7 @@ void others()
 {
     SNK_DEF("others", 115, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
             SNK_ROOTS((Any) tmp_1, (Any) deepcopy_1, (Any) tmp_2, (Any) tmp_3, (Any) held116_2,
                     (Any) tmp_4, (Any) held116_3, (Any) held116_4, (Any) tmp_5, (Any) deepcopy_2,
@@ -813,6 +796,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_copy_1{"__copy__"};
     static constinit const py::dyn::Site site_deepcopy_1{"__deepcopy__"};
     static constinit const py::dyn::Site site_setstate_1{"__setstate__"};
@@ -1132,14 +1116,9 @@ static const py::dyn::ClassTable snk_dyn_Itself_{&Itself::descriptor, nullptr, 0
         &py::dyn::clone_object<Itself>};
 static const bool snk_dyn_Itself_registered_ = py::dyn::register_class(&snk_dyn_Itself_);
 // the names of class States for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Method snk_dyn_States_methods_[] = {
-    {"__getstate__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<States*>(o)->snk_u_ZuZugetstate_Zu(); }},
-};
-static const py::dyn::ClassTable snk_dyn_States_{&States::descriptor, nullptr, 0,
-        snk_dyn_States_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<States*>(o)->dyn_attrs_; }, nullptr, 0,
+static const py::dyn::ClassTable snk_dyn_States_{&States::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<States*>(o)->dyn_attrs_; }, nullptr,
+        0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<States>())); }, "States", 0, nullptr, 0,
         &py::dyn::clone_object<States>};
@@ -1149,11 +1128,7 @@ static const py::dyn::Field snk_dyn_Point_fields_[] = {
     py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Point*>(o)->x; }),
     py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Point*>(o)->y; }),
 };
-static const py::dyn::Param snk_dyn_Point_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_Point_methods_[] = {
-    {"_make", snk_dyn_Point_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Point*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Point*>(o)->repr_()); }},
@@ -1171,11 +1146,11 @@ static const py::dyn::DataField snk_dyn_Point_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
-        snk_dyn_Point_methods_, 2, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
+        snk_dyn_Point_methods_, 1, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
         }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
-        &py::dyn::class_itself<Point>, &py::dyn::hash_kept<Point>};
+        nullptr, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 // the names of class Asked for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Asked_fields_[] = {

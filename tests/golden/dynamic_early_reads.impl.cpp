@@ -55,6 +55,7 @@ SNK_SMALL Any apply(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("apply", 6, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);  SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1);
     // L7: return f(*a)
     Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
@@ -80,6 +81,7 @@ void tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 25, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
             SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (Any) tmp_2);
     SNK_TRY {
@@ -139,6 +141,7 @@ Any lambda_closure_3::operator()(Any a)
 {
     SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;
     // L35: a + a
     Any tmp_1 = py::dyn::add(a, a);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -148,6 +151,7 @@ Any lambda_closure_4::operator()(Any a)
 {
     SNK_DEF("<lambda>", 45, Any);
 
+    const py::call_level level_;
     // L45: a + a
     Any tmp_1 = py::dyn::add(a, a);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -158,7 +162,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_early_reads::fs = py::stored_global<Any>(py::dyn::unbound());
+    const py::call_level level_;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     // L32: tried(g)

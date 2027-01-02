@@ -23,70 +23,70 @@ f 62 66 16 __init__
 f 70 77 19 __repr__
 g 80
 86 24 def __init__(self):
-91 25 self.all = set()
-94 26 self.kept = frozenset()
-f 87 97 24 __init__
-100 28 def __repr__(self):
-106 29 return "S(%r, %r)" % (self.all, self.kept)
-f 101 109 28 __repr__
-g 112
-118 33 def __init__(self):
-122 34 self.rows = [[]]
-f 119 124 33 __init__
-127 36 def __repr__(self):
-133 37 return f"N({self.rows})"
-f 128 135 36 __repr__
-g 138
-144 41 def __init__(self):
-148 42 self.args = ()
-f 145 149 41 __init__
-152 44 def __repr__(self):
-158 45 return f"T({self.args})"
-f 153 161 44 __repr__
-164 48 def main():
-176 49 a, b = InList(1), InList(2)
-178 50 a.items.append(a)
-179 51 a.items.append(b)
-180 52 b.items.append(a)
-182 53 print(a, a.items)
-185 54 print(b)
-188 55 print([a.items, a.items], InList(3))
-194 56 d = InDict()
-195 57 d.by_name["self"] = d
-197 58 d.by_name["other"] = InDict()
-200 59 print(d, d.by_name)
-202 60 s = InSet()
-203 61 s.all.add(s)
-205 62 print(s, s.all)
-208 63 s.kept = frozenset([s])
-212 64 print(s.kept)
-213 65 n = Nested()
-215 66 n.rows[0].append(n)
-221 67 n.rows.append(n.rows[0])
-226 68 print(n, n.rows)
-228 69 t = InTuple()
-230 70 t.args = (t, InTuple())
-235 71 print(t, t.args)
-f 165 237 48 main
-240 74 main()
-f 241 245 1 <module>
-g 327
-328 74 main()
+92 25 self.all = set()
+95 26 self.kept = frozenset()
+f 87 98 24 __init__
+101 28 def __repr__(self):
+108 29 return "S(%r, %r)" % (self.all, self.kept)
+f 102 111 28 __repr__
+g 114
+120 33 def __init__(self):
+124 34 self.rows = [[]]
+f 121 126 33 __init__
+129 36 def __repr__(self):
+135 37 return f"N({self.rows})"
+f 130 137 36 __repr__
+g 140
+146 41 def __init__(self):
+150 42 self.args = ()
+f 147 151 41 __init__
+154 44 def __repr__(self):
+161 45 return f"T({self.args})"
+f 155 164 44 __repr__
+167 48 def main():
+180 49 a, b = InList(1), InList(2)
+182 50 a.items.append(a)
+183 51 a.items.append(b)
+184 52 b.items.append(a)
+186 53 print(a, a.items)
+189 54 print(b)
+192 55 print([a.items, a.items], InList(3))
+198 56 d = InDict()
+199 57 d.by_name["self"] = d
+201 58 d.by_name["other"] = InDict()
+204 59 print(d, d.by_name)
+206 60 s = InSet()
+207 61 s.all.add(s)
+209 62 print(s, s.all)
+212 63 s.kept = frozenset([s])
+216 64 print(s.kept)
+217 65 n = Nested()
+219 66 n.rows[0].append(n)
+225 67 n.rows.append(n.rows[0])
+230 68 print(n, n.rows)
+232 69 t = InTuple()
+234 70 t.args = (t, InTuple())
+239 71 print(t, t.args)
+f 168 241 48 main
+244 74 main()
+f 245 249 1 <module>
 g 331
 332 74 main()
-g 354
-355 74 main()
-g 357
-358 74 main()
-g 373
-374 74 main()
-g 376
-377 74 main()
-g 403
-404 74 main()
-g 406
-407 74 main()
-g 421
-422 74 main()
-g 424
-425 74 main()
+g 335
+336 74 main()
+g 358
+359 74 main()
+g 361
+362 74 main()
+g 377
+378 74 main()
+g 380
+381 74 main()
+g 407
+408 74 main()
+g 410
+411 74 main()
+g 425
+426 74 main()
+g 428
+429 74 main()

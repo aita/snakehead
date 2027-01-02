@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_zip_pairs {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::bytes, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::bytes, py::str;
 
 }  // namespace snk::dynamic_zip_pairs
 
@@ -57,25 +57,20 @@ inline std::pair<Any, Any> as_tuple_(const Two* o) { return {o->x, o->y}; }
 struct Odd : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L45: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline Any it{};
-inline Any a{};
-inline bool snk_h_set_a{};
 inline Any xs{};
 inline Any snk_u_Zudyncls_TwoZd_Zufields{};
-inline Any _dyn_a_20_0{};
+inline Iterator<Int>* it{};
+inline Any a{};
 inline Any b{};
-inline bool snk_h_set_Zudyn_a_20_0{};
+inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
-inline Any _dyn_a_34_0{};
-inline bool snk_h_set_Zudyn_a_34_0{};
 inline Any c{};
 inline bool snk_h_set_c{};
 
@@ -109,8 +104,9 @@ template <class T, class U> SNK_SMALL std::tuple<bool, bool, bool> same(T a, U b
 
 template <> inline std::tuple<bool, bool, bool> same<Int, Int>(Int a, Int b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -124,6 +120,7 @@ template <> inline std::tuple<bool, bool, bool> same<Int, Odd*>(Int a, Odd* b, A
 {
     SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     Any tmp_1 = py::box(a);  SNK_GC_WITH(a, b, c, tmp_1);
     Any tmp_2 = py::box(b);  SNK_CHECK(50); SNK_GC_WITH(a, b, c, tmp_1, tmp_2);
@@ -142,8 +139,9 @@ template <> inline std::tuple<bool, bool, bool> same<Int, Odd*>(Int a, Odd* b, A
 
 template <> inline std::tuple<bool, bool, bool> same<Int, bytes>(Int a, bytes b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -155,8 +153,9 @@ template <> inline std::tuple<bool, bool, bool> same<Int, bytes>(Int a, bytes b,
 
 template <> inline std::tuple<bool, bool, bool> same<double, Int>(double a, Int b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -170,6 +169,7 @@ template <> inline std::tuple<bool, bool, bool> same<double, Odd*>(double a, Odd
 {
     SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     Any tmp_1 = py::box(a);  SNK_GC_WITH(b, c, tmp_1);
     Any tmp_2 = py::box(b);  SNK_CHECK(50); SNK_GC_WITH(b, c, tmp_1, tmp_2);
@@ -188,8 +188,9 @@ template <> inline std::tuple<bool, bool, bool> same<double, Odd*>(double a, Odd
 
 template <> inline std::tuple<bool, bool, bool> same<double, bytes>(double a, bytes b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -201,8 +202,9 @@ template <> inline std::tuple<bool, bool, bool> same<double, bytes>(double a, by
 
 template <> inline std::tuple<bool, bool, bool> same<str, Int>(str a, Int b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -216,6 +218,7 @@ template <> inline std::tuple<bool, bool, bool> same<str, Odd*>(str a, Odd* b, A
 {
     SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     Any tmp_1 = py::box(a);  SNK_GC_WITH(a, b, c, tmp_1);
     Any tmp_2 = py::box(b);  SNK_CHECK(50); SNK_GC_WITH(a, b, c, tmp_1, tmp_2);
@@ -234,8 +237,9 @@ template <> inline std::tuple<bool, bool, bool> same<str, Odd*>(str a, Odd* b, A
 
 template <> inline std::tuple<bool, bool, bool> same<str, bytes>(str a, bytes b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -248,13 +252,11 @@ template <> inline std::tuple<bool, bool, bool> same<str, bytes>(str a, bytes b,
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, it);
-    py::trace(tracer, a);
     py::trace(tracer, xs);
     py::trace(tracer, snk_u_Zudyncls_TwoZd_Zufields);
-    py::trace(tracer, _dyn_a_20_0);
+    py::trace(tracer, it);
+    py::trace(tracer, a);
     py::trace(tracer, b);
-    py::trace(tracer, _dyn_a_34_0);
     py::trace(tracer, c);
 }
 

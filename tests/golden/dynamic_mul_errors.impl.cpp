@@ -44,6 +44,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     // L29: s * x
     Any tmp_1 = py::dyn::mul(s->value, x->value);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -53,6 +54,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     // L29: x * s
     Any tmp_1 = py::dyn::mul(x->value, s->value);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -63,6 +65,7 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
+    const py::call_level level_;
     py::Cell<Any>* x = py::make<py::Cell<Any>>();
     x->value = py::stored<Any>(x, py::dyn::unbound());
     py::Cell<Any>* s = py::make<py::Cell<Any>>();

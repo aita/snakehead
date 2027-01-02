@@ -53,6 +53,11 @@ ListObject.sort: may raise AttributeError, TypeError, ValueError, IndexError, Ke
 ListObject.reverse: may raise AttributeError, TypeError; noalloc
 ListObject.copy: may raise AttributeError; may allocate: line 254 allocates a list
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 28) (line 28)
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; may allocate: line 21 allocates a str
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 24 allocates a str
 [../../stdlib/math.py]
 exp: may raise ValueError, OverflowError; noalloc
 _log: may raise ValueError, OverflowError; noalloc
@@ -75,43 +80,43 @@ _bit_length: noraise; noalloc
 $init: may raise ValueError; noalloc
 [../../stdlib/snakehead_complex.py]
 c_hypot: noraise; noalloc
-snk_real_complex: noraise; may allocate: line 31 allocates a complex object (it escapes: returned at line 31)
+snk_real_complex: noraise; may allocate: line 32 allocates a complex object (it escapes: returned at line 32)
 _boxed: noraise; noalloc
 _no_nan: noraise; noalloc
 _float: may raise OverflowError; noalloc
-_shown: may raise IndexError; may allocate: line 57 allocates a str
-complex.__repr__: may raise IndexError; may allocate: line 70 calls _shown, which allocates a str (line 57)
+_shown: may raise IndexError; may allocate: line 58 allocates a str
+complex.__repr__: may raise IndexError; may allocate: line 71 calls _shown, which allocates a str (line 58)
 complex.__eq__: noraise; noalloc
-complex.__hash__: noraise; may allocate: line 87 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+complex.__hash__: noraise; may allocate: line 88 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 complex.__bool__: noraise; noalloc
-complex.__neg__: noraise; may allocate: line 93 allocates a complex object (it escapes: returned at line 93)
+complex.__neg__: noraise; may allocate: line 94 allocates a complex object (it escapes: returned at line 94)
 complex.__pos__: noraise; noalloc
 complex.__abs__: may raise OverflowError; noalloc
-complex.__format__: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 107 calls _formatted, which allocates a str (line 355)
+complex.__format__: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 108 calls _formatted, which allocates a str (line 359)
 complex.__complex__: noraise; noalloc
-complex.conjugate: noraise; may allocate: line 113 allocates a complex object (it escapes: returned at line 113)
-complex.__add__: may raise OverflowError; may allocate: line 117 allocates a complex object (it escapes: returned at line 117)
-complex.__radd__: may raise OverflowError; may allocate: line 121 allocates a complex object (it escapes: returned at line 121)
-complex.__sub__: may raise OverflowError; may allocate: line 125 allocates a complex object (it escapes: returned at line 125)
-complex.__rsub__: may raise OverflowError; may allocate: line 129 allocates a complex object (it escapes: returned at line 129)
-complex.__mul__: may raise OverflowError; may allocate: line 133 calls _prod, which allocates a complex object (it escapes: returned at line 171) (line 171)
-complex.__rmul__: may raise OverflowError; may allocate: line 137 allocates a complex object (it escapes: returned at line 137)
-complex.__truediv__: may raise ZeroDivisionError, OverflowError; may allocate: line 141 calls quot, which allocates a complex object (it escapes: returned at line 195) (line 195)
-complex.__rtruediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 145 calls _real_quot, which allocates a complex object (it escapes: returned at line 214) (line 214)
-complex.__pow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 148 calls _pow, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
-complex.__rpow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 151 allocates a complex object (it escapes: passed to _pow, which keeps it at line 151)
+complex.conjugate: noraise; may allocate: line 114 allocates a complex object (it escapes: returned at line 114)
+complex.__add__: may raise OverflowError; may allocate: line 118 allocates a complex object (it escapes: returned at line 118)
+complex.__radd__: may raise OverflowError; may allocate: line 122 allocates a complex object (it escapes: returned at line 122)
+complex.__sub__: may raise OverflowError; may allocate: line 126 allocates a complex object (it escapes: returned at line 126)
+complex.__rsub__: may raise OverflowError; may allocate: line 130 allocates a complex object (it escapes: returned at line 130)
+complex.__mul__: may raise OverflowError; may allocate: line 134 calls _prod, which allocates a complex object (it escapes: returned at line 172) (line 172)
+complex.__rmul__: may raise OverflowError; may allocate: line 138 allocates a complex object (it escapes: returned at line 138)
+complex.__truediv__: may raise ZeroDivisionError, OverflowError; may allocate: line 142 calls quot, which allocates a complex object (it escapes: returned at line 196) (line 196)
+complex.__rtruediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 146 calls _real_quot, which allocates a complex object (it escapes: returned at line 215) (line 215)
+complex.__pow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 149 calls _pow, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+complex.__rpow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 152 allocates a complex object (it escapes: passed to _pow, which keeps it at line 152)
 complex.$eq_object: may raise TypeError, AttributeError; noalloc
-_prod: noraise; may allocate: line 171 allocates a complex object (it escapes: returned at line 171)
-quot: may raise ZeroDivisionError; may allocate: line 195 allocates a complex object (it escapes: returned at line 195)
-_real_quot: may raise ZeroDivisionError; may allocate: line 214 allocates a complex object (it escapes: returned at line 214)
+_prod: noraise; may allocate: line 172 allocates a complex object (it escapes: returned at line 172)
+quot: may raise ZeroDivisionError; may allocate: line 196 allocates a complex object (it escapes: returned at line 196)
+_real_quot: may raise ZeroDivisionError; may allocate: line 215 allocates a complex object (it escapes: returned at line 215)
 _raised: may raise ValueError; noalloc
-_pow: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 226 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
-_whole_pow: noraise; may allocate: line 260 allocates a complex object (it escapes: stored in a literal at line 260)
-_formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 355 allocates a str
-_no_zero: noraise; may allocate: line 415 allocates a str
-$init: may raise ValueError; noalloc
+_pow: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 227 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_whole_pow: noraise; may allocate: line 264 allocates a complex object (it escapes: stored in a literal at line 264)
+_formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 359 allocates a str
+_no_zero: noraise; may allocate: line 419 allocates a str
+$init: may raise ValueError; may allocate: line 3 calls $init, which allocates a str (line 24)
 [../../stdlib/_dyn_snakehead_complex.py]
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 allocates a complex object (it escapes: passed to a built-in at line 11)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 calls $init, which calls $init, which allocates a str (line 24)
 [../../stdlib/functools.py]
 [../../stdlib/_dyn_class_parts.py]
 [../../stdlib/_dyn_docs.py]
@@ -156,7 +161,7 @@ Node.__init__: noraise; noalloc
 Node.twice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 128 runs a dynamic operation, which may do anything
 lookups: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 132 allocates a Node object (it escapes: stored in a literal at line 132)
 finds: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 142 makes an object of what it stores as Any, which allocates
-orders: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 148 allocates a list
+orders: may raise ValueError, BaseException, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 148 allocates a list
 growing_gen: may raise TypeError; may allocate: line 40 is a generator, whose call allocates its frame
 ends_gen: noraise; may allocate: line 73 is a generator, whose call allocates its frame
 given_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 107 is a generator, whose call allocates its frame
@@ -174,5 +179,5 @@ _snk_lambda_104_13 (line 104): noraise; may allocate: line 104 makes an object o
 given (line 107): noraise; may allocate: line 107 creates a generator, which allocates its frame
 lambda (line 138): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 runs a dynamic operation, which may do anything
 lambda (line 144): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 144 allocates a list
-lambda (line 150): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 150 runs a dynamic operation, which may do anything
+lambda (line 150): noraise; may allocate: line 150 allocates a str
 lambda (line 154): noraise; noalloc

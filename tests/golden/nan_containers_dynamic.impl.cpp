@@ -41,6 +41,7 @@ SNK_SMALL Any Vec::_make(Any iterable)
 {
     SNK_DEF("_make", 9, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L9: NamedTuple
@@ -164,6 +165,7 @@ void lists(Any n)
 {
     SNK_DEF("lists", 66, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_remove_1{"remove"};
@@ -298,6 +300,7 @@ void main()
 {
     SNK_DEF("main", 83, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_cache_info_1{"cache_info"};
     static constinit const py::dyn::Site site_cache_info_2{"cache_info"};
     Any n = py::dyn::unbound();
@@ -361,8 +364,9 @@ void main()
 // nan_containers_dynamic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) lru_cache_1, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) lru_cache_1, (Any) tmp_1, (Any) tmp_2);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(5);
     nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

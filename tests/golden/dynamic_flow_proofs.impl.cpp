@@ -53,6 +53,7 @@ str N::repr_()
 {
     SNK_DEF("__repr__", 27, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L27: class N:
@@ -104,6 +105,7 @@ SNK_SMALL void Sink::write(str s)
     static constexpr py::Function fn_{"write", snk_file_, 38};
     SNK_FRAME(void);
     SNK_ENTER();
+    const py::call_level level_;
     // L39: self.text = s if self.text is None else self.text + s
     Any value_1;  SNK_ROOTS(this, s);
     if (this->text.is_none()) {
@@ -168,8 +170,9 @@ SNK_SMALL N* a_node(N* n)
 // L71: def show(v):
 SNK_SMALL void show(Any v)
 {
-    SNK_DEF("show", 71, void);  SNK_ROOTS(v, (str) tmp_1);
+    SNK_DEF("show", 71, void);
 
+    const py::call_level level_;  SNK_ROOTS(v, (str) tmp_1);
     // L72: print(repr(v), type(v).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_1); SNK_CHECK(72);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {v}));
@@ -188,6 +191,7 @@ SNK_SMALL SE* member()
 {
     SNK_DEF("member", 79, SE*);
 
+    const py::call_level level_;
     // L80: return SE.A
     SNK_REQUIRE(py::var_is_set(dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 80);
@@ -207,6 +211,7 @@ void numbers()
 {
     SNK_DEF("numbers", 87, void);
 
+    const py::call_level level_;
     py::stack<Box> box_obj;
     py::stack<Box> box_obj_1;
     py::stack<Box> box_obj_2;
@@ -324,6 +329,7 @@ void iterators()
 {
     SNK_DEF("iterators", 108, void);
 
+    const py::call_level level_;
     py::stack<Box> box_obj;
     py::stack<Box> box_obj_1;
     py::stack<Box> box_obj_2;
@@ -477,6 +483,7 @@ void calls_back()
 {
     SNK_DEF("calls_back", 131, void);
 
+    const py::call_level level_;
     py::stack<Sink> sink_obj;
     py::stack<Box> box_obj;
     py::stack<Box> box_obj_1;
@@ -598,6 +605,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Box> box_obj;
             SNK_ROOTS((py::stack<Box>) box_obj, (Any) module_1, (Any) _dyncls_IE_members_1,
                     (Any) _dyncls_SE_members_1, (N*) value_1, (Any) through_an_else_1,

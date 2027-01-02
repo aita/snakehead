@@ -101,6 +101,23 @@ let module_ (m : A.module_) : A.module_ =
                 body = [ guarded; missing; raise_ "KeyError" [ name "name" ] ] } in
       let rec put = function
         | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ } | A.Import _ | A.ImportFrom _; _ } as s) :: rest -> s :: put rest
-        | rest -> { A.s = A.FunctionDef f; sloc = loc () } :: rest in
+        (* (numbered in the order of the text, each statement around what is in it: the names of one that has an error are found by its place) *)
+        | rest ->
+          let n = ref 50_000 in
+          let next ~over = incr n; { at with A.col = !n; end_line = at.A.line; end_col = if over then 99_999 else !n } in
+          let rec number (s : A.stmt) =
+            let sloc = next ~over:true in
+            let all = List.map number in
+            let s = { s with A.s = (match s.A.s with
+                | A.If (c, a, b) -> let a = all a in A.If (c, a, all b)
+                | A.Try (b, hs, o, f) -> let b = all b in A.Try (b, List.map (fun (h : A.handler) -> { h with hbody = all h.hbody }) hs, all o, all f)
+                | A.FunctionDef f -> A.FunctionDef { f with body = all f.body }
+                | d -> d) } in
+            let s = match s.s with
+              | A.If (c, a, b) -> { s with s = A.If (Ctxmgr.map_expr (fun e -> { e with A.loc = { sloc with A.end_col = sloc.A.col } }) c, a, b) }
+              | A.Return _ | A.Expr _ | A.Raise _ -> Ctxmgr.map_stmt (fun e -> { e with A.loc = next ~over:false }) s
+              | _ -> s in
+            { s with sloc } in
+          number { A.s = A.FunctionDef f; sloc = loc () } :: rest in
       { A.body = put body }
   end

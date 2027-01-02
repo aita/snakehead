@@ -23,6 +23,10 @@ let note_deleted (body : A.stmt list) =
   let named = ref 0 and constant = ref 0 in
   let expr (e : A.expr) = (match e.desc with
       | A.Call ({ desc = A.Name "delattr"; _ }, [ _; { desc = A.Constant (A.Str n); _ } ], []) -> Hashtbl.replace Late_fields.deleted n (); incr constant
+      (* (object.__delattr__(o, "x") and o.__delattr__("x"), as Syntax.Attribute_hooks wrote them) *)
+      | A.Call ({ desc = A.Name f; _ }, [ _; { desc = A.Constant (A.Str n); _ } ], []) when List.mem f Syntax.Attribute_hooks.removes -> Hashtbl.replace Late_fields.deleted n ()
+      | A.Call ({ desc = A.Attribute (_, ("__delattr__" | "_snk_del_attr")); _ }, args, []) ->
+        (match List.rev args with { desc = A.Constant (A.Str n); _ } :: _ -> Hashtbl.replace Late_fields.deleted n () | _ -> ())
       | A.Name "delattr" -> incr named   (* (each call's own among them) *)
       | _ -> ()); e in
   let rec stmt (s : A.stmt) =

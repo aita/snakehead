@@ -29,6 +29,7 @@ Any attempt(Any f)
 {
     SNK_DEF("attempt", 7, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(result, (Any) tmp_2);
     SNK_TRY {
@@ -55,6 +56,7 @@ SNK_SMALL void store()
 {
     SNK_DEF("store", 12, void);
 
+    const py::call_level level_;
     py::dyn::setitem(dynamic_groupindex::g, py::box(str("other")), py::box(Int(0)));
             SNK_CHECK_GC(12);
 }
@@ -64,6 +66,7 @@ SNK_SMALL void drop()
 {
     SNK_DEF("drop", 13, void);
 
+    const py::call_level level_;
     py::dyn::delitem(dynamic_groupindex::g, py::box(str("a")));  SNK_CHECK_GC(13);
 }
 
@@ -80,6 +83,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     // L14: g['q']
     Any tmp_1 = py::dyn::getitem(dynamic_groupindex::g, py::box(str("q")));
             SNK_CHECK(14); SNK_GC_WITH(tmp_1);
@@ -90,6 +94,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L14: g.pop('a')
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_groupindex::g, {py::box(str("a"))});
@@ -101,6 +106,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     // L14: g.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, dynamic_groupindex::g, {});
@@ -112,6 +118,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     // L14: hash(g)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_groupindex::g});
             SNK_CHECK(14); SNK_GC_WITH(tmp_1);
@@ -123,6 +130,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_groupindex_1{"groupindex"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
@@ -154,7 +162,6 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held);
     ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    dynamic_groupindex::g = py::stored_global<Any>(py::dyn::unbound());
     // L4: p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("(?P<a>x)(?P<b>y)(z)")), 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(4);

@@ -6,45 +6,45 @@ file dynamic_dict_other_keys.impl.cpp dynamic_dict_other_keys.py
 27 8 def __init__(self, n):
 29 9 self.n = n
 33 15 def held(x):
-38 16 return a if x else b"x"
-f 34 47 15 held
-49 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-f 50 58 29 <lambda>
-f 61 67 29 <lambda>
-f 70 78 29 <lambda>
-f 81 88 29 <lambda>
-f 91 99 29 <lambda>
-f 102 110 29 <lambda>
-113 12 a = {}
-126 19 try:
-128 20 print(a["a"])
-l 127 132
-133 22 print("KeyError", e)
-l 133 134
-136 23 print(held(1).pop(-4, None), held(1).get(3), 5 in held(1))
-147 24 held(1)[2] = Cell(7)
-151 25 print(len(a), a[2].n)
-156 27 hinted: dict[str, Any] = {"k": 1}
-158 28 h = [hinted, 1][0]
-167 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-g 170
-171 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-g 175
-176 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-g 180
-181 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-g 185
-186 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-g 190
-191 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-g 195
-196 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
-204 30 try:
-206 31 print(f())
-l 205 209
-210 33 print("KeyError", e)
-l 210 211
-f 114 214 1 <module>
-218 12 a = {}
-g 274
-275 12 a = {}
+39 16 return a if x else b"x"
+f 34 48 15 held
+50 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+f 51 60 29 <lambda>
+f 63 70 29 <lambda>
+f 73 82 29 <lambda>
+f 85 93 29 <lambda>
+f 96 105 29 <lambda>
+f 108 117 29 <lambda>
+120 12 a = {}
+134 19 try:
+136 20 print(a["a"])
+l 135 140
+141 22 print("KeyError", e)
+l 141 142
+144 23 print(held(1).pop(-4, None), held(1).get(3), 5 in held(1))
+155 24 held(1)[2] = Cell(7)
+159 25 print(len(a), a[2].n)
+164 27 hinted: dict[str, Any] = {"k": 1}
+166 28 h = [hinted, 1][0]
+175 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 178
+179 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 183
+184 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 188
+189 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 193
+194 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 198
+199 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 203
+204 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+212 30 try:
+214 31 print(f())
+l 213 217
+218 33 print("KeyError", e)
+l 218 219
+f 121 222 1 <module>
+226 12 a = {}
+g 282
+283 12 a = {}

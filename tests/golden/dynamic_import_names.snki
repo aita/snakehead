@@ -12,12 +12,12 @@ class In: heap dataclass
   field xs: list[Any]
   dataclass eq repr; init(xs: list[Any] = factory Call(func=Name(id="_snk_factory_In_xs"), args=[], keywords=[]))
 def _decorated_show(x: Any) -> Any: may raise RecursionError; noalloc
-def _decorated__(x: Any) -> Any: may raise RecursionError; noalloc
+def _decorated__(x: int | None) -> Any: may raise RecursionError; noalloc
 def _decorated_show2(x: Any) -> Any: may raise RecursionError; noalloc
-def _decorated__$_2(x: Any) -> Any: may raise RecursionError; noalloc
+def _decorated__$_2(x: str | None) -> Any: may raise RecursionError; noalloc
 class V: heap
-  field v: int
-  def __init__(v: int) -> None: noalloc; escapes v
+  field v: Any
+  def __init__(v: Any) -> None: noalloc; escapes v
   def __eq__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
   def __lt__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
   def __gt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
@@ -32,4 +32,4 @@ class N(_enum.IntEnum): heap
   def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, spec
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
-cpp-interface 616b7b440aa2fd402af80be75da89473
+cpp-interface a71efb8bec84a895907cdd313ae946f9

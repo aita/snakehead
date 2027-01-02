@@ -1,0 +1,28 @@
+[../../stdlib/snakehead_group_parts.py]
+group_size: noraise; may allocate: line 38 makes an int that has no range (`def group_size(exc: BaseException, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+rest_of: may raise IndexError, BaseException; may allocate: line 50 calls a function value, which may do anything
+$init: noraise; may allocate: line 10 allocates a list
+[../../stdlib/contextlib.py]
+suppress.__init__: noraise; noalloc
+suppress.__enter__: noraise; noalloc
+suppress.__exit__: may raise IndexError, BaseException; may allocate: line 306 makes an int that has no range (`group_size(excinst)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+suppress._takes: noraise; noalloc
+$init: noraise; may allocate: line 34 calls $init, which allocates a list (line 10)
+[dynamic_none_used.py]
+P.__init__: noraise; noalloc
+P.more: noraise; may allocate: line 15 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+pick: noraise; may allocate: line 19 allocates a P object (it escapes: returned at line 19)
+handled: may raise AttributeError; may allocate: line 25 calls P.more, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 15)
+swallowed: may raise IndexError, BaseException, AttributeError; may allocate: line 36 allocates the tuple of *args
+walked: noraise; may allocate: line 47 makes an int that has no range (`total` has no range), which may be a big int, which allocates
+until: may raise AttributeError; may allocate: line 56 makes an int that has no range (`k` has no range), which may be a big int, which allocates
+branched: may raise AttributeError; may allocate: line 66 calls pick, which allocates a P object (it escapes: returned at line 19) (line 19)
+changed: may raise AttributeError, BaseException; may allocate: line 72 makes a function value, which allocates
+named: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 82 runs a dynamic operation, which may do anything
+tried: may raise BaseException, NameError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 88 calls a function value, which may do anything
+$init: may raise BaseException, NameError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 6 calls $init, which calls $init, which allocates a list (line 10)
+$start: may raise BaseException, NameError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 6 calls $init, which calls $init, which calls $init, which allocates a list (line 10)
+lambda (line 95): may raise NameError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 95 calls pick, which allocates a P object (it escapes: returned at line 19) (line 19)
+lambda (line 99): may raise NameError, AttributeError, BaseException, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 99 calls pick, which allocates a P object (it escapes: returned at line 19) (line 19)
+lambda (line 102): may raise AttributeError; may allocate: line 102 calls until, which makes an int that has no range (`k` has no range), which may be a big int, which allocates (line 56)
+drop (line 72): noraise; may allocate: line 74 calls pick, which allocates a P object (it escapes: returned at line 19) (line 19)

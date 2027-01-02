@@ -48,6 +48,7 @@ void Handler::reply(Any code, Any body, dict<str, Any> _dyn_headers)
 {
     SNK_DEF("reply", 55, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
     Any headers = py::box(_dyn_headers);  SNK_GC_WITH(this, code, body, _dyn_headers, headers);
@@ -90,6 +91,7 @@ void Handler::do_GET()
 {
     SNK_DEF("do_GET", 64, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -181,6 +183,7 @@ void Handler::do_POST()
 {
     SNK_DEF("do_POST", 90, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_encode_1{"encode"};
             SNK_ROOTS(this, (Int) n, (bytes) data, (Any) code, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3);
@@ -262,6 +265,7 @@ SNK_SMALL Any Teapot::teapot_open(Any req)
 {
     SNK_DEF("teapot_open", 127, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_host_1{"host"};
     // L128: return "tea for " + req.host
     Any snk_u = py::box(str("tea for "));  SNK_GC_WITH(this, req, snk_u);  SNK_ROOTS(req, snk_u);
@@ -277,26 +281,16 @@ SNK_SMALL Any Teapot::http_error_404(Any req, Any fp, Any code, Any msg, Any hdr
 }
 
 // L109: def folder_text(text, folder):
-Any folder_text(str text, Any folder)
+SNK_SMALL str folder_text(str text, str folder)
 {
-    SNK_DEF("folder_text", 109, Any);
+    SNK_DEF("folder_text", 109, str);  SNK_ROOTS(text, folder, (str) snk_u);
 
-    static constinit const py::dyn::Site site_replace_1{"replace"};
-    static constinit const py::dyn::Site site_replace_2{"replace"};
-    static constinit const py::dyn::Site site_replace_3{"replace"};
-            SNK_ROOTS(text, folder, (Any) tmp_2, (str) pathname2url_1);
     // L110: return text.replace(folder, "FOLDER").replace(urllib.request.pathname2url(folder),
     //         "FOLDER")   # (a URL has / on Windows too)
-    Any tmp_1 = py::dyn::callmethod(site_replace_1, py::box(text),
-            {folder, py::box(str("FOLDER"))});  SNK_DROP(text); SNK_CHECK(110); SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::dyn::method_there(site_replace_2, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(110);
-    str tmp_3 = py::dyn::to_str(folder);  SNK_CHECK(110);
-    str pathname2url_1 = ::snk::urllib::request::pathname2url(tmp_3, false);
-            SNK_KEEP(pathname2url_1); SNK_CHECK(110);
-    Any tmp_4 = py::dyn::callmethod(site_replace_3, tmp_2,
-            {py::box(pathname2url_1), py::box(str("FOLDER"))});
-            SNK_DROP(pathname2url_1, tmp_2); SNK_CHECK(110); SNK_GC_WITH(tmp_4);
-    return tmp_4;
+    str snk_u = text.replace(folder, "FOLDER");  SNK_KEEP(snk_u); SNK_DROP(text); SNK_GC();
+    str pathname2url_1 = ::snk::urllib::request::pathname2url(folder, false);
+            SNK_DROP(folder); SNK_CHECK(110);
+    return snk_u.replace(pathname2url_1, "FOLDER");
 }
 
 // L113: def show(url, data=None, **kwargs):
@@ -304,6 +298,7 @@ void show(Any url, Optional<bytes> data, dict<str, Any> kwargs)
 {
     SNK_DEF("show", 113, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_status_1{"status"};
     static constinit const py::dyn::Site site_reason_1{"reason"};
@@ -444,6 +439,7 @@ void plain(Any base)
 {
     SNK_DEF("plain", 134, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_decode_1{"decode"};
@@ -660,6 +656,7 @@ Any lambda_closure_0::operator()(Any n, Any size, Any total)
 {
     SNK_DEF("<lambda>", 177, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(n, size, total);
     // L177: seen.append((n, size, total))
     Any tmp_1 = py::dyn::callmethod(site_append_1, seen,
@@ -673,6 +670,7 @@ void files(Any base)
 {
     SNK_DEF("files", 165, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_headers_1{"headers"};
@@ -680,40 +678,23 @@ void files(Any base)
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-    Any folder = py::dyn::unbound();
     Any seen = py::dyn::unbound();
-            SNK_ROOTS(base, folder, seen, (str) mkdtemp_1, (Any) tmp_1, (str) tmp_2,
-                    (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) path,
-                    (::snk::io::TextIOWrapper*) f,
+            SNK_ROOTS(base, seen, (str) folder, (str) path, (::snk::io::TextIOWrapper*) f,
                     (
                     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_3,
-                    (::snk::io::TextIOWrapper*) f_1, (str) url, (Any) held171, (str) url2pathname_1,
-                    (Any) held171_2, (Any) _dyn_with_mgr_172_9, (Any) _dyn_with_got_172_9, (Any) r,
-                    (Any) held173, (Any) tmp_4, (Any) held173_2, (Any) tmp_5, (Any) held173_3,
-                    (Any) tmp_6, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (str) tmp_12,
-                    (std::variant<::snk::snakehead_files::PathLike*, str>) a_1, (str) to,
-                    (Any) tmp_13, (str) tmp_14, (Any) filename, (Any) tmp_15,
-                    (py::shadow::ErasedWide) held, (Any) held178_2,
-                    (
-                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_2, (::snk::io::TextIOWrapper*) tmp_16,
-                    (::snk::io::TextIOWrapper*) f_2, (str) tmp_18);
-    // L166: folder = tempfile.mkdtemp()
-    str mkdtemp_1 = ::snk::tempfile::mkdtemp(Optional<str>{py::nothing}, Optional<str>{py::nothing},
+                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) f_1, (str) url, (str) folder_text_1,
+                    (str) url2pathname_1, (str) folder_text_2, (Any) _dyn_with_mgr_172_9,
+                    (Any) _dyn_with_got_172_9, (Any) r, (Any) held173, (Any) tmp_2, (Any) held173_2,
+                    (Any) tmp_3, (Any) held173_3, (Any) tmp_4, (str) to, (Any) tmp_7, (str) tmp_8,
+                    (Any) filename, (Any) tmp_9, (py::shadow::ErasedWide) held, (Any) held178_2,
+                    (::snk::io::TextIOWrapper*) tmp_10, (::snk::io::TextIOWrapper*) f_2);
+    str folder = ::snk::tempfile::mkdtemp(Optional<str>{py::nothing}, Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>});  SNK_KEEP(mkdtemp_1); SNK_CHECK(166);
-    folder = py::box(mkdtemp_1);  SNK_KEEP(folder); SNK_GC();
-    // L167: path = os.path.join(folder, "a b.txt")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {folder});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(167);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(167);
-    std::variant<::snk::snakehead_files::PathLike*, str> a =
-            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_2};
-            SNK_KEEP(a);
-    str path = ::snk::os::path::join(a,
+            std::in_place_index<2>});  SNK_KEEP(folder); SNK_CHECK(166);
+    str path = ::snk::os::path::join(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, folder},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "a b.txt"}});  SNK_KEEP(path);
@@ -726,11 +707,11 @@ void files(Any base)
             std::in_place_index<2>, path}, "w", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
             SNK_KEEP(open_1); SNK_CHECK(168);
-    ::snk::io::TextIOWrapper* tmp_3 =
+    ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(168);
-    SNK_WITH(tmp_3, 168, ::snk::io::TextIOWrapper* f_1) {
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(168);
+    SNK_WITH(tmp_1, 168, ::snk::io::TextIOWrapper* f_1) {
                 SNK_KEEP(f_1);
         f = f_1;  SNK_KEEP(f);
         f->write("a file");  SNK_CHECK(169);
@@ -738,12 +719,13 @@ void files(Any base)
     str url = ::snk::urllib::request::pathname2url(path, true);  SNK_KEEP(url); SNK_CHECK(170);
     // L171: print(folder_text(url, folder), folder_text(urllib.request.url2pathname(url,
     //         require_scheme=True), folder))
-    Any held171 = std_urllib_request::folder_text(url, folder);  SNK_KEEP(held171); SNK_CHECK(171);
+    str folder_text_1 = std_urllib_request::folder_text(url, folder);
+            SNK_KEEP(folder_text_1); SNK_CHECK(171);
     str url2pathname_1 = ::snk::urllib::request::url2pathname(url, true, false);
             SNK_KEEP(url2pathname_1); SNK_CHECK(171);
-    Any held171_2 = std_urllib_request::folder_text(url2pathname_1, folder);
-            SNK_KEEP(held171_2); SNK_CHECK(171);
-    py::print_in_turn(held171, held171_2);  SNK_CHECK_GC(171);
+    str folder_text_2 = std_urllib_request::folder_text(url2pathname_1, folder);
+            SNK_KEEP(folder_text_2); SNK_CHECK(171);
+    py::print(folder_text_1, folder_text_2);  SNK_CHECK_GC(171);
     Any _dyn_with_mgr_172_9 = ::snk::urllib::request::urlopen(py::box(url), Any(),
             py::load_global(::snk::urllib::request::snk_h_default_urlopenZd_timeout), Any());
             SNK_KEEP(_dyn_with_mgr_172_9); SNK_CHECK_GC(172);
@@ -756,25 +738,25 @@ void files(Any base)
             // L173: print(r.read(), r.headers["Content-Length"], r.headers["Content-Type"])
             Any held173 = py::dyn::callmethod(site_read_1, r, {});
                     SNK_KEEP(held173); SNK_CHECK(173);
-            Any tmp_4 = py::dyn::getattr(site_headers_1, r);  SNK_KEEP(tmp_4); SNK_CHECK(173);
-            Any held173_2 = py::dyn::getitem(tmp_4, py::box(str("Content-Length")));
-                    SNK_KEEP(held173_2); SNK_DROP(tmp_4); SNK_CHECK_GC(173);
-            Any tmp_5 = py::dyn::getattr(site_headers_2, r);  SNK_KEEP(tmp_5); SNK_CHECK(173);
-            Any held173_3 = py::dyn::getitem(tmp_5, py::box(str("Content-Type")));
-                    SNK_KEEP(held173_3); SNK_DROP(tmp_5); SNK_CHECK_GC(173);
+            Any tmp_2 = py::dyn::getattr(site_headers_1, r);  SNK_KEEP(tmp_2); SNK_CHECK(173);
+            Any held173_2 = py::dyn::getitem(tmp_2, py::box(str("Content-Length")));
+                    SNK_KEEP(held173_2); SNK_DROP(tmp_2); SNK_CHECK_GC(173);
+            Any tmp_3 = py::dyn::getattr(site_headers_2, r);  SNK_KEEP(tmp_3); SNK_CHECK(173);
+            Any held173_3 = py::dyn::getitem(tmp_3, py::box(str("Content-Type")));
+                    SNK_KEEP(held173_3); SNK_DROP(tmp_3); SNK_CHECK_GC(173);
             py::print_in_turn(held173, held173_2, held173_3);
                     SNK_DROP(held173, held173_2, held173_3); SNK_CHECK_GC(173);
         } SNK_EXCEPT(BaseException, _dyn_with_e_172_9) {
             _dyn_with_left_172_9 = true;
             // L172: with urllib.request.urlopen(url) as r:
             //           print(r.read(), r.headers["Content-Length"], r.headers["Content-Type"])
-            Any tmp_6 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_172_9);
-                    SNK_KEEP(tmp_6); SNK_CHECK(172);
-            Any tmp_7 = py::dyn::callmethod(site_exit_2, tmp_6,
+            Any tmp_4 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_172_9);
+                    SNK_KEEP(tmp_4); SNK_CHECK(172);
+            Any tmp_5 = py::dyn::callmethod(site_exit_2, tmp_4,
                     {py::box(py::type_of(_dyn_with_e_172_9)), py::box(_dyn_with_e_172_9), Any()});
-                    SNK_DROP(tmp_6); SNK_CHECK(172); SNK_GC_WITH(tmp_7);
-            bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(172);
-            if (!tmp_8) {
+                    SNK_DROP(tmp_4); SNK_CHECK(172); SNK_GC_WITH(tmp_5);
+            bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(172);
+            if (!tmp_6) {
                 // L172: with urllib.request.urlopen(url) as r:
                 //           print(r.read(), r.headers["Content-Length"], r.headers["Content-Type"])
                 py::raise(_dyn_with_e_172_9);  SNK_PASS(); SNK_GC();
@@ -786,57 +768,51 @@ void files(Any base)
                     SNK_CHECK_GC(172);
         }
     } SNK_END_TRY
-    // L174: show("file://" + folder + "/none")
-    Any tmp_9 = py::dyn::add(py::box(str("file://")), folder);  SNK_KEEP(tmp_9); SNK_CHECK_GC(174);
-    Any tmp_10 = py::dyn::add(tmp_9, py::box(str("/none")));  SNK_KEEP(tmp_10); SNK_CHECK_GC(174);
-    std_urllib_request::show(tmp_10, Optional<bytes>{py::nothing}, dict<str, Any>());
-            SNK_CHECK_GC(174);
+    std_urllib_request::show(py::box(py::format("file://", folder, "/none")),
+            Optional<bytes>{py::nothing}, dict<str, Any>());  SNK_CHECK_GC(174);
     seen = py::box(list<Any>::to_fill());  SNK_KEEP(seen); SNK_GC();
-    // L176: to = os.path.join(folder, "got")
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "fspath", {folder});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(176);
-    str tmp_12 = py::dyn::to_str(tmp_11);  SNK_KEEP(tmp_12); SNK_CHECK(176);
-    std::variant<::snk::snakehead_files::PathLike*, str> a_1 =
-            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_12};
-            SNK_KEEP(a_1);
-    str to = ::snk::os::path::join(a_1,
+    str to =
+            ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, folder},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "got"}});
             SNK_KEEP(to);
     // L177: name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total:
     //         seen.append((n, size, total)))
-    Any tmp_13 = py::dyn::add(base, py::box(str("/json")));  SNK_KEEP(tmp_13); SNK_CHECK_GC(177);
-    str tmp_14 = py::dyn::to_str(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(177);
+    Any tmp_7 = py::dyn::add(base, py::box(str("/json")));  SNK_KEEP(tmp_7); SNK_CHECK_GC(177);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(177);
     Any filename = py::box(to);  SNK_KEEP(filename); SNK_GC();
-    Any tmp_15 = py::dyn::function(fn<Any(Any, Any, Any)>(lambda_closure_0{seen}),
+    Any tmp_9 = py::dyn::function(fn<Any(Any, Any, Any)>(lambda_closure_0{seen}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"n", 0, false}, {"size", 0, false}, {"total", 0, false}};
             static constexpr py::dyn::FuncInfo info{"files.<locals>.<lambda>", ps, 3}; return &info;
             }(),
             [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(177);
-    auto held = ::snk::urllib::request::urlretrieve(tmp_14, filename, tmp_15, Any());
-            SNK_KEEP(held); SNK_GC();
+             return f(a[0], a[1], a[2]); });
+            SNK_KEEP(tmp_9);
+            SNK_DROP(folder_text_1, folder_text_2, open_1, tmp_7, url, url2pathname_1);
+            SNK_CHECK_GC(177);
+    auto held = ::snk::urllib::request::urlretrieve(tmp_8, filename, tmp_9, Any());
+            SNK_KEEP(held); SNK_DROP(filename, tmp_8, tmp_9); SNK_GC();
     auto& [name, headers] = held;  SNK_CHECK(177);
     // L178: print(name == to, headers["Content-Length"], seen)
     bool held178 = name == to;
     Any held178_2 = py::dyn::getitem(headers, py::box(str("Content-Length")));
             SNK_KEEP(held178_2); SNK_CHECK_GC(178);
-    py::print_in_turn(held178, held178_2, seen);  SNK_CHECK_GC(178);
+    py::print_in_turn(held178, held178_2, seen);  SNK_DROP(held178_2); SNK_CHECK_GC(178);
     // L179: with open(to) as f:
     //           print(f.read())
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, to}, "r", -1, Optional<str>{py::nothing},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_2); SNK_CHECK(179);
-    ::snk::io::TextIOWrapper* tmp_16 =
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(179);
+    ::snk::io::TextIOWrapper* tmp_10 =
             py::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(179);
-    SNK_WITH(tmp_16, 179, ::snk::io::TextIOWrapper* f_2) {
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(179);
+    SNK_WITH(tmp_10, 179, ::snk::io::TextIOWrapper* f_2) {
                 SNK_KEEP(f_2);
         f = f_2;  SNK_KEEP(f);
         // L180: print(f.read())
@@ -844,18 +820,11 @@ void files(Any base)
         py::print(read_1);  SNK_CHECK_GC(180);
     } SNK_END_WITH  SNK_PASS();
     ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            to});  SNK_CHECK(181);
+            to});  SNK_DROP(to); SNK_CHECK(181);
     ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            path});  SNK_CHECK(182);
-    // L183: os.rmdir(folder)
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "fspath", {folder});
-            SNK_DROP(a, a_1, filename, mkdtemp_1, open_1, open_2, path, held171);
-            SNK_DROP(held171_2, held178_2, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_2, tmp_9, to, url, url2pathname_1); SNK_CHECK(183);
-            SNK_GC_WITH(tmp_17);
-    str tmp_18 = py::dyn::to_str(tmp_17);  SNK_KEEP(tmp_18); SNK_CHECK(183);
+            path});  SNK_DROP(path); SNK_CHECK(182);
     ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            tmp_18});  SNK_CHECK(183);
+            folder});  SNK_CHECK(183);
 }
 
 // L186: def proxied(base):
@@ -863,13 +832,13 @@ void proxied(Any base)
 {
     SNK_DEF("proxied", 186, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
-    Any v = py::dyn::unbound();
-            SNK_ROOTS(base, v, (Any) tmp_1, (::snk::urllib::request::ProxyHandler*) handler,
+            SNK_ROOTS(base, (Any) tmp_1, (::snk::urllib::request::ProxyHandler*) handler,
                     (dict<str, Optional<str>>) comp, (py::shadow::ErasedWide) held, (str) name,
                     (dict<str, Optional<str>>) saved,
                     (::snk::urllib::request::OpenerDirector*) opener, (Any) open_1, (Any) tmp_2,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Any) tmp_4);
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Any) tmp_3);
     // L188: handler = urllib.request.ProxyHandler({"http": base})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("http")), base});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(188);
@@ -903,27 +872,26 @@ void proxied(Any base)
     {
         auto held_2 = saved.items();  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
-            auto& [n, _dyn_v_192_4] = held_3;  SNK_POLL(192);
-            v = std::visit([](const auto& v) { return py::box(v); }, _dyn_v_192_4);  SNK_KEEP(v);
+            auto& [n, v] = held_3;  SNK_POLL(192);
             // L193: os.environ[n] = v
-            str tmp_3 = py::dyn::to_str(v);  SNK_CHECK(193);
-            py::load_global(::snk::snakehead_osbase::environ_)->snk_u_ZuZusetitem_Zu(n, tmp_3);
-                    SNK_CHECK(193);
+            SNK_REQUIRE(py::not_none_or(v, "expected str, got NoneType"), 193);
+            py::load_global(::snk::snakehead_osbase::environ_)->snk_u_ZuZusetitem_Zu(n,
+                    py::not_none(v));  SNK_CHECK(193);
         }
     }
             SNK_CHECK(192);
     // L194: print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}),
     //         urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("no")), py::box(str("b.test, .test"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(194);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(194);
     bool proxy_bypass_environment_1 =
-            ::snk::urllib::request::proxy_bypass_environment("a.test:80", tmp_4);  SNK_CHECK(194);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            ::snk::urllib::request::proxy_bypass_environment("a.test:80", tmp_3);  SNK_CHECK(194);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("no")), py::box(str("b.test"))});
-            SNK_DROP(open_1, saved, comp, tmp_1, tmp_2, tmp_4); SNK_CHECK(194); SNK_GC_WITH(tmp_5);
+            SNK_DROP(open_1, saved, comp, tmp_1, tmp_2, tmp_3); SNK_CHECK(194); SNK_GC_WITH(tmp_4);
     bool proxy_bypass_environment_2 =
-            ::snk::urllib::request::proxy_bypass_environment("a.test", tmp_5);  SNK_CHECK(194);
+            ::snk::urllib::request::proxy_bypass_environment("a.test", tmp_4);  SNK_CHECK(194);
     py::print(proxy_bypass_environment_1, proxy_bypass_environment_2);  SNK_GC();
 }
 
@@ -932,6 +900,7 @@ void secure()
 {
     SNK_DEF("secure", 197, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
     static constinit const py::dyn::Site site_server_address_1{"server_address"};
     static constinit const py::dyn::Site site_shutdown_1{"shutdown"};
@@ -1053,6 +1022,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
     static constinit const py::dyn::Site site_server_address_1{"server_address"};
     static constinit const py::dyn::Site site_shutdown_1{"shutdown"};

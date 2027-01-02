@@ -2436,6 +2436,17 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
             if (is_typebox(w))
                 return true;
             break;
+#if SNAKEHEAD_VM_LOADING
+        case T_ANY:
+            if (im->types[t].shared_dict()) {
+                if (dyn_to(w, im, t, out, member))
+                    return true;
+                if (raised())
+                    return false;
+                break;
+            }
+            [[fallthrough]];
+#endif
         default:
             has_int = has_int || im->types[t].tag == T_INT;
             has_float = has_float || im->types[t].tag == T_FLOAT;
@@ -2817,6 +2828,9 @@ inline bool plain_tuple_to(Word w, const Image* im, const TypeDesc& d, std::uint
 }
 Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Given how)
 {
+    if (const std::uint8_t kinds = im->types[t].as_is; kinds != 0)   // (an int, or None, where an `int | None` is expected)
+        if (const AnyKind k = any_kind(w); (kinds >> k & 1) != 0 && (k != A_OBJ || w.p->type == &StrObject::gc_type))
+            return w;
     if (Word x; im->types[t].tag == T_TUPLE && plain_tuple_to(w, im, im->types[t], t, &x))
         return x;
     if (how == Given::Bytes) [[unlikely]] {
@@ -5539,7 +5553,9 @@ void delete_attribute(Word v, const std::string& name)
     } else if (const Word own = any_kind(v) == A_OBJ ? function_dict(v, false) : wp(nullptr); own.p != nullptr) {
         if (Word at[2] = {own, of_str(str(name))}; dyn_contains(own, at[1]))
             return (void)dyn_exec(DOp::DelItem, "", at, 2);
-    } else if (is_typebox(v) || any_kind(v) == A_OBJ)
+    } else if (snakehead::dyn::of_built_in_type(any_type_name(v)))
+        return snakehead::dyn::attribute_store_error(to_any(v), name);   // (CPython's words for both)
+    else if (is_typebox(v) || any_kind(v) == A_OBJ)
         return throw_refused<TypeError>("deleting an attribute of a '" + std::string(any_type_name(v)) + "' is not supported in dynamic code yet");
     return throw_text<AttributeError>("'" + std::string(any_type_name(v)) + "' object has no attribute '" + name + "'");
 }

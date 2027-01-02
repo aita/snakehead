@@ -759,7 +759,7 @@ override_wider_self reads (dynamic): N: frame
 override_wider_self reads (dynamic): C_override_wider_self_reads: frame
 override_wider_own keeps (dynamic): N: heap (it escapes: passed to C_override_wider_own_keeps.m, which keeps it at line 58)
 override_wider_own keeps (dynamic): C_override_wider_own_keeps: frame
-override_wider_own reads (dynamic): N: frame
+override_wider_own reads (dynamic): N: heap (it escapes: passed to C_override_wider_own_reads.m, which keeps it at line 58)
 override_wider_own reads (dynamic): C_override_wider_own_reads: frame
 override_wider_below keeps (dynamic): N: heap (it escapes: passed to f_override_wider_below_keeps, which keeps it at line 63)
 override_wider_below keeps (dynamic): D_override_wider_below_keeps: frame
@@ -861,7 +861,7 @@ value_add_gives_back reads (dynamic): N: heap (it escapes: passed to a built-in 
 value_add_gives_back reads (dynamic): V_value_add_gives_back_reads: heap (it escapes: passed to a built-in at line 50)
 value_method keeps (dynamic): N: heap (it escapes: passed to V_value_method_keeps.m, which keeps it at line 51)
 value_method keeps (dynamic): V_value_method_keeps: frame
-value_method reads (dynamic): N: heap (it escapes: passed to V_value_method_reads.m, which keeps it at line 51)
+value_method reads (dynamic): N: frame
 value_method reads (dynamic): V_value_method_reads: frame
 value_equal keeps (dynamic): N: heap (it escapes: passed to a built-in at line 52)
 value_equal keeps (dynamic): V_value_equal_keeps: heap (it escapes: passed to a built-in at line 52)
@@ -979,10 +979,10 @@ to_float keeps (dynamic): C_to_float_keeps: heap (it escapes: passed to a built-
 to_float keeps (dynamic): C_to_float_keeps: frame
 to_float reads (dynamic): C_to_float_reads: heap (it escapes: passed to a built-in at line 50)
 to_float reads (dynamic): C_to_float_reads: frame
-divide_modulo keeps (dynamic): C_divide_modulo_keeps: heap (it escapes: passed to a built-in at line 50)
-divide_modulo keeps (dynamic): C_divide_modulo_keeps: heap (it escapes: passed to a built-in at line 50)
-divide_modulo reads (dynamic): C_divide_modulo_reads: heap (it escapes: passed to a built-in at line 50)
-divide_modulo reads (dynamic): C_divide_modulo_reads: heap (it escapes: passed to a built-in at line 50)
+divide_modulo keeps (dynamic): C_divide_modulo_keeps: heap (it escapes: passed to C_divide_modulo_keeps.__divmod__, which keeps it at line 50)
+divide_modulo keeps (dynamic): C_divide_modulo_keeps: frame
+divide_modulo reads (dynamic): C_divide_modulo_reads: heap (it escapes: passed to C_divide_modulo_reads.__divmod__, which keeps it at line 50)
+divide_modulo reads (dynamic): C_divide_modulo_reads: frame
 overloaded keeps (dynamic): N: heap (it escapes: passed to C_overloaded_keeps.m, which keeps it at line 60)
 overloaded keeps (dynamic): C_overloaded_keeps: frame
 overloaded reads (dynamic): N: frame
@@ -1350,7 +1350,7 @@ union_wider reads (dynamic): N: frame
 subclass_narrowed keeps (dynamic): C_subclass_narrowed_keeps: heap (it escapes: passed to C_subclass_narrowed_keeps.m, which keeps it at line 51)
 subclass_narrowed reads (dynamic): C_subclass_narrowed_reads: frame
 match_class keeps (dynamic): N: heap (it escapes: stored in a list at line 46)
-match_class reads (dynamic): N: heap (it escapes: passed to a built-in at line 46)
+match_class reads (dynamic): N: frame
 walrus keeps (dynamic): N: heap (it escapes: stored in a list at line 44)
 walrus reads (dynamic): N: frame
 unpack keeps (dynamic): N: heap (it escapes: stored in a literal at line 43)

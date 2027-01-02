@@ -41,6 +41,7 @@ Any Money::operator+(Any other)
 {
     SNK_DEF("__add__", 15, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
     if (py::any_is_int(other)) {
@@ -135,7 +136,8 @@ SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Any other)
     }
     static constexpr py::Function fn_{"__radd__", snk_file_, 20};
     SNK_FRAME(Money*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L21: return Money(self.cents + other, self.cur)
     Any tmp_1 = py::dyn::add(this->cents, other);  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     return py::init(py::make<Money>(), tmp_1, this->cur);
@@ -176,6 +178,7 @@ SNK_SMALL Money* Money::operator-(Any other)
     static constexpr py::Function fn_{"__sub__", snk_file_, 23};
     SNK_FRAME(Money*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
     // L24: return Money(self.cents - other.cents, self.cur)
@@ -204,7 +207,8 @@ SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
     }
     static constexpr py::Function fn_{"__neg__", snk_file_, 26};
     SNK_FRAME(Money*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L27: return Money(-self.cents, self.cur)
     Any tmp_1 = py::dyn::neg(this->cents);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
     return py::init(py::make<Money>(), tmp_1, this->cur);
@@ -235,6 +239,7 @@ SNK_SMALL bool Money::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 29};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
     static constinit const py::dyn::Site site_cur_1{"cur"};
@@ -277,6 +282,7 @@ SNK_SMALL bool Money::snk_u_ZuZult_Zu(Any other)
     static constexpr py::Function fn_{"__lt__", snk_file_, 32};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
     // L33: return self.cents < other.cents
@@ -293,6 +299,7 @@ SNK_SMALL Int Money::hash_()
 {
     SNK_DEF("__hash__", 35, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L36: return hash((self.cents, self.cur))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
@@ -307,6 +314,7 @@ SNK_SMALL str Money::repr_()
 {
     SNK_DEF("__repr__", 38, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L39: return "Money(" + str(self.cents) + ", " + repr(self.cur) + ")"
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->cents));  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
@@ -318,6 +326,7 @@ SNK_SMALL str Money::str_()
 {
     SNK_DEF("__str__", 41, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4);
     // L42: return str(self.cents // 100) + "." + str(self.cents % 100).zfill(2) + " " + self.cur
     Any tmp_1 = py::dyn::floordiv(this->cents, py::box(Int(100)));
@@ -336,6 +345,7 @@ Money* Money::scaled(std::variant<double, Int> k, str rounding)
 {
     SNK_DEF("scaled", 44, Money*);
 
+    const py::call_level level_;
     Any value_1;
     bool quick_1 = false;  SNK_ROOTS(this, k, rounding, (Any) value_1, (Any) tmp_1, (Any) v);
     while (!quick_1) {
@@ -403,6 +413,7 @@ Bag* Bag::add(str x, Int times)
 {
     SNK_DEF("add", 53, Bag*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, x, times);
     while (times > 0) {  SNK_GC_POLL(54);
         py::dyn::callmethod(site_append_1, this->items, {py::box(x)});  SNK_CHECK(55);
@@ -426,7 +437,8 @@ SNK_SMALL Int Bag::snk_u_ZuZulen_Zu()
     }
     static constexpr py::Function fn_{"__len__", snk_file_, 59};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L60: return len(self.items)
     Int tmp_1 = py::dyn::len(this->items);  SNK_CHECK(60); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -447,7 +459,8 @@ SNK_SMALL bool Bag::snk_u_ZuZucontains_Zu(Any x)
     }
     static constexpr py::Function fn_{"__contains__", snk_file_, 62};
     SNK_FRAME(bool);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L63: return x in self.items
     bool tmp_1 = py::dyn::is_in(x, this->items);  SNK_CHECK_GC(63);
     return tmp_1;
@@ -475,7 +488,8 @@ SNK_SMALL Any Bag::snk_u_ZuZugetitem_Zu(Any i)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 65};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L66: return self.items[i]
     Any tmp_1 = py::dyn::getitem(this->items, i);  SNK_CHECK(66); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -484,16 +498,18 @@ SNK_SMALL Any Bag::snk_u_ZuZugetitem_Zu(Any i)
 // L68: def __setitem__(self, i, v):
 SNK_SMALL void Bag::snk_u_ZuZusetitem_Zu(Any i, Any v)
 {
-    SNK_DEF("__setitem__", 68, void);  SNK_ROOTS(this);
+    SNK_DEF("__setitem__", 68, void);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     py::dyn::setitem(this->items, i, v);  SNK_CHECK_GC(69);
 }
 
 // L71: def __delitem__(self, i):
 SNK_SMALL void Bag::snk_u_ZuZudelitem_Zu(Any i)
 {
-    SNK_DEF("__delitem__", 71, void);  SNK_ROOTS(this);
+    SNK_DEF("__delitem__", 71, void);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     py::dyn::delitem(this->items, i);  SNK_CHECK_GC(72);
 }
 
@@ -502,6 +518,7 @@ SNK_SMALL Any Bag::snk_u_ZuZucall_Zu(Any x)
 {
     SNK_DEF("__call__", 74, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(this);
     // L75: return self.items.count(x)
     Any tmp_1 = py::dyn::callmethod(site_count_1, this->items, {x});
@@ -528,6 +545,7 @@ str Shape::describe()
 {
     SNK_DEF("describe", 90, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_sides_1{"sides"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (str) tmp_5, (Any) tmp_6, (Any) tmp_7,
@@ -561,6 +579,7 @@ SNK_SMALL str Shape::repr_()
 {
     SNK_DEF("__repr__", 96, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L97: return type(self).__name__ + "(" + str(self.size) + ")"
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -586,7 +605,8 @@ SNK_SMALL Int Square::area()
     }
     static constexpr py::Function fn_{"area", snk_file_, 104};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L105: return self.size * self.size
     Any tmp_1 = py::dyn::mul(this->size, this->size);  SNK_CHECK(105); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(105); SNK_GC_WITH(tmp_2);
@@ -628,6 +648,7 @@ void money()
 {
     SNK_DEF("money", 108, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_scaled_1{"scaled"};
     static constinit const py::dyn::Site site_scaled_2{"scaled"};
     Money* a = py::init(py::make<Money>(), py::box(Int(150)), "EUR");  SNK_GC_WITH(a);
@@ -777,6 +798,7 @@ void bags()
 {
     SNK_DEF("bags", 140, void);
 
+    const py::call_level level_;
     py::stack<Bag> bag_obj;
     py::stack<Empty> empty_obj;
             SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Empty>) empty_obj, (Bag*) g,
@@ -832,6 +854,7 @@ void shapes()
 {
     SNK_DEF("shapes", 156, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_sides_1{"sides"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_area_1{"area"};
@@ -965,6 +988,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = py::stored_global<Any>(py::dyn::unbound());

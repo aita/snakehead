@@ -52,6 +52,7 @@ Any W::exit_(Any t, Any v, Any tb)
 {
     SNK_DEF("__exit__", 17, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, t, v, tb, (str) tmp_1);
     // L18: print("exit", t, repr(v), tb is None)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));
@@ -139,6 +140,7 @@ Any Keep::exit_(Any t, Any v, Any tb)
 {
     SNK_DEF("__exit__", 135, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
@@ -374,6 +376,7 @@ SNK_SMALL Any callit(W* o)
 {
     SNK_DEF("callit", 81, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_exit_1{"__exit__"};  SNK_ROOTS(o);
     // L82: return o.__exit__(1, "two", [3])
     Any tmp_1 = py::dyn::callmethod(site_exit_1, py::box(o),
@@ -385,8 +388,9 @@ SNK_SMALL Any callit(W* o)
 // L142: def keep(k: Keep):
 void keep(Keep* k)
 {
-    SNK_DEF("keep", 142, void);  SNK_ROOTS(k, (Int) held146, (Any) held146_2);
+    SNK_DEF("keep", 142, void);
 
+    const py::call_level level_;  SNK_ROOTS(k, (Int) held146, (Any) held146_2);
     for (std::int64_t i = 0; i < 400; i++) {  SNK_GC();
         SNK_WITH(k, 144, Keep*) {
             // L145: raise ValueError("n" * i)
@@ -414,6 +418,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     py::stack<Mixed> mixed_obj;
 

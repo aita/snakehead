@@ -44,15 +44,12 @@ void U::init_(Any a, Any b, Any c, Any d, Any e, Any f, Any g)
     this->g = py::stored<Any>(this, g);
 }
 
-}  // namespace snk::dynamic_default_factories
-
-namespace snk::dynamic_default_factories {
-
 // L6: ass T:
 SNK_SMALL Any _snk_factory_T_c()
 {
     SNK_DEF("<lambda>", 6, Any);
 
+    const py::call_level level_;
     // L9: {"k": [1]}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("k")), py::box(list<Any>{py::box(Int(1))})});
@@ -63,8 +60,9 @@ SNK_SMALL Any _snk_factory_T_c()
 // L6: ss T:
 SNK_SMALL Any _snk_factory_T_d()
 {
-    SNK_DEF("<lambda>", 6, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 6, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L10: defaultdict(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
@@ -75,15 +73,12 @@ SNK_SMALL Any _snk_factory_T_d()
     return tmp_2;
 }
 
-}  // namespace snk::dynamic_default_factories
-
-namespace snk::dynamic_default_factories {
-
 // L21: def make(cls, **k):
 SNK_SMALL Any make(Any cls, dict<str, Any> _dyn_k)
 {
     SNK_DEF("make", 21, Any);
 
+    const py::call_level level_;
     Any k = py::box(_dyn_k);  SNK_GC_WITH(cls, _dyn_k, k);
     // L21: return cls(**k)
     Any tmp_1 = py::dyn::no_arguments();  SNK_CHECK(21);  SNK_ROOTS(cls, tmp_1);
@@ -97,6 +92,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_c_1{"c"};
@@ -123,7 +119,6 @@ void snk_h_top()
                     (Any) tmp_15, (Any) held17_4, (Any) tmp_18, (Any) held22, (Any) make_2,
                     (Any) held22_2, (Any) make_3, (Any) held22_3, (Any) snk_u_5, (Any) tmp_19);
     ::snk::_dyn_collections::snk_h_init();
-    dynamic_default_factories::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::y = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::u = py::stored_global<Any>(py::dyn::unbound());

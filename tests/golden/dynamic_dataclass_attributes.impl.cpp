@@ -199,6 +199,7 @@ SNK_SMALL void A::post_init_()
 {
     SNK_DEF("__post_init__", 64, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_cache_1{"cache"};  SNK_ROOTS(this, (Any) tmp_1);
     // L65: self.b = self.a + 1
@@ -212,6 +213,7 @@ Any A::get()
 {
     SNK_DEF("get", 68, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_cache_1{"cache"};
     static constinit const py::dyn::Site site_cache_2{"cache"};
     static constinit const py::dyn::Site site_cache_3{"cache"};
@@ -242,6 +244,7 @@ Any sets(Any o)
 {
     SNK_DEF("sets", 27, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_level_1{"level"};
     static constinit const py::dyn::Site site_zz_1{"zz"};
@@ -289,6 +292,7 @@ void generated(G* o)
 {
     SNK_DEF("generated", 47, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_kind_2{"kind"};
@@ -351,11 +355,11 @@ Any swap(A* o)
 {
     SNK_DEF("swap", 74, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_other_1{"other"};
     static constinit const py::dyn::Site site_other_2{"other"};
     static constinit const py::dyn::Site site_b_2{"b"};
-    static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L75: o.other = o.b
     Any tmp_1 = py::dyn::getattr(site_b_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
@@ -364,9 +368,8 @@ Any swap(A* o)
     Any tmp_2 = py::dyn::getattr(site_other_2, py::box(o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
     Any tmp_3 = py::box(py::dyn::hasattr_of(site_b_2, py::box(o)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(76);
-    Any tmp_4 = py::dyn::is_exactly_plainly<A>(py::box(o)) ? static_cast<A*>(o)->get()
-            : py::dyn::callmethod(site_get_1, py::box(o), {});  SNK_CHECK(76); SNK_GC_WITH(tmp_4);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, py::box(o)});
+    Any get_1 = o->get();  SNK_CHECK(76);
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, get_1, py::box(o)});
 }
 
 // L88: def refused(o):
@@ -374,6 +377,7 @@ void refused(F* o)
 {
     SNK_DEF("refused", 88, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_k_1{"k"};
             SNK_ROOTS(o, (py::shadow::ErasedWide) held, (str) name, (str) print_arg0, (Any) held94,
                     (Any) held94_2);
@@ -403,6 +407,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_level_1{"level"};
     static constinit const py::dyn::Site site_zz_1{"zz"};

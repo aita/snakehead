@@ -31,6 +31,7 @@ SNK_SMALL std::tuple<Int> field()
 {
     SNK_DEF("field", 9, std::tuple<Int>);
 
+    const py::call_level level_;
     py::stack<::snk::struct_::Struct> struct_obj;
             SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj,
                     (tuple_of<Any>) unpack_from_1);

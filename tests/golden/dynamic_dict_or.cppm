@@ -45,7 +45,7 @@ struct P : Object {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
 
     SNK_SMALL void init_(Int x);
 
@@ -53,7 +53,7 @@ struct K : Object {
 
     SNK_SMALL Int hash_();
 
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -63,7 +63,7 @@ inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 inline Any LOG{};
 
 // L31: def show(what, value):
-void show(str what, Any value);
+SNK_SMALL void show(str what, Any value);
 
 // L36: def main():
 void main();

@@ -43,40 +43,33 @@ SNK_SMALL void W::init_(Int n)
 }
 
 // L15: def add(self, k):
-SNK_SMALL Any W::add(Int k)
+SNK_SMALL Any W::add(Any k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            std::int64_t k_2 = 0;
-            if (!py::quick_int(k, k_2))
-                break;
             const Any n_2 = this->n;
-            double real_4 = 0.0;
-            if (!py::dyn::quick_float(n_2, real_4))
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n_2, k, left_1, right_1))
                 break;
-            double real_5 = 0.0;
-            if (!py::dyn::quick_exact(k_2, real_5))
-                break;
-            const double real_6 = real_4 + real_5;
-            return py::box(real_6);
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
         }
         while (true) {
-            std::int64_t k_3 = 0;
-            if (!py::quick_int(k, k_3))
-                break;
             const Any n_3 = this->n;
             Any sum_1 = {};
-            if (!py::dyn::quick_add(n_3, py::box(Int(k_3)), sum_1))
+            if (!py::dyn::quick_add(n_3, k, sum_1))
                 break;
             return sum_1;
         }
     }
     static constexpr py::Function fn_{"add", snk_file_, 15};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, k);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L16: return self.n + k
-    Any tmp_1 = py::dyn::add(this->n, py::box(k));  SNK_DROP(k); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::dyn::add(this->n, k);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -85,8 +78,11 @@ void run()
 {
     SNK_DEF("run", 19, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_add_2{"add"};
             SNK_ROOTS((V*) v, (Any) d, (Any) tmp_1, (Any) held24, (Any) held24_2, (W*) w,
                     (Any) held26, (Any) attributes_to_sort_1, (Any) tmp_2, (Any) held26_2,
                     (Any) snk_u, (Any) object_dict_1);
@@ -102,7 +98,10 @@ void run()
     py::print_in_turn(held24, held24_2, d);  SNK_CHECK_GC(24);
     W* w = py::init(py::make<W>(), 3);  SNK_KEEP(w); SNK_CHECK(25);
     // L26: print(w.add(2), sorted(getattr(w, "__dict__").items()))
-    Any held26 = w->add(2);  SNK_KEEP(held26); SNK_CHECK(26);
+    Any held26 = py::dyn::is_exactly_plainly<W>(py::box(w))
+            ? static_cast<W*>(w)->add(py::box(Int(2)))
+            : py::dyn::callmethod(site_add_1, py::box(w), {py::box(Int(2))});
+            SNK_KEEP(held26); SNK_CHECK_GC(26);
     Any attributes_to_sort_1 = ::snk::_dyn_vars::attributes_to_sort(py::box(w));
             SNK_KEEP(attributes_to_sort_1); SNK_CHECK_GC(26);
     Any tmp_2 = py::dyn::callmethod(site_items_1, attributes_to_sort_1, {});
@@ -118,8 +117,11 @@ void run()
     py::dyn::setitem(object_dict_1, py::box(str("n")), snk_u);
             SNK_DROP(object_dict_1, snk_u); SNK_CHECK_GC(27);
     // L28: print(w.add(2))
-    Any add_1 = w->add(2);  SNK_DROP(w); SNK_CHECK(28);
-    py::print(add_1);  SNK_CHECK_GC(28);
+    Any tmp_3 = py::dyn::is_exactly_plainly<W>(py::box(w))
+            ? static_cast<W*>(w)->add(py::box(Int(2)))
+            : py::dyn::callmethod(site_add_2, py::box(w), {py::box(Int(2))});
+            SNK_DROP(w); SNK_CHECK(28); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(28);
 }
 
 // dynamic_dict_by_name.py's top, which the initialisation runs.
@@ -215,9 +217,8 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<W*>(o)->init_(a0_); return Any(); }},
     {"add", snk_dyn_W_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return static_cast<W*>(o)->add(a0_); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<W*>(o)->add(a[0]);
+        }},
 };
 static const py::dyn::Param snk_dyn_W_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,

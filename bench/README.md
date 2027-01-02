@@ -27,7 +27,7 @@ These programs are not originals but were written here after others' ([ORIGINALS
 
 - **C++:** `clang++ -std=c++20 -ffp-contract=off` at `-O2` and at `-O3`, the level of the release profile. The C and Rust versions in
   `tools/bench_drafts/langs` are not run here.
-- **Snakehead:** `snakehead build --cc clang --release --debug=none` (the release profile: `-O3`,
+- **Snakehead:** `snakehead build --cc clang --release --config 'profile.release.debug="none"'` (the release profile: `-O3`,
   ThinLTO with lld).
 - **CPython:** the same `.py` file.
 - **Times** are the program's own, printed on its stderr (the work, not process start).
@@ -110,7 +110,7 @@ Figures of 2026-12-31: `claude/05-next` at 4d79e83ae. A virtual machine with Lin
 PyPy 3.11 (7.3.23), CPython 3.14.6, node 22, ruby 3.3.6.
 
 The ways of running Snakehead: as built from the code without hints; `typed`, the same program with type hints
-(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--int=native`, so ints are 64 bits and wrap; the register
+(`bench/awfy/typed.py`); `no-bigint`, without hints and with `int = "native"`, so ints are 64 bits and wrap; the register
 VM with and without its JIT.
 
 duum, frames a second at 320x200, three runs in turns:
@@ -164,7 +164,7 @@ are-we-fast-yet, milliseconds an iteration, the fastest:
 † Two lines of `run.py`, outside the timed loop, are not the original's: Snakehead has no `__import__(name)`.
 
 Geometric means: 0.29 of PyPy's time and 1.10 of node's (14 programs). The nine typed programs that build take the time of those
-without hints, and 1.47 of C++'s. Richards, CD and Havlak do not build with hints alone (ORIGINALS.md). The VM with its JIT takes 2.82
+without hints, and 1.47 of C++'s. Richards, CD and Havlak did not build with hints alone; they do since, and take 0.96, 0.79 and 0.85 of the time without (ORIGINALS.md). The VM with its JIT takes 2.82
 of the compiled programs' time.
 
 The most memory a process of five iterations holds, MB:

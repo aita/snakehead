@@ -6,122 +6,122 @@ file dynamic_keys_of_tuples.impl.cpp dynamic_keys_of_tuples.py
 32 9 self.n = n
 33 10 self.log = log
 37 12 def __hash__(self) -> int:
-42 13 self.log.append(f"hash {self.n}")
-47 14 return 7
-f 38 48 12 __hash__
-51 16 def __eq__(self, other: object) -> bool:
-57 17 self.log.append(f"eq {self.n}")
-63 18 return isinstance(other, Loud) and other.n == self.n
-f 52 70 16 __eq__
-73 21 def plain() -> None:
-77 22 s = {(i, i * 7) for i in range(100)}
-92 23 print(sum(1 for i in range(200) if (i, i * 7) in s), (3, 22) in s, (3, 21) not in s, (-1, -2) in s)
-101 24 d = {(x, str(y)): x * y for x in range(-3, 4) for y in range(3)}
-112 25 print(d, d[(-1, "2")], d.get((9, "0")), d.get((-3, "1"), 5), d.get((9, "1"), 5))
-118 26 d[(-1, "2")] = 100
-119 27 d[(2**70, "big")] = 1
-125 28 d[(2**70, "big")] += 1
-131 29 d[(-(2**47), "edge")] = 3
-134 30 print(d[(-1, "2")], d[(2**70, "big")], d.get((-(2**47), "edge")), d.get((2**47, "edge")), len(d))
-150 31 deep: dict[Any, int] = {((1, 2), (3, ("a", None))): 1, ((1, 2), (3, ("b", None))): 2}
-162 32 print(deep[((1, 2), (3, ("b", None)))], ((1, 2), (3, ("c", None))) in deep)
-174 33 deeper: dict[Any, str] = {((((((1,),),),),),): "x"}
-182 34 print(deeper[((((((1,),),),),),)], ((((((2,),),),),),) in deeper)
-196 35 order = {(3, 1.5), (1, 2.5), (2, 0.0), (0, -0.0), (5, 1e300)}
-202 36 print([x for x in order], (2, -0.0) in order)
-215 37 try:
-217 38 print(d[(77, "none")])
-l 216 220
-221 40 print("KeyError", e)
-l 221 222
-f 74 223 21 plain
-226 43 def mixed() -> None:
-243 44 nan = float("nan")
-244 45 d: dict[Any, Any] = {(1, 2): "ints", (nan, 1): "nan", (None, True): "none", ("a", 1.0): "str"}
-252 46 print(d.get((1.0, 2)), d.get((True, 2.0)), d.get((nan, 1)), d.get((None, 1)), d.get(("a", True)), d.get((1, 2, 3)), d.get(()))
-275 47 d[(1.0, 2.0)] = "changed"
-278 48 print(d, len(d))
-280 49 s: set[Any] = {(1, 2), 1.0, (1, (2, 3))}
-288 50 print((True, 2) in s, 1 in s, True in s, (1, (2.0, 3)) in s, "1" in s, None in s)
-298 51 s.add((1.0, 2.0))
-300 52 s.add((1, 2, 3))
-304 53 s.discard((1, 2))
-307 54 print(len(s), (1, 2) in s)
-315 55 for bad in ([1], ([1], 2)):
-320 56 try:
-322 57 print(bad in s)
-l 321 324
-325 59 print("TypeError", e)
-l 325 326
-f 227 329 43 mixed
-332 62 def loud() -> None:
-338 63 log: list[str] = []
-339 64 a, b, c = Loud(1, log), Loud(2, log), Loud(1, log)
-343 65 d: dict[Any, int] = {(1, a): 1, (1, b): 2}
-360 66 print(d.get((1, c)), d.get((1, a)), (1, c) in d, log)
-371 67 log.clear()
-373 68 s: set[Any] = {(1, a), (2, b)}
-384 69 print((1, c) in s, (2, c) in s, log)
-f 333 390 62 loud
-393 72 def pairs() -> None:
-398 73 d = {i: i * i for i in range(12)}
-403 74 total = 0
-404 75 k = v = 0
-406 76 for k, v in d.items():
-425 77 if k == 3:
-426 78 continue
-428 79 if k == 9:
-429 80 break
-432 81 total += k * v
-435 76 for k, v in d.items():
-436 83 print("no break")
-438 84 print(total, k, v)
-439 85 for k, v in d.items():
-446 86 d[k] = v + 1
-449 85 for k, v in d.items():
-450 87 print(d)
-451 88 texts = {"a": 1.5, "b": -0.5}
-453 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
-472 90 for t in texts.items():
-475 91 x, y = t
-477 92 print(t, x, y)
-480 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
-486 94 for (p, q), inner in nested.items():
-494 95 for name, xs in inner.items():
-498 96 print(p, q, name, xs)
-503 97 try:
-504 98 for k, v in d.items():
-511 99 if k == 5:
-512 100 del d[k]
-516 98 for k, v in d.items():
-l 504 517
-519 102 print(e, k, v)
-l 518 521
-522 103 try:
-523 104 for k, v in d.items():
-530 105 if k < 100:
-531 106 del d[k]
-532 107 d[k + 100] = v
-536 104 for k, v in d.items():
-l 523 537
-539 109 print(e, len(d))
-l 538 541
-542 110 it = iter(d.items())
-543 111 first = next(it)
-545 112 print(first, len(list(it)))
-553 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
-561 114 for key, value in mixed.items():
-566 115 print(key, value)
-f 394 569 72 pairs
-572 118 plain()
-577 119 mixed()
-578 120 loud()
-579 121 pairs()
-f 573 580 1 <module>
-584 118 plain()
-g 635
-636 118 plain()
+43 13 self.log.append(f"hash {self.n}")
+48 14 return 7
+f 38 49 12 __hash__
+52 16 def __eq__(self, other: object) -> bool:
+59 17 self.log.append(f"eq {self.n}")
+65 18 return isinstance(other, Loud) and other.n == self.n
+f 53 72 16 __eq__
+75 21 def plain() -> None:
+80 22 s = {(i, i * 7) for i in range(100)}
+93 23 print(sum(1 for i in range(200) if (i, i * 7) in s), (3, 22) in s, (3, 21) not in s, (-1, -2) in s)
+102 24 d = {(x, str(y)): x * y for x in range(-3, 4) for y in range(3)}
+113 25 print(d, d[(-1, "2")], d.get((9, "0")), d.get((-3, "1"), 5), d.get((9, "1"), 5))
+119 26 d[(-1, "2")] = 100
+120 27 d[(2**70, "big")] = 1
+126 28 d[(2**70, "big")] += 1
+132 29 d[(-(2**47), "edge")] = 3
+135 30 print(d[(-1, "2")], d[(2**70, "big")], d.get((-(2**47), "edge")), d.get((2**47, "edge")), len(d))
+151 31 deep: dict[Any, int] = {((1, 2), (3, ("a", None))): 1, ((1, 2), (3, ("b", None))): 2}
+163 32 print(deep[((1, 2), (3, ("b", None)))], ((1, 2), (3, ("c", None))) in deep)
+175 33 deeper: dict[Any, str] = {((((((1,),),),),),): "x"}
+188 34 print(deeper[((((((1,),),),),),)], ((((((2,),),),),),) in deeper)
+207 35 order = {(3, 1.5), (1, 2.5), (2, 0.0), (0, -0.0), (5, 1e300)}
+213 36 print([x for x in order], (2, -0.0) in order)
+226 37 try:
+228 38 print(d[(77, "none")])
+l 227 231
+232 40 print("KeyError", e)
+l 232 233
+f 76 234 21 plain
+237 43 def mixed() -> None:
+252 44 nan = float("nan")
+260 45 d: dict[Any, Any] = {(1, 2): "ints", (nan, 1): "nan", (None, True): "none", ("a", 1.0): "str"}
+268 46 print(d.get((1.0, 2)), d.get((True, 2.0)), d.get((nan, 1)), d.get((None, 1)), d.get(("a", True)), d.get((1, 2, 3)), d.get(()))
+291 47 d[(1.0, 2.0)] = "changed"
+294 48 print(d, len(d))
+296 49 s: set[Any] = {(1, 2), 1.0, (1, (2, 3))}
+303 50 print((True, 2) in s, 1 in s, True in s, (1, (2.0, 3)) in s, "1" in s, None in s)
+313 51 s.add((1.0, 2.0))
+315 52 s.add((1, 2, 3))
+319 53 s.discard((1, 2))
+322 54 print(len(s), (1, 2) in s)
+330 55 for bad in ([1], ([1], 2)):
+336 56 try:
+338 57 print(bad in s)
+l 337 340
+341 59 print("TypeError", e)
+l 341 342
+f 238 345 43 mixed
+348 62 def loud() -> None:
+355 63 log: list[str] = []
+359 64 a, b, c = Loud(1, log), Loud(2, log), Loud(1, log)
+372 65 d: dict[Any, int] = {(1, a): 1, (1, b): 2}
+377 66 print(d.get((1, c)), d.get((1, a)), (1, c) in d, log)
+385 67 log.clear()
+386 68 s: set[Any] = {(1, a), (2, b)}
+391 69 print((1, c) in s, (2, c) in s, log)
+f 349 395 62 loud
+398 72 def pairs() -> None:
+404 73 d = {i: i * i for i in range(12)}
+409 74 total = 0
+410 75 k = v = 0
+412 76 for k, v in d.items():
+431 77 if k == 3:
+432 78 continue
+434 79 if k == 9:
+435 80 break
+438 81 total += k * v
+441 76 for k, v in d.items():
+442 83 print("no break")
+444 84 print(total, k, v)
+445 85 for k, v in d.items():
+452 86 d[k] = v + 1
+455 85 for k, v in d.items():
+456 87 print(d)
+457 88 texts = {"a": 1.5, "b": -0.5}
+459 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
+478 90 for t in texts.items():
+481 91 x, y = t
+483 92 print(t, x, y)
+486 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
+492 94 for (p, q), inner in nested.items():
+500 95 for name, xs in inner.items():
+504 96 print(p, q, name, xs)
+509 97 try:
+510 98 for k, v in d.items():
+517 99 if k == 5:
+518 100 del d[k]
+522 98 for k, v in d.items():
+l 510 523
+525 102 print(e, k, v)
+l 524 527
+528 103 try:
+529 104 for k, v in d.items():
+536 105 if k < 100:
+537 106 del d[k]
+538 107 d[k + 100] = v
+542 104 for k, v in d.items():
+l 529 543
+545 109 print(e, len(d))
+l 544 547
+548 110 it = iter(d.items())
+549 111 first = next(it)
+551 112 print(first, len(list(it)))
+559 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
+567 114 for key, value in mixed.items():
+572 115 print(key, value)
+f 399 575 72 pairs
+578 118 plain()
+583 119 mixed()
+584 120 loud()
+585 121 pairs()
+f 579 586 1 <module>
+590 118 plain()
 g 641
 642 118 plain()
-g 644
-645 118 plain()
+g 647
+648 118 plain()
+g 650
+651 118 plain()

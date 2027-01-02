@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstddef>
 #include <cstdint>
 #include "snakehead/check.hpp"
 
@@ -17,7 +16,7 @@ import snakehead;
 namespace snk::field_ranges_computed_name {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "field_ranges_computed_name.py";
 
@@ -41,34 +40,39 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     field_ranges_computed_name::b = py::stored_global<Box*>(py::init(py::make<Box>()));
     // L16: print(b.turn())
     Int turn_1 = field_ranges_computed_name::b->turn();
-            SNK_ROOTS((py::shadow::ErasedWide) held, (str) n_1, (str) n_2);
+            SNK_ROOTS(turn_1, (py::shadow::ErasedWide) held, (str) n_item_1, (Any) snk_u, (str) n_1,
+                    (Any) snk_u_1, (str) n_2);
     py::print(turn_1);  SNK_CHECK_GC(16);
     {
         auto&& held = list<str>{"plain", "other"};  SNK_KEEP(held);
-        for (str n_item_1 : held) {  SNK_GC_WITH(n_item_1);
+        for (str n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             field_ranges_computed_name::n = n_item_1;  SNK_POLL(17);
             field_ranges_computed_name::snk_h_set_n = true;
             // L18: setattr(b, n, 2**70 + len(n))
+            Any snk_u = py::box(field_ranges_computed_name::b);  SNK_KEEP(snk_u);
             str n_1 = field_ranges_computed_name::n;  SNK_KEEP(n_1);
+            Any snk_u_1 = py::box(n_1);  SNK_KEEP(snk_u_1);
             str n_2 = field_ranges_computed_name::n;  SNK_KEEP(n_2);
-            py::reflect::setattr(field_ranges_computed_name::b, n_1,
+            py::dyn::run(py::dyn::Op(49), "setattr",
+                    {snk_u, snk_u_1,
                     py::box(
                     (
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                    return py::bigint::constant_int(k); }()) + py::len(n_2)));
-                    SNK_DROP(n_1, n_2); SNK_CHECK(18);
+                    return py::bigint::constant_int(k); }()) + py::len(n_2))});
+                    SNK_DROP(n_1, n_2, snk_u, snk_u_1); SNK_CHECK(18);
         }
     }
     // L19: print(b.plain, b.other, b.turn(), b.turn())
-    Int snk_u = field_ranges_computed_name::b->plain;
-    Int snk_u_1 = field_ranges_computed_name::b->other;
+    Int snk_u_2 = field_ranges_computed_name::b->plain;
+    Int snk_u_3 = field_ranges_computed_name::b->other;
     Int turn_2 = field_ranges_computed_name::b->turn();
     Int turn_3 = field_ranges_computed_name::b->turn();
-    py::print(snk_u, snk_u_1, turn_2, turn_3);  SNK_CHECK_GC(19);
+    py::print(snk_u_2, snk_u_3, turn_2, turn_3);  SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (field_ranges_computed_name.py's top): it runs once, at the first
@@ -105,13 +109,33 @@ void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->plain);
     py::trace(t, this->other);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
-        &Box::descriptor};
-const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        py::type_id("__main__", "Box"), py::Kind::Class,
-        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
-        py::object_offset_of<Box>, 0, nullptr, &Box_table_};
+SNK_CLASS_TABLES(Box, "Box", "__main__");
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"plain", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->plain); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Box*>(o)->plain = py::stored<Int>(o, x); }, true},
+    {"other", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->other); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Box*>(o)->other = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_();
+        return Any(); }},
+    {"turn", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Box*>(o)->turn()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2,
+        snk_dyn_Box_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::field_ranges_computed_name

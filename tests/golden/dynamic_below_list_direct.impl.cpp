@@ -40,6 +40,7 @@ SNK_SMALL str Node::repr_()
 {
     SNK_DEF("__repr__", 18, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L19: return "N%d" % self.n
     Any tmp_1 = py::dyn::mod(py::box(str("N%d")), this->n);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
@@ -70,7 +71,8 @@ SNK_SMALL Any Sub::only()
     }
     static constexpr py::Function fn_{"only", snk_file_, 23};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L24: return self.n * 100
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(100)));  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -99,7 +101,8 @@ SNK_SMALL Any Sub2::only()
     }
     static constexpr py::Function fn_{"only", snk_file_, 28};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L29: return self.n * 1000
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(1000)));  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -139,8 +142,9 @@ SNK_SMALL Any Loud::snk_u_ZuZugetitem_Zu(Any i)
 // L145: def __init__(self, n):
 void Own::init_(Int n)
 {
-    SNK_DEF("__init__", 145, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 145, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, n);
     _snk_start();  SNK_CHECK_GC(145);
     // L146: self.append = lambda x: print("own", x)
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_8{})),
@@ -160,6 +164,7 @@ Any Quiet::total()
 {
     SNK_DEF("total", 7, Any);
 
+    const py::call_level level_;
     Any t = py::dyn::unbound();
     t = py::box(Int(0));  SNK_GC_WITH(this, t);
     // L9: for x in self:
@@ -197,6 +202,7 @@ void use(Items* xs)
 {
     SNK_DEF("use", 51, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L52: xs.append(Node(1))
@@ -303,6 +309,7 @@ void errors()
 {
     SNK_DEF("errors", 59, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((Quiet*) q, (Any) f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) tmp_6, (Any) attribute_of_2,
@@ -406,14 +413,15 @@ void growing()
 {
     SNK_DEF("growing", 78, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_n_1{"n"};
-    Node* y = nullptr;
-    bool is_set_y = false;
     Node* x = nullptr;
     bool is_set_x = false;
-            SNK_ROOTS(y, x, (Quiet*) q, (Any) tmp_1, (Any) attribute_of_1, (Any) attribute_value_1,
+    Node* y = nullptr;
+    bool is_set_y = false;
+            SNK_ROOTS(x, y, (Quiet*) q, (Any) tmp_1, (Any) attribute_of_1, (Any) attribute_value_1,
                     (py::shadow::ErasedWide) held, (Any) attribute_of_5, (Any) tmp_4,
                     (Any) print_arg2, (Node*) read84, (Int) _len_1, (Int) tmp_5, (Any) tmp_6,
                     (std::variant<Node*, str, std::monostate>) d, (py::shadow::ErasedWide) held_2);
@@ -526,6 +534,7 @@ void only(Int n)
 {
     SNK_DEF("only", 97, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -624,6 +633,7 @@ void none(Int n)
 {
     SNK_DEF("none", 110, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -708,6 +718,7 @@ void reuse(Quiet* q)
 {
     SNK_DEF("reuse", 127, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     Any x;
     // L128: for x in q:
@@ -763,6 +774,7 @@ void named(Items* q, str name)
 {
     SNK_DEF("named", 138, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     // L139: setattr(q, name, lambda x: print("mine", x))
     Any tmp_1 = py::box(q);  SNK_CHECK(139); SNK_GC_WITH(q, name, tmp_1);
@@ -790,6 +802,7 @@ void others()
 {
     SNK_DEF("others", 157, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS((Items*) items_1, (Own*) m, (Any) tmp_1, (Int) print_arg1, (Later*) n,
@@ -837,6 +850,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS((Any) tmp_1, (Any) attribute_of_2);

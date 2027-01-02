@@ -63,6 +63,7 @@ SNK_SMALL bool Task::snk_u_ZuZult_Zu(Any other)
     static constexpr py::Function fn_{"__lt__", snk_file_, 61};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_rank_1{"rank"};
     // L62: return self.rank < other.rank
@@ -137,6 +138,7 @@ list<Any> mixed_heap(list<std::variant<double, Int>> xs)
 {
     SNK_DEF("mixed_heap", 38, list<Any>);
 
+    const py::call_level level_;
     Any h = py::dyn::unbound();
     h = py::box(list<Any>::to_fill());  SNK_GC_WITH(xs, h);
             SNK_ROOTS(xs, h, (std::variant<double, Int>) x, (list<Any>) comp,
@@ -207,6 +209,7 @@ list<Any> tasks()
 {
     SNK_DEF("tasks", 65, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     list<Any> h = list<Any>::to_fill();
     std::int64_t count67_16 = 0;
@@ -244,6 +247,7 @@ Any words(str text)
 {
     SNK_DEF("words", 72, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS(text, (Any) findall_1, (::snk::_dyn_collections::Counter*) seen, (Any) tmp_1,
                     (::snk::_dyn_collections::defaultdict*) by_size, (Any) w, (Any) tmp_2,
@@ -306,6 +310,7 @@ void kinds()
 {
     SNK_DEF("kinds", 83, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_most_common_1{"most_common"};
     static constinit const py::dyn::Site site_group_1{"group"};
@@ -378,6 +383,7 @@ void places()
 {
     SNK_DEF("places", 93, void);
 
+    const py::call_level level_;
     Any names = py::dyn::unbound();
     list<Int> ints{1, 3, 5};
             SNK_ROOTS(names, ints, (list<Any>) some, (Any) held99, (Int) held99_2, (Any) held99_3,

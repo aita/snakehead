@@ -57,10 +57,12 @@ function inside it, and is small: 100 expressions of the typed tree at most, and
 places it is written. A function written out as an argument of such a function, which calls it, is written at those
 calls too. Else it stays a function of Python, whose object and shared variables are made at every call.
 
-A library function that is given such a function, or one by name, is the loop that it is, with the function's body in it:
-`List.iter`, `iteri`, `exists`, `for_all`, `map`, `mapi`, `filter`, `filter_map`, `concat_map`, `fold_left`, `find_opt` and
-`find_map`, and `Option.iter`, `map` and `bind`. It stays a call where a function made in the body is kept and uses what a
-turn binds, in a case's condition, and at a module's level.
+A library function that is given such a function, one by name, or some of a function's arguments (`List.iter (walk env) l`),
+is the loop that it is, with the function's body in it: `List.iter`, `iteri`, `exists`, `for_all`, `map`, `mapi`, `filter`,
+`filteri`, `filter_map`, `concat_map`, `fold_left`, `find_opt`, `find_map`, `find_index`, `partition`, `init`, `iter2` and `map2`,
+`Hashtbl.iter` and `fold`, and `Option.iter`, `map` and `bind`. The arguments given are worked out once, before the first turn.
+It stays a call where a function made in the body is kept and uses what a turn binds, in a case's condition, and at a
+module's level.
 
 What is translated may be compiled with ints of 64 bits that wrap (`--int 64`), which is faster: nothing in `ocaml_rt.py` needs more.
 
@@ -73,7 +75,7 @@ to be the distributed `snakehead` ([the note](../../../../docs/design/self-hosti
 |---|---|
 | `snakehead.py`, `snakehead.toml` | the program's entry, and how it is built |
 | `host_unix.py` | what stands in place of `Host_unix`, the one module of the compiler that asks things of the system |
-| `host/snk_os.hpp`, `.cpp`, `.snkstub` | what `os` has not: processes, signals, locks, the terminal, the stack; `snk_os.py` is the same under CPython |
+| `host/snk_os.hpp`, `.cpp`, `snk_os.stubgen.py` | what `os` has not: processes, signals, locks, the terminal, the stack; `snk_os.py` is the same under CPython |
 | `kept_same.py` | in place of `Kept_same`, what the compiler checks of the values it keeps between modules |
 
 ## A value as bytes
@@ -159,9 +161,8 @@ known to stay in 63 bits with Python's operators, constants `Final`, sorts and s
 - **To measure**: callgrind's instructions, function by function against the OCaml's (`tests/questions/check_q_main.exe` asks the
   same questions); the times of a shared machine move by a fifth. In instructions a large program is at 1.4 times the OCaml's; the runtime functions and the
   collector are then level with OCaml's `List`, `Hashtbl`, `compare` and collector. What is left is in the modules' own
-  code (a function's entry counts its depth, 4.3, and tests the stack; a call is followed by a test for an exception) and in
+  code (a function's entry tests the stack, 4.3; a call is followed by a test for an exception) and in
   allocation (20 instructions an object to OCaml's 4).
 - **Tried, and no gain**: a `dict` beside the buckets of a table of strings (small programs a tenth slower); the thread's state read by
   its segment, not a register; the depth put back by a store; the places of a tree's nodes (`Loc`) shared, not held whole (memory -5%); the order of functions; `-O3` with LTO (1 to 2%).
-- **Not adopted, a gain**: clang's profile-guided optimisation, trained on 119 programs: 7 to 9%, text +20%. A program that
-  counted no depth would be some 5% faster (specification 4.3 has it counted).
+- **Adopted since**: clang's profile-guided optimisation (7 to 9%), LLVM's BOLT (2 to 4%), no count of the depth (4 to 6%), no interrupt checks (3%).

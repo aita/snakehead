@@ -17,16 +17,16 @@ import snakehead;
 namespace snk::dyn_typed_dict_steps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::RuntimeError, py::list, py::set, py::str;
+using py::Any, py::Int, py::RuntimeError, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dyn_typed_dict_steps.py";
 
 // L6: def keep(d: dict[str, int]) -> None:
-SNK_SMALL void keep(Any d)
+SNK_SMALL void keep(dict<str, Int> d)
 {
-    SNK_DEF("keep", 6, void);  SNK_ROOTS(d);
+    SNK_DEF("keep", 6, void);
 
-    py::dyn::setitem(d, py::box(str("z")), py::box(Int(9)));  SNK_DROP(d); SNK_CHECK_GC(7);
+    d.set("z", 9);
 }
 
 // L10: def grow(s: set[int]) -> None:
@@ -42,6 +42,7 @@ void show(Any it)
 {
     SNK_DEF("show", 14, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -71,17 +72,29 @@ void show(Any it)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 35, Any);
+    SNK_DEF("<lambda>", 31, Any);
 
-    // L35: iter
-    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+    const py::call_level level_;
+    // L31: iter
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any _value)
 {
+    SNK_DEF("<lambda>", 35, Any);
+
+    const py::call_level level_;
+    // L35: iter
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
+Any lambda_closure_2::operator()(Any _value)
+{
     SNK_DEF("<lambda>", 40, Any);
 
+    const py::call_level level_;
     // L40: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -92,14 +105,15 @@ void main()
 {
     SNK_DEF("main", 24, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     Any d = py::dyn::unbound();
-    Any e = py::dyn::unbound();
-            SNK_ROOTS(d, e, (Any) it, (Any) tmp_1, (set<Int>) s, (Any) tmp_2, (Any) tmp_3,
-                    (set<Int>) t, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (Any) tmp_9, (Any) k, (py::dyn::Loop) loop_1);
+            SNK_ROOTS(d, (Any) it, (Any) tmp_1, (dict<str, Int>) tmp_2, (dict<str, Int>) e,
+                    (Any) tmp_3, (set<Int>) s, (Any) tmp_4, (Any) tmp_5, (set<Int>) t, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) k,
+                    (py::dyn::Loop) loop_1);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2))});
             SNK_KEEP(d); SNK_CHECK_GC(25);
@@ -107,39 +121,47 @@ void main()
     // L27: print(next(it))
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     py::print(tmp_1);  SNK_CHECK_GC(27);
-    dyn_typed_dict_steps::keep(d);  SNK_CHECK(28);
+    // L28: keep(d)
+    dict<str, Int> tmp_2 = [](const Any& v) -> dict<str, Int> {
+             return py::dyn::to_dict_by<str, Int>(v, "dict[str, int]", py::dyn::Given::Refuse,
+            [](const Any& x) -> str { return py::dyn::to_str(x); },
+            [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(d);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+    dyn_typed_dict_steps::keep(tmp_2);  SNK_CHECK(28);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(29);
-    e = py::dyn::empty_dict();  SNK_KEEP(e); SNK_CHECK(30);
-    it = py::dyn::iterator_of(e);  SNK_KEEP(it); SNK_CHECK_GC(31);
+    dict<str, Int> e;  SNK_KEEP(e);
+    // L31: it = iter(e)
+    Any tmp_3 = py::dyn::boxed(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+    it = py::dyn::iterator_of(tmp_3);  SNK_KEEP(it); SNK_CHECK_GC(31);
     dyn_typed_dict_steps::keep(e);  SNK_CHECK(32);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(33);
     set<Int> s = py::set_constant<Int>({1, 2, 3});  SNK_KEEP(s); SNK_GC();
     // L35: it = iter(s)
-    Any tmp_2 = py::dyn::boxed(s);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-    it = py::dyn::iterator_of(tmp_2);  SNK_KEEP(it); SNK_CHECK_GC(35);
+    Any tmp_4 = py::dyn::boxed(s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
+    it = py::dyn::iterator_of(tmp_4);  SNK_KEEP(it); SNK_CHECK_GC(35);
     // L36: print(next(it))
-    Any tmp_3 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_3); SNK_CHECK_GC(36);
-    py::print(tmp_3);  SNK_CHECK_GC(36);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
+    py::print(tmp_5);  SNK_CHECK_GC(36);
     dyn_typed_dict_steps::grow(s);  SNK_CHECK(37);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(38);
     set<Int> t;  SNK_KEEP(t);
     // L40: it = iter(t)
-    Any tmp_4 = py::dyn::boxed(t);  SNK_KEEP(tmp_4); SNK_CHECK_GC(40);
-    it = py::dyn::iterator_of(tmp_4);  SNK_KEEP(it); SNK_CHECK_GC(40);
+    Any tmp_6 = py::dyn::boxed(t);  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
+    it = py::dyn::iterator_of(tmp_6);  SNK_KEEP(it); SNK_CHECK_GC(40);
     dyn_typed_dict_steps::grow(t);  SNK_CHECK(41);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(42);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
             SNK_KEEP(d); SNK_CHECK_GC(43);
     // L44: show(d.items())
-    Any tmp_5 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_5); SNK_CHECK(44);
-    dyn_typed_dict_steps::show(tmp_5);  SNK_CHECK(44);
+    Any tmp_7 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_7); SNK_CHECK(44);
+    dyn_typed_dict_steps::show(tmp_7);  SNK_CHECK(44);
     // L45: show(d.values())
-    Any tmp_6 = py::dyn::callmethod(site_values_1, d, {});  SNK_KEEP(tmp_6); SNK_CHECK(45);
-    dyn_typed_dict_steps::show(tmp_6);  SNK_CHECK(45);
+    Any tmp_8 = py::dyn::callmethod(site_values_1, d, {});  SNK_KEEP(tmp_8); SNK_CHECK(45);
+    dyn_typed_dict_steps::show(tmp_8);  SNK_CHECK(45);
     // L46: show(reversed(d))
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "reversed", {d});  SNK_KEEP(tmp_7); SNK_CHECK_GC(46);
-    dyn_typed_dict_steps::show(tmp_7);  SNK_CHECK(46);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "reversed", {d});  SNK_KEEP(tmp_9); SNK_CHECK_GC(46);
+    dyn_typed_dict_steps::show(tmp_9);  SNK_CHECK(46);
     it = py::dyn::iterator_of(d);  SNK_KEEP(it); SNK_CHECK_GC(47);
     py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK_GC(48);
     py::dyn::delitem(d, py::box(Int(1)));  SNK_CHECK_GC(49);
@@ -149,19 +171,20 @@ void main()
     py::dyn::callmethod(site_clear_1, d, {});  SNK_CHECK(53);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(54);
     // L55: show(frozenset({4}))
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(4))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(55);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "frozenset", {tmp_8});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(55);
-    dyn_typed_dict_steps::show(tmp_9);  SNK_CHECK(55);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(4))});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(55);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "frozenset", {tmp_10});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(55);
+    dyn_typed_dict_steps::show(tmp_11);  SNK_CHECK(55);
     Any k;  SNK_KEEP(k);
     // L56: for k in {"p": 1, 2: 3}:
     //          print(k)
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("p")), py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_DROP(d, e, it, s, t, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(56); SNK_GC_WITH(tmp_10);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_10);  SNK_KEEP(loop_1); SNK_CHECK_GC(56);
+            SNK_DROP(d, e, it, s, t, tmp_1, tmp_10, tmp_11);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(56);
+            SNK_GC_WITH(tmp_12);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_12);  SNK_KEEP(loop_1); SNK_CHECK_GC(56);
     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(56);
         py::print(k);  SNK_CHECK(57);
     }
@@ -204,5 +227,7 @@ void snk_h_start()
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dyn_typed_dict_steps

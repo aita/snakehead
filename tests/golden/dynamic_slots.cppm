@@ -161,6 +161,7 @@ template <> inline Any f<S*, Int>(S* o, str n, Int x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -184,6 +185,7 @@ template <> inline Any f<S*, str>(S* o, str n, str x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -207,6 +209,7 @@ template <> inline Any f<T*, Int>(T* o, str n, Int x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -230,6 +233,7 @@ template <> inline Any f<T*, str>(T* o, str n, str x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -253,6 +257,7 @@ template <> inline Any f<U*, Int>(U* o, str n, Int x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -276,6 +281,7 @@ template <> inline Any f<U*, str>(U* o, str n, str x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -299,6 +305,7 @@ template <> inline Any f<E*, Int>(E* o, str n, Int x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -322,6 +329,7 @@ template <> inline Any f<E*, str>(E* o, str n, str x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -345,6 +353,7 @@ template <> inline Any f<O*, Int>(O* o, str n, Int x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -368,6 +377,7 @@ template <> inline Any f<O*, str>(O* o, str n, str x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -391,6 +401,7 @@ template <> inline Any f<D*, Int>(D* o, str n, Int x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -414,6 +425,7 @@ template <> inline Any f<D*, str>(D* o, str n, str x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(o, n, x, result);
     SNK_TRY {
@@ -442,6 +454,7 @@ template <> inline Any h<Int>(W* o, Int x)
 {
     SNK_DEF("h", 45, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_q_1{"q"};
     static constinit const py::dyn::Site site_q_2{"q"};  SNK_ROOTS(o, x);
     py::dyn::setattr(site_q_1, py::box(o), py::box(x));  SNK_DROP(x); SNK_CHECK_GC(45);
@@ -455,6 +468,7 @@ template <> inline Any h<str>(W* o, str x)
 {
     SNK_DEF("h", 45, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_q_1{"q"};
     static constinit const py::dyn::Site site_q_2{"q"};  SNK_ROOTS(o, x);
     py::dyn::setattr(site_q_1, py::box(o), py::box(x));  SNK_DROP(x); SNK_CHECK_GC(45);

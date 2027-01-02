@@ -113,46 +113,34 @@ SNK_SMALL Int twice(Int n)
 void stores(::snk::box::Box* b)
 {
     SNK_DEF("stores", 37, void);
-    SNK_ROOTS(b, (Optional<str>) tmp_1, (Int) tmp_2, (Optional<str>) tmp_3, (Int) tmp_4,
-            (Optional<str>) tmp_5, (Int) tmp_6, (Optional<str>) tmp_7, (Int) tmp_8, (Int) tmp_9);
 
-    b->snk_h_set_level(py::box(str("one")));  SNK_CHECK_GC(38);
+    b->snk_h_set_level(Optional<str>{py::some, "one"});  SNK_CHECK(38);
+            SNK_ROOTS(b, (Optional<str>) level_1, (Optional<str>) level_2, (Optional<str>) level_3,
+                    (Optional<str>) level_4);
     // L39: print(b.level, b.stores)
-    Any level_1 = b->level();  SNK_CHECK(39);
-    Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(level_1, "str | None");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    Int tmp_2 = py::dyn::to_int(b->stores);  SNK_KEEP(tmp_2); SNK_CHECK(39);
-    py::print(dynprop::union_text_(tmp_1), tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(39);
-    b->snk_h_set_level(Any());  SNK_CHECK_GC(40);
+    Optional<str> level_1 = b->level();  SNK_KEEP(level_1); SNK_CHECK(39);
+    py::print(dynprop::union_text_(level_1), b->stores);  SNK_DROP(level_1); SNK_CHECK_GC(39);
+    b->snk_h_set_level(Optional<str>{py::nothing});  SNK_CHECK(40);
     // L41: print(b.level, b.stores)
-    Any level_2 = b->level();  SNK_CHECK(41);
-    Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(level_2, "str | None");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-    Int tmp_4 = py::dyn::to_int(b->stores);  SNK_KEEP(tmp_4); SNK_CHECK(41);
-    py::print(dynprop::union_text_(tmp_3), tmp_4);  SNK_DROP(tmp_3); SNK_CHECK_GC(41);
+    Optional<str> level_2 = b->level();  SNK_KEEP(level_2); SNK_CHECK(41);
+    py::print(dynprop::union_text_(level_2), b->stores);  SNK_DROP(level_2); SNK_CHECK_GC(41);
     ::snk::box::store(py::box(b), py::box(str("two")));  SNK_CHECK_GC(42);
-    ::snk::box::by_name(py::box(b), py::box(str("level")), py::box(str("three")));
-            SNK_CHECK_GC(43);
+    ::snk::box::by_name(py::box(b), "level", py::box(str("three")));  SNK_CHECK_GC(43);
     // L44: print(b.level, b.stores)
-    Any level_3 = b->level();  SNK_CHECK(44);
-    Optional<str> tmp_5 = py::dyn::to_union<Optional<str>>(level_3, "str | None");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(44);
-    Int tmp_6 = py::dyn::to_int(b->stores);  SNK_KEEP(tmp_6); SNK_CHECK(44);
-    py::print(dynprop::union_text_(tmp_5), tmp_6);  SNK_DROP(tmp_5); SNK_CHECK_GC(44);
+    Optional<str> level_3 = b->level();  SNK_KEEP(level_3); SNK_CHECK(44);
+    py::print(dynprop::union_text_(level_3), b->stores);  SNK_DROP(level_3); SNK_CHECK_GC(44);
     for (std::int64_t turn = 0; turn < 4; ) {  SNK_GC_POLL(45);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 4, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             SNK_TRY {
                 if (turn == 0) {
-                    b->snk_h_set_level(py::box(str("bad")));  SNK_CHECK(48);
+                    b->snk_h_set_level(Optional<str>{py::some, "bad"});  SNK_CHECK(48);
                 } else if (turn == 1) {
                     ::snk::box::store(py::box(b), py::box(str("bad")));  SNK_CHECK(50);
                 } else if (turn == 2) {
-                    ::snk::box::by_name(py::box(b), py::box(str("fixed")), py::box(Int(1)));
-                            SNK_CHECK(52);
+                    ::snk::box::by_name(py::box(b), "fixed", py::box(Int(1)));  SNK_CHECK(52);
                 } else {
-                    ::snk::box::by_name(py::box(b), py::box(str("fixed")), py::box(str("x")));
-                            SNK_CHECK(54);
+                    ::snk::box::by_name(py::box(b), "fixed", py::box(str("x")));  SNK_CHECK(54);
                 }
                 py::print("no error");
             } SNK_EXCEPT(ValueError, e) {
@@ -163,13 +151,9 @@ void stores(::snk::box::Box* b)
         }
     }
     // L60: print(b.level, b.stores, b.fixed)
-    Any level_4 = b->level();  SNK_CHECK(60);
-    Optional<str> tmp_7 = py::dyn::to_union<Optional<str>>(level_4, "str | None");
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(60);
-    Int tmp_8 = py::dyn::to_int(b->stores);  SNK_KEEP(tmp_8); SNK_CHECK(60);
-    Any fixed_1 = b->fixed();  SNK_DROP(b); SNK_CHECK(60);
-    Int tmp_9 = py::dyn::to_int(fixed_1);  SNK_KEEP(tmp_9); SNK_CHECK(60);
-    py::print(dynprop::union_text_(tmp_7), tmp_8, tmp_9);  SNK_DROP(tmp_7); SNK_CHECK_GC(60);
+    Optional<str> level_4 = b->level();  SNK_KEEP(level_4); SNK_CHECK(60);
+    py::print(dynprop::union_text_(level_4), b->stores, b->fixed());
+            SNK_DROP(b, level_4); SNK_CHECK_GC(60);
 }
 
 Any lambda_closure_0::operator()(Any x)
@@ -182,12 +166,12 @@ void main()
 {
     SNK_DEF("main", 63, void);
 
-    py::stack<::snk::box::Box> box_obj;
+    const py::call_level level_;
     // L64: stores(box.Box())
     ::snk::box::Box* box_1 = py::init(py::make<::snk::box::Box>());  SNK_CHECK(64);
-            SNK_ROOTS((py::stack<::snk::box::Box>) box_obj, box_1, (::snk::box::Loud*) loud_1,
-                    (str) shown_1, (str) member_1, (str) member_2, (str) member_3, (Any) tmp_1,
-                    (Any) held, (Any) v);
+            SNK_ROOTS(box_1, (::snk::box::Loud*) loud_1, (str) shown_1, (str) member_1,
+                    (str) member_2, (str) member_3, (::snk::box::Box*) b, (Any) tmp_1, (Any) held,
+                    (Any) v);
     dynprop::stores(box_1);  SNK_CHECK(64);
     // L65: stores(box.Loud())
     ::snk::box::Loud* loud_1 = py::init(py::make<::snk::box::Loud>());
@@ -197,9 +181,9 @@ void main()
         const std::int64_t n_end_1 = py::range_block_end(n, 4, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
             // L67: print(shown(box.row(n)), shown(box.other(n)))
-            Any row_1 = ::snk::box::row(py::box(Int(n)));  SNK_CHECK(67);
+            Any row_1 = ::snk::box::row(py::small(n));  SNK_CHECK(67);
             str shown_1 = dynprop::shown(row_1);  SNK_KEEP(shown_1); SNK_CHECK(67);
-            Any other_1 = ::snk::box::other(py::box(Int(n)));  SNK_CHECK(67);
+            Any other_1 = ::snk::box::other(py::small(n));  SNK_CHECK(67);
             str shown_2 = dynprop::shown(other_1);  SNK_CHECK(67);
             py::print(shown_1, shown_2);  SNK_DROP(shown_1); SNK_CHECK(67);
         }
@@ -215,8 +199,8 @@ void main()
     str member_3 =
             dynprop::member(std::variant<str, tuple_of<Any>, std::monostate>{
             std::in_place_index<2>});  SNK_KEEP(member_3); SNK_CHECK(68);
-    py::print(member_1, member_2, member_3);  SNK_CHECK_GC(68); SNK_KEEP(box_obj);
-    ::snk::box::Box* b = py::init(box_obj.make());  SNK_CHECK_GC(69);
+    py::print(member_1, member_2, member_3);  SNK_CHECK_GC(68);
+    ::snk::box::Box* b = py::init(py::make<::snk::box::Box>());  SNK_KEEP(b); SNK_CHECK(69);
     // L70: b.anything = twice
     Any tmp_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynprop::twice>, fn<Int(Int)>>(
             dynprop::twice,
@@ -241,7 +225,7 @@ void main()
     b->anything = py::stored<Any>(b,
             py::box(list<Any>{py::box(std::pair<Int, str>{1, "a"}),
             py::box(std::pair<Int, str>{2, "b"})}));  SNK_GC();
-    Any held = b->anything;  SNK_KEEP(held);
+    Any held = b->anything;  SNK_KEEP(held); SNK_DROP(b);
     if (py::any_is_list(held)) {
         // L76: print(shown(held[1]))
         list<Any> tmp_3 = py::unbox_list(held, nullptr);  SNK_CHECK(76); SNK_GC_WITH(tmp_3);
@@ -251,7 +235,7 @@ void main()
         py::print(shown_3);  SNK_CHECK_GC(76);
     }
             SNK_DROP(held); SNK_GC();
-    Any v = ::snk::box::row(py::box(Int(2)));  SNK_KEEP(v); SNK_CHECK_GC(77);
+    Any v = ::snk::box::row(2);  SNK_KEEP(v); SNK_CHECK(77);
     if (py::any_is_tuple(v)) {
         SNK_TRY {
             // L80: print(shown(v[2]))

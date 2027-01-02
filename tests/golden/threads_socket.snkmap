@@ -2762,26 +2762,26 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: mode=python
-29 0 
-43 25 
-85 26 
-105 27 
-125 28 
-145 29 
-172 32 
-180 33 
-199 34 
-218 35 
-236 36 
-254 37 
-274 38 
-294 39 
-312 315 
-315 310 
-337 319 
-f 26 393 1 <module>
-397 1 # snakehead: mode=python
+25 1 # snakehead: dynamic
+30 0 
+44 25 
+86 26 
+106 27 
+126 28 
+146 29 
+173 32 
+181 33 
+200 34 
+219 35 
+237 36 
+255 37 
+275 38 
+295 39 
+313 315 
+316 310 
+338 319 
+f 26 394 1 <module>
+398 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -3987,119 +3987,119 @@ g 5425
 file threads_socket.cppm threads_socket.py
 file threads_socket.impl.cpp threads_socket.py
 31 9 def garbage(n):
-35 10 total = 0
-39 11 for i in range(n):
-54 12 x = [i, [i], {"a": i}]
-59 13 total += len(x)
-67 12 x = [i, [i], {"a": i}]
-72 13 total += len(x)
-76 14 return total
-f 32 77 9 garbage
-80 25 def note(x):
-85 26 with lock:
-89 27 out.append(x)
-l 88 91
-93 26 with lock:
-f 81 94 25 note
-97 30 def reading():
-102 31 note(("recv", a.recv(10)))
-f 98 107 30 reading
-110 34 def accepting():
-115 35 conn, _ = srv.accept()
-118 36 note(("accept", conn.recv(10)))
-123 37 conn.close()
-f 111 124 34 accepting
-127 40 def datagram():
-132 41 note(("recvfrom", u.recvfrom(10)[0]))
-f 128 138 40 datagram
-141 44 def working():
-146 45 note(("work", garbage(5000)))
-f 142 151 44 working
-154 76 def one(conn):
-170 77 with conn, conn.makefile("rb") as f:
-186 78 line = f.readline()
-189 79 conn.sendall(line[::-1])
-l 185 194
-195 77 with conn, conn.makefile("rb") as f:
-l 195 211
-l 184 212
-l 213 217
-l 178 218
-l 219 235
-l 177 236
-l 237 241
-f 155 242 76 one
-245 82 def serve(n):
-254 83 ts = []
-264 84 for _ in range(n):
-287 85 conn, _ = srv.accept()
-296 86 t = threading.Thread(target=one, args=(conn,))
-302 87 t.start()
-303 88 ts.append(t)
-313 84 for _ in range(n):
-315 85 conn, _ = srv.accept()
-324 86 t = threading.Thread(target=one, args=(conn,))
-330 87 t.start()
-331 88 ts.append(t)
-338 89 for t in ts:
-341 90 t.join()
-f 246 344 82 serve
-347 93 def client(i):
-364 94 with socket.create_connection(srv.getsockname()) as c:
-374 95 c.sendall(("client %d\n" % i).encode())
-378 96 got = b""
-379 97 while True:
-380 98 more = c.recv(100)
-381 99 if not more:
-382 100 break
-384 101 got += more
-386 102 garbage(1000)
-387 103 note(got)
-l 370 388
-f 348 389 93 client
-392 3 import gc
-420 0 
-423 4 import socket
-425 17 a, b = socket.socketpair()
-432 18 srv = socket.create_server(("127.0.0.1", 0))
-439 19 u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-446 20 u.bind(("127.0.0.1", 0))
-449 21 out = []
-451 22 lock = threading.Lock()
-457 48 threads = [threading.Thread(target=reading), threading.Thread(target=accepting), threading.Thread(target=datagram)]
-476 49 for t in threads:
-482 50 t.start()
-485 51 time.sleep(0.05)
-486 52 start = time.monotonic()
-487 53 work = [threading.Thread(target=working) for _ in range(2)]
-503 54 for t in work:
-509 55 t.start()
-512 56 for t in work:
-518 57 t.join()
-521 58 for _ in range(3):
-526 59 gc.collect()
-529 60 print(out, time.monotonic() - start < 10)
-532 61 b.sendall(b"one")
-535 62 c = socket.create_connection(srv.getsockname())
-543 63 c.sendall(b"two")
-546 64 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-554 65 s.sendto(b"three", u.getsockname())
-558 66 for t in threads:
-564 67 t.join()
-568 68 print(sorted(out, key=str))
-573 69 for x in (a, b, srv, u, c, s):
-588 70 x.close()
-594 73 srv = socket.create_server(("127.0.0.1", 0), backlog=50)
-602 106 out.clear()
-604 107 t = threading.Thread(target=serve, args=(20,))
-611 108 t.start()
-612 109 ts = [threading.Thread(target=client, args=(i,)) for i in range(20)]
-631 110 for x in ts:
-641 111 x.start()
-646 112 for x in ts:
-656 113 x.join()
-659 114 t.join()
-660 115 srv.close()
-662 116 print(sorted(out))
-f 393 668 1 <module>
-672 3 import gc
+36 10 total = 0
+40 11 for i in range(n):
+55 12 x = [i, [i], {"a": i}]
+60 13 total += len(x)
+68 12 x = [i, [i], {"a": i}]
+73 13 total += len(x)
+77 14 return total
+f 32 78 9 garbage
+81 25 def note(x):
+87 26 with lock:
+91 27 out.append(x)
+l 90 93
+95 26 with lock:
+f 82 96 25 note
+99 30 def reading():
+104 31 note(("recv", a.recv(10)))
+f 100 109 30 reading
+112 34 def accepting():
+117 35 conn, _ = srv.accept()
+120 36 note(("accept", conn.recv(10)))
+125 37 conn.close()
+f 113 126 34 accepting
+129 40 def datagram():
+134 41 note(("recvfrom", u.recvfrom(10)[0]))
+f 130 140 40 datagram
+143 44 def working():
+148 45 note(("work", garbage(5000)))
+f 144 153 44 working
+156 76 def one(conn):
+173 77 with conn, conn.makefile("rb") as f:
+189 78 line = f.readline()
+192 79 conn.sendall(line[::-1])
+l 188 197
+198 77 with conn, conn.makefile("rb") as f:
+l 198 214
+l 187 215
+l 216 220
+l 181 221
+l 222 238
+l 180 239
+l 240 244
+f 157 245 76 one
+248 82 def serve(n):
+258 83 ts = []
+268 84 for _ in range(n):
+291 85 conn, _ = srv.accept()
+300 86 t = threading.Thread(target=one, args=(conn,))
+306 87 t.start()
+307 88 ts.append(t)
+317 84 for _ in range(n):
+319 85 conn, _ = srv.accept()
+328 86 t = threading.Thread(target=one, args=(conn,))
+334 87 t.start()
+335 88 ts.append(t)
+342 89 for t in ts:
+345 90 t.join()
+f 249 348 82 serve
+351 93 def client(i):
+368 94 with socket.create_connection(srv.getsockname()) as c:
+378 95 c.sendall(("client %d\n" % i).encode())
+382 96 got = b""
+383 97 while True:
+384 98 more = c.recv(100)
+385 99 if not more:
+386 100 break
+388 101 got += more
+390 102 garbage(1000)
+391 103 note(got)
+l 374 392
+f 352 393 93 client
+396 3 import gc
+425 0 
+428 4 import socket
+430 17 a, b = socket.socketpair()
+437 18 srv = socket.create_server(("127.0.0.1", 0))
+444 19 u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+451 20 u.bind(("127.0.0.1", 0))
+454 21 out = []
+456 22 lock = threading.Lock()
+462 48 threads = [threading.Thread(target=reading), threading.Thread(target=accepting), threading.Thread(target=datagram)]
+481 49 for t in threads:
+487 50 t.start()
+490 51 time.sleep(0.05)
+491 52 start = time.monotonic()
+492 53 work = [threading.Thread(target=working) for _ in range(2)]
+508 54 for t in work:
+514 55 t.start()
+517 56 for t in work:
+523 57 t.join()
+526 58 for _ in range(3):
+531 59 gc.collect()
+534 60 print(out, time.monotonic() - start < 10)
+537 61 b.sendall(b"one")
+540 62 c = socket.create_connection(srv.getsockname())
+548 63 c.sendall(b"two")
+551 64 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+559 65 s.sendto(b"three", u.getsockname())
+563 66 for t in threads:
+569 67 t.join()
+573 68 print(sorted(out, key=str))
+578 69 for x in (a, b, srv, u, c, s):
+593 70 x.close()
+599 73 srv = socket.create_server(("127.0.0.1", 0), backlog=50)
+607 106 out.clear()
+609 107 t = threading.Thread(target=serve, args=(20,))
+616 108 t.start()
+617 109 ts = [threading.Thread(target=client, args=(i,)) for i in range(20)]
+636 110 for x in ts:
+646 111 x.start()
+651 112 for x in ts:
+661 113 x.join()
+664 114 t.join()
+665 115 srv.close()
+667 116 print(sorted(out))
+f 397 673 1 <module>
+677 3 import gc

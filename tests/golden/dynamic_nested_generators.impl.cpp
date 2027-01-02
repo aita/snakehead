@@ -1598,9 +1598,10 @@ Generator<Any, Any, Any>* gen_closure_3::operator()()
 list<str> mixed()
 {
     SNK_DEF("mixed", 59, list<str>);
-    SNK_ROOTS((fn<Generator<Any, Any, Any>*()>) gen, (list<str>) comp, (Any) x,
-            (Generator<Any, Any, Any>*) generator_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((fn<Generator<Any, Any, Any>*()>) gen, (list<str>) comp, (Any) x,
+                    (Generator<Any, Any, Any>*) generator_1);
     fn<Generator<Any, Any, Any>*()> gen = fn<Generator<Any, Any, Any>*()>::anew(gen_closure_3{});
             SNK_KEEP(gen); SNK_GC();
 
@@ -1638,6 +1639,7 @@ list<Any> sent()
 {
     SNK_DEF("sent", 68, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_close_1{"close"};
             SNK_ROOTS((fn<Generator<Any, Any, Any>*(Any)>) gen, (Generator<Any, Any, Any>*) g,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) out_);
@@ -1663,6 +1665,7 @@ Iterator<Int>* gen_closure_5::operator()(Int n)
 {
     SNK_DEF("gen", 83, Iterator<Int>*);
 
+    const py::call_level level_;
     // L83: def gen(n):
     //          try:
     //              for i in range(n):
@@ -1679,6 +1682,7 @@ Any closed(list<Int> log)
 {
     SNK_DEF("closed", 82, Any);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, gen_closure_5>> gen_frame;
     static constinit const py::dyn::Site site_close_1{"close"};
     Any g = py::dyn::unbound();
@@ -1718,6 +1722,7 @@ Any thrown()
 {
     SNK_DEF("thrown", 97, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_throw_2{"throw"};
     Any g = py::dyn::unbound();
@@ -1759,6 +1764,7 @@ Any result()
 {
     SNK_DEF("result", 108, Any);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Generator<Any, Any, Any>*(Int)>, outer_closure_8>> outer_frame;
             SNK_ROOTS(
                     (

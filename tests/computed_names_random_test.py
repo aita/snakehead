@@ -6,7 +6,7 @@
 setattr(), getattr() and hasattr() with a computed name, vars(o) and o.__dict__, of objects that come in many ways: made there, a
 parameter with or without a hint, `self`, an item of a list of one class or of several, a field, what a function gives, an
 object of a dataclass. The compiler takes the attributes of the classes that such an object may be of for ones that may hold anything,
-and those of every other class for what the program's text shows (Flow.of_any_name, Dynamic.know_names): a class left out by mistake
+and those of every other class for what the program's text shows (docs/design/flow-types.md, 22): a class left out by mistake
 gives another text here, or a TypeError. The names are fields, of one class or of several, methods and new ones. The register VM runs each; with --cpp the
 C++ path too.
 """
@@ -98,15 +98,13 @@ def program(seed: int) -> str:
         n = r.choice([*FIELDS, *METHODS, "fresh"])
         what = r.choice(["set", "set", "set", "get", "has", "vars", "dict_set", "update"])
         value = r.choice([*ANY, "Stored()", *(["lambda x=1: ('stored', x)"] * 4 if n in METHODS else [])])
-        # (a method's name in the object's own dict is not looked at by a call yet)
-        d = r.choice([*FIELDS, "fresh"])
         body = {
             "set": [f"    setattr(o, {computed(r, n)}, {value})"],
             "get": [f"    v = getattr(o, {computed(r, n)}, 'nothing')", "    print(tries(v) if callable(v) else v)"],
             "has": [f"    print(hasattr(o, {computed(r, n)}))"],
             "vars": ["    print(sorted(vars(o)))"],
-            "dict_set": [f"    o.__dict__[{computed(r, d)}] = {r.choice(ANY)}"],
-            "update": [f"    vars(o).update({{{computed(r, d)}: {r.choice(ANY)}}})"],
+            "dict_set": [f"    o.__dict__[{computed(r, n)}] = {value}"],
+            "update": [f"    vars(o).update({{{computed(r, n)}: {value}}})"],
         }[what]
         hint = f": {c}" if r.random() < 0.3 else ""
         out += [f"def by_name{i}(o{hint}):", *body, "", ""]

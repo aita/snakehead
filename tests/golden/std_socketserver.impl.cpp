@@ -74,6 +74,7 @@ SNK_SMALL void Quiet::handle_error(Any request, Any client_address)
 {
     SNK_DEF("handle_error", 30, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_errors_1{"errors"};
     static constinit const py::dyn::Site site_errors_2{"errors"};
             SNK_ROOTS(this, request, client_address, (Any) aug_item31_8);
@@ -90,6 +91,7 @@ SNK_SMALL bool Quiet::verify_request(Any request, Any client_address)
 {
     SNK_DEF("verify_request", 33, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_errors_1{"errors"};
             SNK_ROOTS(this, request, client_address, (Any) tmp_1);
     // L34: return self.errors < 2
@@ -103,6 +105,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
     static constinit const py::dyn::Site site_server_address_1{"server_address"};

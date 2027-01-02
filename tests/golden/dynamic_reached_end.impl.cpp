@@ -53,6 +53,7 @@ str Node::repr_()
 {
     SNK_DEF("__repr__", 25, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L25: class Node:
@@ -165,6 +166,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Reader> reader_obj;
     py::stack<Reader> reader_obj_1;
             SNK_ROOTS((py::stack<Reader>) reader_obj, (py::stack<Reader>) reader_obj_1,

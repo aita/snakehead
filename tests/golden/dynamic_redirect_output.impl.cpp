@@ -41,6 +41,7 @@ Any capture(Any fn, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("capture", 35, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(fn, _dyn_a, a);
     Any r = py::dyn::unbound();
             SNK_ROOTS(fn, _dyn_a, a, r, (::snk::io::StringIO*) out_,
@@ -67,8 +68,9 @@ Any capture(Any fn, tuple_of<Any> _dyn_a)
 // L39: def add(x, y):
 Any add(Any x, Any y)
 {
-    SNK_DEF("add", 39, Any);  SNK_ROOTS(x, y);
+    SNK_DEF("add", 39, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, y);
     py::print_in_turn("adding", x, y);  SNK_CHECK_GC(39);
     // L39: return x + y
     Any tmp_1 = py::dyn::add(x, y);  SNK_CHECK(39);
@@ -80,6 +82,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_getvalue_2{"getvalue"};

@@ -14,7 +14,7 @@ import struct
 ...
 ```
 
-`snakehead build game.py` then does what `snakehead build --int=native --gc mini game.py` does, and one file carries how it is meant to
+`snakehead build game.py` then does what `snakehead build --config 'build.int="native"' --config 'build.gc="mini"' game.py` does, and one file carries how it is meant to
 be compiled.
 
 ## 1. How it is written
@@ -55,7 +55,7 @@ be compiled.
 
 ## 3. Which one wins
 
-The command line, then the comment, then the project file (`build(...)`), then the default. So `--int big` tries a
+The command line, then the comment, then the project file, then the default. So `int = "big"` tries a
 file another way with no edit. For `dynamic`, which only adds modules, all three add up; the opposite is not written, as
 today.
 

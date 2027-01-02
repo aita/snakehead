@@ -77,6 +77,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((std::tuple<Int, str, bytes>) pair_1, (Any) held33,
                     (std::tuple<Int, str, bytes>) pair_2, (Any) held33_2,

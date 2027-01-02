@@ -1,35 +1,41 @@
 snakehead-sourcemap 1
 file dynamic_union_fields.cppm dynamic_union_fields.py
-30 9 class Num:
-48 14 class Neg:
+56 9 class Num:
+83 14 class Neg:
 file dynamic_union_fields.impl.cpp dynamic_union_fields.py
-44 23 def look(x):
-92 24 print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
-106 25 print(type(x.of).__name__, len(x.more), x.more == x.more, x.pair == x.pair)
-127 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
-151 26 print(
-152 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
-157 29 print(isinstance(x.of, Num), isinstance(x.of, Neg), x.mixed is None)
-168 30 x.more[0].value += 10
-181 31 x.pair[0].value += 5
-195 32 if x.of is not None:
-199 33 x.of.value = 99
-211 34 for m in x.more:
-215 35 print(m)
-219 36 print({x.plain: 1}[(1, 2)])
-f 45 232 23 look
-235 39 def put(x, v):
-243 40 x.of = v
-247 41 x.mixed = v
-252 42 print(x.of is v, x.mixed is v, x)
-f 236 259 39 put
-262 45 n = Num(1)
-268 46 g = Neg(n, (n, Num(2)), (n, 7), (1, 2), (n,), n)
-276 47 look(g)
-277 48 print(n, g)
-279 49 a = g
-280 50 look(a)
-281 51 put(g, None)
-282 52 put(g, Num(5))
-f 263 284 1 <module>
-288 45 n = Num(1)
+g 36
+g 42
+g 48
+g 67
+g 90
+g 96
+107 23 def look(x):
+127 24 print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
+150 25 print(type(x.of).__name__, len(x.more), x.more == x.more, x.pair == x.pair)
+161 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
+181 26 print(
+182 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
+186 29 print(isinstance(x.of, Num), isinstance(x.of, Neg), x.mixed is None)
+188 30 x.more[0].value += 10
+211 31 x.pair[0].value += 5
+212 32 if x.of is not None:
+213 33 x.of.value = 99
+229 34 for m in x.more:
+233 35 print(m)
+242 36 print({x.plain: 1}[(1, 2)])
+f 108 245 23 look
+248 39 def put(x, v):
+257 40 x.of = v
+258 41 x.mixed = v
+260 42 print(x.of is v, x.mixed is v, x)
+f 249 267 39 put
+270 45 n = Num(1)
+275 46 g = Neg(n, (n, Num(2)), (n, 7), (1, 2), (n,), n)
+287 47 look(g)
+289 48 print(n, g)
+293 49 a = g
+294 50 look(a)
+296 51 put(g, None)
+299 52 put(g, Num(5))
+f 271 302 1 <module>
+306 45 n = Num(1)

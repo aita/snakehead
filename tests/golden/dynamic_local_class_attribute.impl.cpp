@@ -29,6 +29,7 @@ void written()
 {
     SNK_DEF("written", 6, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS((Any) doc_of_1, (Any) tmp_3, (Any) held15, (Any) held15_2);
     // L11: if not Said.__doc__ == "said":
@@ -105,8 +106,9 @@ void written()
 // dynamic_local_class_attribute.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) module_1);
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(3);
     dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name =
             py::stored_global<Any>(py::dyn::unbound());

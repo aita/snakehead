@@ -1,0 +1,643 @@
+snakehead-sourcemap 1
+file _dyn_attributes.cppm ../../stdlib/_dyn_attributes.py
+31 20 def put(obj, name, value):
+35 22 __put__(obj, name, value)
+file _dyn_attributes.impl.cpp ../../stdlib/_dyn_attributes.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 13 def about(cls: Any, /) -> Any:
+37 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+42 24 class _Nothing:
+66 31 class DictBase:
+162 124 class defaultdict(DictBase):
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+36 34 def __init__(self):
+41 35 self._snk_d = {}
+47 37 def _snk_held(self):
+52 38 return self._snk_d
+57 40 def __len__(self):
+71 41 return len(self._snk_d)
+80 43 def __iter__(self):
+85 44 return iter(self._snk_d)
+94 46 def __reversed__(self):
+99 47 return reversed(self._snk_d)
+108 49 def __contains__(self, key):
+122 50 return key in self._snk_d
+131 52 def __getitem__(self, key):
+136 53 value = self._snk_d.get(key, _nothing)
+144 54 return value if value is not _nothing else getattr(self, "__missing__")(key)
+159 56 def __missing__(self, key) -> object:   # (a subclass may give any value)
+164 57 raise KeyError(key)
+168 59 def __setitem__(self, key, value):
+173 60 self._snk_d[key] = value
+180 62 def __delitem__(self, key):
+185 63 del self._snk_d[key]
+192 65 def __eq__(self, other):
+197 66 if isinstance(other, DictBase):
+199 67 return self._snk_d == other._snk_held()
+210 68 if isinstance(other, dict):
+219 69 return self._snk_d == other
+226 70 return NotImplemented
+231 72 def keys(self):
+237 73 return self._snk_d.keys()
+246 75 def values(self):
+252 76 return self._snk_d.values()
+261 78 def items(self):
+267 79 return self._snk_d.items()
+276 81 def get(self, key, default=None):
+282 82 return self._snk_d.get(key, default)
+291 84 def setdefault(self, key, default=None):
+297 85 return self._snk_d.setdefault(key, default)
+306 87 def pop(self, key, *default):
+318 88 if default:
+321 89 return self._snk_d.pop(key, default[0])
+332 90 return self._snk_d.pop(key)
+340 92 def popitem(self):
+346 93 return self._snk_d.popitem()
+355 95 def clear(self):
+361 96 self._snk_d.clear()
+369 98 def update(self, /, *args, **kwds):
+377 99 self._snk_merge(self._snk_d, "update", args, kwds)
+384 101 def _snk_merge(self, d, what, args, kwds):
+388 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+394 103 if len(args) > 1:
+397 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+407 105 for other in args:
+410 106 _fill(d, other)
+416 107 for key in kwds:
+420 108 d[key] = kwds[key]
+423 107 for key in kwds:
+427 134 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+432 135 if default_factory is not None and not callable(default_factory):
+442 136 raise TypeError("first argument must be callable or None")
+448 137 self._snk_d = {}
+451 138 self.default_factory = default_factory
+453 139 self._snk_in_repr = False
+455 140 if iterable is not None:
+457 141 _fill(self._snk_d, iterable)
+465 142 for key in kwds:
+469 143 self._snk_d[key] = kwds[key]
+474 142 for key in kwds:
+478 145 def __getitem__(self, key):
+483 146 value = self._snk_d.get(key, _nothing)
+491 147 return value if value is not _nothing else getattr(self, "__missing__")(key)
+506 149 def __missing__(self, key):
+513 150 if self.default_factory is None:
+515 151 raise KeyError(key)
+518 153 return self._snk_d.setdefault(key, self.default_factory())
+530 155 def update(self, other=None, /, **kwds):
+536 156 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+544 158 def __repr__(self):
+554 159 if self._snk_in_repr:   # it holds itself
+557 160 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+562 161 self._snk_in_repr = True
+563 162 try:
+565 163 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 564 574
+575 165 self._snk_in_repr = False
+l 575 576
+577 162 try:
+582 167 def copy(self):
+587 169 return _new(type(self), self.default_factory, self)
+596 171 def __copy__(self):
+602 172 return self.copy()
+610 174 def __or__(self, other):
+616 175 if not isinstance(other, dict):
+628 176 return NotImplemented
+632 177 new = self.copy()
+638 178 _fill(new._snk_d, other)
+640 179 return new
+644 181 def __ror__(self, other):
+650 182 if not isinstance(other, dict):
+663 183 return NotImplemented
+666 184 new = _new(type(self), self.default_factory, other)
+671 185 new._snk_d.update(self._snk_d)
+679 186 return new
+683 188 def __ior__(self, other):
+688 189 _fill(self._snk_d, other)
+693 190 return self
+703 111 def _fill(d, other):
+710 113 if isinstance(other, DictBase):
+712 114 d.update(other._snk_held())
+720 116 d.update(other)
+725 119 def _new(cls, *args):
+731 121 return cls(*args)
+743 0 
+749 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+751 826 def update(self, other=(), /, **kwds):
+757 0 
+g 853
+g 856
+g 859
+g 862
+g 865
+g 868
+g 871
+g 874
+g 877
+g 880
+g 883
+g 886
+g 889
+g 892
+g 895
+g 900
+g 905
+g 909
+g 912
+g 915
+g 920
+g 948
+g 954
+g 957
+g 960
+g 965
+g 968
+g 971
+g 974
+g 977
+g 980
+file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
+39 41 class ObjectDict(DictBase):
+file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
+30 42 def __init__(self, of):
+32 43 self._snk_of = of
+33 44 self._snk_d = _no_items
+40 46 def _snk_held(self):
+45 47 known = _known_vars(self._snk_of)
+51 48 if known is not None:
+52 49 return known
+54 50 d = vars(self._snk_of)   # (a TypeError where the order of the attributes is not known)
+55 51 if not _own_names(d):
+56 52 _note_ordered(self._snk_of)
+57 53 return d
+66 55 held = (
+67 57 if isinstance(self._snk_of, dict)
+68 55 held = (
+69 57 if isinstance(self._snk_of, dict)
+76 55 held = (
+77 59 if isinstance(self._snk_of, list)
+81 62 return {
+85 63 name.removeprefix("_snk_cached_"): d[name] for name in d if name != held
+86 62 return {
+87 63 name.removeprefix("_snk_cached_"): d[name] for name in d if name != held
+91 62 return {
+92 63 name.removeprefix("_snk_cached_"): d[name] for name in d if name != held
+96 62 return {
+102 66 def _snk_named(self):
+107 68 return attributes_to_sort(self._snk_of)
+112 70 def __len__(self):
+117 71 return len(self._snk_named())
+123 73 def __iter__(self):
+128 74 return iter(self._snk_held())
+134 76 def __reversed__(self):
+139 77 return reversed(self._snk_held())
+145 79 def __contains__(self, key):
+150 80 return key in self._snk_named()
+156 82 def __eq__(self, other):
+163 83 if isinstance(other, ObjectDict):
+165 84 return self._snk_named() == other._snk_named()
+174 85 if type(other) is dict:
+179 86 return self._snk_named() == other
+186 87 return self._snk_held() == (
+189 88 other._snk_held() if isinstance(other, DictBase) else other
+199 87 return self._snk_held() == (
+204 91 def keys(self):
+211 92 return self._snk_held().keys()
+219 94 def values(self):
+226 95 return self._snk_held().values()
+234 97 def items(self):
+241 98 return self._snk_held().items()
+249 100 def get(self, key, default=None):
+256 101 return self._snk_named().get(key, default)
+264 103 def __setitem__(self, key, value):
+270 105 if isinstance(key, str) and hasattr(type(self._snk_of), "_snk_descr_" + key):
+278 106 key = "_snk_cached_" + key
+282 107 setattr(self._snk_of, key, value)
+286 109 def __delitem__(self, key):
+292 110 if key not in self._snk_named():
+296 111 raise KeyError(key)
+302 112 raise TypeError(
+310 116 def __getitem__(self, key):
+315 117 return self._snk_named()[key]
+321 119 def __repr__(self):
+327 120 return repr(self._snk_held())
+333 122 def __or__(self, other):
+342 123 return self._snk_held() | (
+345 124 other._snk_held() if isinstance(other, DictBase) else other
+355 123 return self._snk_held() | (
+360 127 def __ror__(self, other):
+365 128 return other | self._snk_held()
+371 130 def __ior__(self, other):
+375 131 self.update(other)
+377 132 return self
+382 134 def copy(self):
+387 135 return self._snk_held()
+392 137 def setdefault(self, key, default=None):
+396 138 d = self._snk_named()
+401 139 if key not in d:
+403 140 self[key] = default
+404 141 return default
+408 142 return d[key]
+413 144 def pop(self, key, *default):
+418 145 d = self._snk_named()
+424 146 if key not in d:
+428 147 if default:
+431 148 return default[0]
+435 149 raise KeyError(key)
+438 150 del self[key]
+440 151 return d[key]
+445 153 def popitem(self):
+450 154 d = self._snk_held()
+456 155 key, value = d.popitem()
+464 156 del self[key]
+465 157 return key, value
+469 159 def clear(self):
+473 160 for key in self._snk_named():
+481 161 del self[key]
+483 160 for key in self._snk_named():
+487 163 def update(self, /, *args, **kwds):
+494 164 if len(args) == 1 and not kwds and type(args[0]) is dict and _set_vars(self._snk_of, args[0]):
+543 165 return
+545 166 d = {}
+546 167 self._snk_merge(d, "update", args, kwds)
+550 168 for key in d:
+554 169 self[key] = d[key]
+557 168 for key in d:
+565 16 def _has_vars(of: Any, /) -> bool: ...
+571 18 def _note_vars(of: Any, /) -> None: ...
+577 23 def _known_vars(of: Any, /) -> Any: ...
+587 25 def _note_ordered(of: Any, /) -> None: ...
+593 30 def _set_vars(of: Any, d: Any, /) -> bool: ...
+603 35 def _own_names(d: Any, /) -> bool: ...
+613 172 def attributes_to_sort(of):
+618 173 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
+621 174 d = _vars_in_any_order(of)
+624 175 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
+638 178 def object_dict(of):
+642 179 if _has_vars(of):
+646 180 return ObjectDict(of)
+651 181 if isinstance(of, type):
+656 182 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+659 183 own = attributes(of)
+660 184 if own is not None:  # (a function's)
+661 185 return own
+663 186 _vars_in_any_order(of)  # (or its TypeError)
+667 187 if hasattr(type(of), "__slots__"):
+674 188 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+682 189 _note_vars(of)
+684 190 return ObjectDict(of)
+689 9 from _dyn_class_parts import attributes
+693 10 from _dyn_collections import DictBase
+694 0 
+697 38 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
+703 9 from _dyn_class_parts import attributes
+g 764
+765 9 from _dyn_class_parts import attributes
+g 767
+768 9 from _dyn_class_parts import attributes
+g 770
+771 9 from _dyn_class_parts import attributes
+g 773
+774 9 from _dyn_class_parts import attributes
+g 776
+777 9 from _dyn_class_parts import attributes
+g 779
+780 9 from _dyn_class_parts import attributes
+g 782
+783 9 from _dyn_class_parts import attributes
+g 785
+786 9 from _dyn_class_parts import attributes
+g 788
+789 9 from _dyn_class_parts import attributes
+g 791
+792 9 from _dyn_class_parts import attributes
+g 794
+795 9 from _dyn_class_parts import attributes
+g 797
+798 9 from _dyn_class_parts import attributes
+g 801
+802 9 from _dyn_class_parts import attributes
+g 804
+805 9 from _dyn_class_parts import attributes
+g 807
+808 9 from _dyn_class_parts import attributes
+g 810
+811 9 from _dyn_class_parts import attributes
+g 813
+814 9 from _dyn_class_parts import attributes
+g 816
+817 9 from _dyn_class_parts import attributes
+g 819
+820 9 from _dyn_class_parts import attributes
+g 822
+823 9 from _dyn_class_parts import attributes
+g 825
+826 9 from _dyn_class_parts import attributes
+g 830
+831 9 from _dyn_class_parts import attributes
+g 834
+835 9 from _dyn_class_parts import attributes
+g 837
+838 9 from _dyn_class_parts import attributes
+g 840
+841 9 from _dyn_class_parts import attributes
+file _dyn_classes.cppm ../../stdlib/_dyn_classes.py
+45 14 class Facts:
+88 137 class StaticMethod:
+117 148 class ClassMethod:
+144 156 class Slot:
+177 166 class ObjectMethod:
+207 189 class ClassDict:
+file _dyn_classes.impl.cpp ../../stdlib/_dyn_classes.py
+38 15 def __init__(self, bases, names, line, attributes):
+40 16 self.bases = bases
+41 17 self.names = (
+42 20 self.line = line
+43 21 self.attributes = attributes  # what its methods store in self
+47 138 def __init__(self, func):
+49 139 self.__func__ = func
+53 141 def __call__(self, *args, **kwds):
+65 142 return self.__func__(*args, **kwds)
+72 144 def __repr__(self):
+78 145 return f"<staticmethod({self.__func__!r})>"
+84 149 def __init__(self, func):
+86 150 self.__func__ = func
+90 152 def __repr__(self):
+96 153 return f"<classmethod({self.__func__!r})>"
+102 159 def __init__(self, text):
+104 160 self._snk_text = text
+108 162 def __repr__(self):
+113 163 return self._snk_text
+118 169 def __init__(self, name):
+120 170 self.__name__ = name
+124 172 def __call__(self, *args, **kwds):
+134 174 f"object.__dict__[{self.__name__!r}] called is not supported by Snakehead yet"
+136 173 raise TypeError(
+137 174 f"object.__dict__[{self.__name__!r}] called is not supported by Snakehead yet"
+141 177 def __repr__(self):
+146 178 if self.__name__ in ("__init__", "__repr__", "__hash__", "__str__", "__eq__"):
+222 179 return f"<slot wrapper {self.__name__!r} of 'object' objects>"
+226 180 return f"<method {self.__name__!r} of 'object' objects>"
+231 192 def __init__(self, cls):
+256 193 self._snk_cls = cls
+258 194 self._snk_names = facts[cls].names
+265 196 def __getitem__(self, name):
+274 197 kind = self._snk_names.get(name) if isinstance(name, str) else None
+288 198 if kind is None:
+290 199 raise KeyError(name)
+292 200 cls = self._snk_cls
+295 201 if kind == "none":
+297 202 return None
+301 203 if kind.startswith("="):  # (the docstring)
+306 204 return kind[1:]
+311 205 if kind == "static":
+314 206 return StaticMethod(getattr(cls, name))
+319 207 if kind == "class":
+322 208 return ClassMethod(getattr(cls, name))
+327 209 if kind == "property":
+329 210 return Slot("<property object>")
+333 211 if kind == "slot":
+336 212 return Slot(f"<attribute {name!r} of {cls.__name__!r} objects>")
+347 213 if name == "__firstlineno__":
+350 214 return facts[cls].line
+357 215 if name == "__static_attributes__":
+360 216 return facts[cls].attributes
+367 217 if name == "__annotate_func__":
+370 218 return annotate
+g 376
+377 218 return annotate
+384 219 if kind == "facts":
+389 221 f"{name} of a class's __dict__ is not supported by Snakehead yet"
+390 220 raise TypeError(
+391 221 f"{name} of a class's __dict__ is not supported by Snakehead yet"
+395 223 return getattr(cls, name)
+400 225 def get(self, name, default=None):
+414 226 return self[name] if name in self else default
+426 228 def __contains__(self, name):
+438 229 return name in self._snk_names
+443 231 def __iter__(self):
+448 232 return iter(list(self._snk_names))
+454 234 def __len__(self):
+466 235 return len(self._snk_names)
+471 237 def keys(self):
+477 238 return self._snk_names.keys()
+484 240 def values(self):
+488 241 return [self[name] for name in self._snk_names]
+502 243 def items(self):
+506 244 return [(name, self[name]) for name in self._snk_names]
+520 246 def copy(self):
+527 247 return dict(self.items())
+536 249 def __repr__(self):
+544 250 return f"mappingproxy({self.copy()!r})"
+552 252 def __setitem__(self, name, value):
+557 253 raise TypeError("'mappingproxy' object does not support item assignment")
+562 255 def __delitem__(self, name):
+567 256 raise TypeError("'mappingproxy' object does not support item deletion")
+572 33 def noted(cls, bases, names, line, attributes):
+580 34 if cls not in facts:
+582 35 order.append(cls)
+584 36 facts[cls] = Facts(bases, names, line, attributes)
+590 39 def given(cls, name):
+599 41 if isinstance(cls, type) and cls in facts and isinstance(name, str):
+606 42 facts[cls].names.setdefault(name, "value")
+617 45 def refuse(what, cls):
+626 47 f"{what} of the class {cls.__name__} is not supported by Snakehead yet"
+633 46 raise TypeError(
+634 47 f"{what} of the class {cls.__name__} is not supported by Snakehead yet"
+639 51 def bases_of(cls):
+650 52 known = facts.get(cls)
+659 53 if known is not None:
+667 54 for base in known.bases:
+672 55 if isinstance(base, str):
+677 57 f"the bases of the class {cls.__name__} are not supported by Snakehead yet: {base} is no value here"
+683 56 raise TypeError(
+685 57 f"the bases of the class {cls.__name__} are not supported by Snakehead yet: {base} is no value here"
+691 59 return known.bases if known.bases else (object,)
+707 60 base, names = about(cls)
+717 62 if (
+718 64 and not issubclass(cls, BaseException)
+723 65 and cls.__name__ not in ("Enum", "Flag")
+740 67 refuse("the bases", cls)
+745 68 return () if base is None else (base,)
+749 98 def merged(lists):
+754 99 """C3: the first head that stands in no tail, again and again (a class statement without such an order is refused before)."""
+757 100 out = []
+758 101 lists = [l for l in lists if l]
+786 102 while lists:
+790 103 for l in lists:
+803 104 head = l[0]
+806 105 if not any(head in other[1:] for other in lists):
+l 809 822
+l 823 829
+831 106 break
+836 103 for l in lists:
+840 108 raise TypeError(
+846 111 out.append(head)
+847 112 lists = [rest for rest in [l[1:] if l[0] is head else l for l in lists] if rest]
+875 113 return out
+879 116 def order_of(cls):
+884 117 bases = bases_of(cls)
+889 118 return [cls] + merged([order_of(b) for b in bases] + [list(bases)])
+907 183 def annotate(format):
+914 184 raise TypeError(
+920 259 def names_in(cls):
+927 260 """The names that the class itself gives."""
+929 261 known = facts.get(cls)
+931 262 if known is not None:
+933 263 return list(known.names)
+939 264 names = about(cls)[1]
+941 265 if names is None:
+942 266 refuse("the names", cls)
+946 267 return names.split()
+951 270 def any_dict(x):
+959 271 if not isinstance(x, type):
+964 272 return object_dict(x)
+978 273 if x is object:
+991 274 return {
+993 281 for name in OBJECT.split()
+995 274 return {
+996 281 for name in OBJECT.split()
+997 274 return {
+998 276 if name == "__class__"
+999 274 return {
+1001 276 if name == "__class__"
+1006 279 if name == "__doc__"
+1014 274 return {
+1021 283 if x not in facts:
+1023 284 refuse("the __dict__", x)
+1026 285 return ClassDict(x)
+1031 288 def any_dir(x):
+1040 289 names = set()
+1050 290 of = x if isinstance(x, type) else type(x)
+1066 291 for cls in order_of(of):
+1072 292 if of is not x and cls in facts and "__dir__" in facts[cls].names:
+1084 293 return sorted(cls.__dir__(x))
+1093 294 names.update(names_in(cls))
+1103 295 if x is not of and of in facts and "__dict__" in names:
+1110 296 names.update(object_dict(x))
+1119 297 given = attributes(x)  # (a function's own)
+1120 298 if given is not None:
+1121 299 names.update(given)
+1124 300 return sorted(names)
+1129 10 from _dyn_class_parts import about, attributes
+1133 11 from _dyn_vars import object_dict
+1134 0 
+1138 25 OBJECT = (
+1143 29 facts = {}
+1145 30 order = []
+1150 10 from _dyn_class_parts import about, attributes
+g 1281
+1282 10 from _dyn_class_parts import about, attributes
+g 1305
+1306 10 from _dyn_class_parts import about, attributes
+g 1308
+1309 10 from _dyn_class_parts import about, attributes
+g 1313
+1314 10 from _dyn_class_parts import about, attributes
+g 1335
+1336 10 from _dyn_class_parts import about, attributes
+g 1338
+1339 10 from _dyn_class_parts import about, attributes
+g 1358
+1359 10 from _dyn_class_parts import about, attributes
+g 1361
+1362 10 from _dyn_class_parts import about, attributes
+g 1382
+1383 10 from _dyn_class_parts import about, attributes
+g 1385
+1386 10 from _dyn_class_parts import about, attributes
+g 1390
+1391 10 from _dyn_class_parts import about, attributes
+g 1421
+1422 10 from _dyn_class_parts import about, attributes
+g 1424
+1425 10 from _dyn_class_parts import about, attributes
+g 1427
+1428 10 from _dyn_class_parts import about, attributes
+g 1431
+1432 10 from _dyn_class_parts import about, attributes
+g 1434
+1435 10 from _dyn_class_parts import about, attributes
+g 1437
+1438 10 from _dyn_class_parts import about, attributes
+g 1440
+1441 10 from _dyn_class_parts import about, attributes
+g 1443
+1444 10 from _dyn_class_parts import about, attributes
+g 1446
+1447 10 from _dyn_class_parts import about, attributes
+g 1449
+1450 10 from _dyn_class_parts import about, attributes
+g 1452
+1453 10 from _dyn_class_parts import about, attributes
+g 1455
+1456 10 from _dyn_class_parts import about, attributes
+g 1458
+1459 10 from _dyn_class_parts import about, attributes
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 39 def getattr_(obj, name, /, *default):
+38 40 return getattr(obj, name, *default)
+46 152 def setattr_(obj, name, value, /):
+50 153 setattr(obj, name, value)
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+file dynamic_reach_operations.cppm dynamic_reach_operations.py
+37 8 class Keep:
+75 20 class Hit:
+file dynamic_reach_operations.impl.cpp dynamic_reach_operations.py
+36 9 def __init__(self, n):
+40 10 self.n = n
+41 11 self.xs = [n]
+f 37 42 9 __init__
+45 13 def total(self):
+90 14 t = 0
+91 15 for x in self.xs:
+94 16 t += x * self.n
+97 17 return t
+f 46 98 13 total
+101 23 def __init__(self):
+105 24 self.a = 1
+106 25 self.b = "s"
+f 102 107 23 __init__
+110 28 def key(a, b):
+112 29 return a + b
+116 32 def pairs(a, b):
+124 33 found = defaultdict(int)
+129 34 for i in range(4):
+132 35 found[a, b] += i
+139 36 found[b, i] -= 1
+148 37 return found
+f 117 149 32 pairs
+152 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+166 5 from collections import defaultdict
+167 0 
+170 17 return t
+181 21 kind = "hit"
+184 25 self.b = "s"
+197 40 h = Hit()
+199 41 setattr(h, key("", "a"), 2.5)
+203 42 print(h.a, h.b)
+206 43 object.__setattr__(h, "a", "text")
+208 44 print(h.a)
+209 45 object.__setattr__(h, key("", "b"), 7)
+211 46 print(h.b)
+212 47 SET = setattr
+216 48 SET(h, key("", "a"), [1])
+220 49 print(h.a, list(map(getattr, [h, h], ["a", "b"])))
+g 228
+229 49 print(h.a, list(map(getattr, [h, h], ["a", "b"])))
+242 50 print("a" in dir(h), sorted(n for n in vars(Hit) if n == "kind"), [n for n in dir(h) if not n.startswith("_")])
+l 249 261
+l 262 268
+290 51 print(pairs("x", 2)["x", 2], len(pairs("x", 2)))
+301 52 k = Keep(3)
+305 53 print(k.total())
+f 153 308 1 <module>
+312 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+g 387
+388 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+g 391
+392 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+g 410
+411 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):

@@ -216,9 +216,10 @@ list<std::variant<Int, str>> take(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<std::variant<Int, str>>) held13, (Any) iterable, (Any) islice_1, (Any) held13_2,
-            (Any) iterable_1, (Any) islice_2, (Any) held13_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((list<std::variant<Int, str>>) held13, (Any) iterable, (Any) islice_1,
+                    (Any) held13_2, (Any) iterable_1, (Any) islice_2, (Any) held13_3);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(2);
     // L13: print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1,
     //         2]), 2)))

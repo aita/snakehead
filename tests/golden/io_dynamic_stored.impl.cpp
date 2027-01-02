@@ -34,6 +34,7 @@ SNK_SMALL void Out::init_(Any s)
 {
     SNK_DEF("__init__", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS(this, s);
     // L10: self.write = s.append
@@ -42,7 +43,7 @@ SNK_SMALL void Out::init_(Any s)
     // L11: self.read = s.pop
     Any tmp_2 = py::dyn::getattr(site_pop_1, s);  SNK_CHECK(11);
     this->read = py::stored<Any>(this, tmp_2);
-    this->close = py::stored<Any>(this, py::box(Int(3)));  SNK_GC();
+    this->close = 3;
 }
 
 // L15: def write(p, text):
@@ -68,8 +69,9 @@ Int write(str p, str text)
 // L19: def put(o, n):
 SNK_SMALL void put(Out* o, str n)
 {
-    SNK_DEF("put", 19, void);  SNK_ROOTS(o, n);
+    SNK_DEF("put", 19, void);
 
+    const py::call_level level_;  SNK_ROOTS(o, n);
     py::dyn::run(py::dyn::Op(49), "setattr", {py::box(o), py::box(n), py::box(Int(1))});
             SNK_DROP(n); SNK_CHECK_GC(20);
 }
@@ -79,6 +81,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     static constinit const py::dyn::Site site_size_1{"size"};
     ::snk::io::snk_h_init();
@@ -86,7 +89,7 @@ void snk_h_top()
                     (str) d_1, (str) d_2, (Int) write_1, (str) p_2, (str) p_3,
                     (::snk::io::TextIOWrapper*) tmp_1, (str) _snk_then_close_read_1, (str) p_4,
                     (::snk::io::TextIOWrapper*) tmp_2, (Out*) o_1, (Out*) o_3, (Any) held30,
-                    (Out*) o_4, (Any) held30_2, (Any) held30_3);
+                    (Out*) o_4, (Any) held30_2, (Int) held30_3);
     ::snk::os::snk_h_init();  SNK_CHECK(4);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(5); SNK_KEEP(temporarydirectory_obj);
 
@@ -177,9 +180,9 @@ void snk_h_top()
         Any held30_2 = py::dyn::getattr(site_size_1, py::box(o_4));
                 SNK_KEEP(held30_2); SNK_DROP(o_4); SNK_CHECK_GC(30);
         Out* o_5 = io_dynamic_stored::o;
-        Any held30_3 = o_5->close;  SNK_KEEP(held30_3);
+        Int held30_3 = o_5->close;  SNK_KEEP(held30_3);
         py::print_in_turn(held30, held30_2, held30_3);
-                SNK_DROP(held30, held30_2, held30_3); SNK_CHECK_GC(30);
+                SNK_DROP(held30, held30_2); SNK_CHECK_GC(30);
     } SNK_END_WITH  SNK_PASS();
 }
 
@@ -227,7 +230,9 @@ SNK_CLASS_TABLES(Out, "Out", "__main__");
 static const py::dyn::Field snk_dyn_Out_fields_[] = {
     py::dyn::any_field("write", [](Object* o) -> Any* { return &static_cast<Out*>(o)->write; }),
     py::dyn::any_field("read", [](Object* o) -> Any* { return &static_cast<Out*>(o)->read; }),
-    py::dyn::any_field("close", [](Object* o) -> Any* { return &static_cast<Out*>(o)->close; }),
+    {"close", [](Object* o) -> Any { return py::box(static_cast<Out*>(o)->close); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Out*>(o)->close = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Out_params0_[] = {{"s", 0, false}};
 static const py::dyn::Method snk_dyn_Out_methods_[] = {

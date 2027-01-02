@@ -20,7 +20,8 @@ import snakehead;
 namespace snk::dynamic_iterator_any {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
+        py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -56,13 +57,13 @@ struct Up;
 struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Iterator<Int>* lines{};
+    Iterator<Any>* lines{};
 
     // L41: def __init__(self, lines: Iterator[Any]) -> None:
-    SNK_SMALL void init_(Iterator<Int>* lines);
+    SNK_SMALL void init_(Iterator<Any>* lines);
 
     // L44: def line(self) -> Any:
-    SNK_SMALL std::variant<Int, str> line();
+    SNK_SMALL Any line();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -84,14 +85,14 @@ struct Up : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any a{};
-inline Any b{};
+inline Any u{};
+inline Iterator<Int>* a{};
 inline Iterator<Int>* g{};
 inline Reader* r{};
-inline Any x{};
+inline Iterator<Int>* b{};
+inline Int x{};
 inline bool snk_h_set_x{};
 inline Iterator<str>* c{};
-inline Up* u{};
 inline list<Any> xs = list<Any>::of_object(nullptr);
 inline Any k{};
 
@@ -192,28 +193,1444 @@ struct Up_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
+}  // namespace snk::dynamic_iterator_any
+
+namespace snk::dynamic_iterator_any {
+
+// L23: iter([1])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_23_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_23_12_gen(Any _gen_iter);
+
+    // L23: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L24: iter([1, 2])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_24_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_24_12_gen(Any _gen_iter);
+
+    // L24: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L24: iter("ab")
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_24_33_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_24_33_gen(Any _gen_iter);
+
+    // L24: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L24: iter((1, "x"))
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_24_52_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_24_52_gen(Any _gen_iter);
+
+    // L24: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L26: a
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_26_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_26_12_gen(Any _gen_iter);
+
+    // L26: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L26: a
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_26_22_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_26_22_gen(Any _gen_iter);
+
+    // L26: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L29: reversed([1, 2])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_29_10_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_29_10_gen(Any _gen_iter);
+
+    // L29: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L30: iter({1: 2})
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_30_10_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_30_10_gen(Any _gen_iter);
+
+    // L30: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L31: map(str, [1])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_31_10_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_31_10_gen(Any _gen_iter);
+
+    // L31: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L32: zip([1], "a")
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_32_10_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_32_10_gen(Any _gen_iter);
+
+    // L32: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L55: g
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_55_11_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_55_11_gen(Any _gen_iter);
+
+    // L55: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L57: iter([1, 2])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_57_11_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_57_11_gen(Any _gen_iter);
+
+    // L57: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L60: b
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_60_19_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_60_19_gen(Any _gen_iter);
+
+    // L60: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L61: b
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_61_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_61_12_gen(Any _gen_iter);
+
+    // L61: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L63: iter([0][:0])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_63_10_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_63_10_gen(Any _gen_iter);
+
+    // L63: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L73: c
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_73_16_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_73_16_gen(Any _gen_iter);
+
+    // L73: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L73: c
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_73_40_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_73_40_gen(Any _gen_iter);
+
+    // L73: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L73: c
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_73_40_gen2 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_73_40_gen2(Any _gen_iter);
+
+    // L73: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L73: c
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_73_40_gen3 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_73_40_gen3(Any _gen_iter);
+
+    // L73: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L73: c
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_73_40_gen4 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_73_40_gen4(Any _gen_iter);
+
+    // L73: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L73: c
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_73_40_gen5 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_73_40_gen5(Any _gen_iter);
+
+    // L73: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L112: u
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_112_15_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_112_15_gen(Any _gen_iter);
+
+    // L112: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L112: u
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_112_28_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_112_28_gen(Any _gen_iter);
+
+    // L112: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L112: u
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_112_46_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_112_46_gen(Any _gen_iter);
+
+    // L112: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L113: iter([])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_113_21_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_113_21_gen(Any _gen_iter);
+
+    // L113: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L113: iter({1, 2})
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_113_36_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_113_36_gen(Any _gen_iter);
+
+    // L113: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L115: b
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_115_15_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_115_15_gen(Any _gen_iter);
+
+    // L115: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L117: b
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_117_13_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_117_13_gen(Any _gen_iter);
+
+    // L117: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L120: b
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_120_15_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_120_15_gen(Any _gen_iter);
+
+    // L120: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L122: x
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_122_11_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_122_11_gen(Any _gen_iter);
+
+    // L122: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L123: x
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_123_16_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_123_16_gen(Any _gen_iter);
+
+    // L123: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L125: k
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_125_16_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any snk_h_elt;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_125_16_gen(Any _gen_iter);
+
+    // L125: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::dynamic_iterator_any
+
+export namespace snk::dynamic_iterator_any {
+
 // L7: def total(it: Iterator[Any]) -> int:
-Int total(Iterator<Int>* it);
+Optional<Int> total(Iterator<Any>* it);
 
 // L14: def first(it: Iterator[Any]) -> Any:
-SNK_SMALL Any first(Any it);
+SNK_SMALL Any first(Iterator<Any>* it);
 
 // L36: def some(it: Iterator[Any] | None = None) -> int:
-Int some(Iterator<Int>* it = nullptr);
+SNK_SMALL Int some(Iterator<Any>* it = nullptr);
 
 // L68: def back(it: Iterator[Any]) -> Iterator[Any]:
-SNK_SMALL Iterator<str>* back(Iterator<str>* it);
+SNK_SMALL Iterator<Any>* back(Iterator<Any>* it);
 
 // L76: def first_or(it: Iterator[Any]) -> Any:
-Any first_or(Any it);
+Any first_or(Iterator<Any>* it);
 
 // L83: def two(it: Iterator[Any] | None) -> int:
-Int two(Any it);
+Int two(Iterator<Any>* it);
+
+// L23: iter([1])
+struct _genexpr_23_12_closure_0 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L24: iter([1, 2])
+struct _genexpr_24_12_closure_1 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L24: iter("ab")
+struct _genexpr_24_33_closure_2 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L24: iter((1, "x"))
+struct _genexpr_24_52_closure_3 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: a
+struct _genexpr_26_12_closure_4 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: a
+struct _genexpr_26_22_closure_5 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L29: reversed([1, 2])
+struct _genexpr_29_10_closure_6 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L30: iter({1: 2})
+struct _genexpr_30_10_closure_7 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // L31: str
-struct lambda_closure_0 {
+struct lambda_closure_8 {
     static constexpr bool made_anew = true;
     str operator()(Int snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L31: map(str, [1])
+struct _genexpr_31_10_closure_9 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L32: zip([1], "a")
+struct _genexpr_32_10_closure_10 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L55: g
+struct _genexpr_55_11_closure_11 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L57: iter([1, 2])
+struct _genexpr_57_11_closure_12 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L60: b
+struct _genexpr_60_19_closure_13 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L61: b
+struct _genexpr_61_12_closure_14 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L63: iter([0][:0])
+struct _genexpr_63_10_closure_15 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L73: c
+struct _genexpr_73_16_closure_16 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L73: c
+struct _genexpr_73_40_closure_17 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L73: c
+struct _genexpr_73_40_closure_18 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L73: c
+struct _genexpr_73_40_closure_19 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L73: c
+struct _genexpr_73_40_closure_20 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L73: c
+struct _genexpr_73_40_closure_21 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L112: u
+struct _genexpr_112_15_closure_22 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L112: u
+struct _genexpr_112_28_closure_23 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L112: u
+struct _genexpr_112_46_closure_24 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L113: iter([])
+struct _genexpr_113_21_closure_25 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L113: iter({1, 2})
+struct _genexpr_113_36_closure_26 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L115: b
+struct _genexpr_115_15_closure_27 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L117: b
+struct _genexpr_117_13_closure_28 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L120: b
+struct _genexpr_120_15_closure_29 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L122: x
+struct _genexpr_122_11_closure_30 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L123: x
+struct _genexpr_123_16_closure_31 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L125: k
+struct _genexpr_125_16_closure_32 {
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -221,13 +1638,13 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, u);
     py::trace(tracer, a);
-    py::trace(tracer, b);
     py::trace(tracer, g);
     py::trace(tracer, r);
+    py::trace(tracer, b);
     py::trace(tracer, x);
     py::trace(tracer, c);
-    py::trace(tracer, u);
     py::trace(tracer, xs);
     py::trace(tracer, k);
 }

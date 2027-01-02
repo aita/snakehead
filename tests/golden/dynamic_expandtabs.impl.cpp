@@ -30,6 +30,7 @@ Any expanded(Any s, Any size)
 {
     SNK_DEF("expanded", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_expandtabs_1{"expandtabs"};
     Any result = {};  SNK_ROOTS(result, (Any) tmp_2);
     SNK_TRY {

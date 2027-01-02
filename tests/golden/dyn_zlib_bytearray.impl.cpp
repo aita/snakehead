@@ -36,8 +36,9 @@ SNK_SMALL void Png::init_()
 // L32: def bad(x):
 void bad(Any x)
 {
-    SNK_DEF("bad", 32, void);  SNK_ROOTS(x, (bytes) tmp_2);
+    SNK_DEF("bad", 32, void);
 
+    const py::call_level level_;  SNK_ROOTS(x, (bytes) tmp_2);
     SNK_TRY {
         // L34: print(zlib.crc32(x))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes_like", {x});
@@ -55,12 +56,13 @@ void bad(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Png*) png_1, (std::tuple<Int, Int, Int, Int>) chunk_1,
-            (std::tuple<Int, Int, Int, Int>) chunk_2, (list<Any>) comp,
-            (py::shadow::ErasedWide) held, (Any) v, (py::shadow::ErasedWide) held_2, (Any) v_item_1,
-            (Any) v_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held_3,
-            (bytes) compress_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Png*) png_1, (std::tuple<Int, Int, Int, Int>) chunk_1,
+                    (std::tuple<Int, Int, Int, Int>) chunk_2, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Any) v, (py::shadow::ErasedWide) held_2,
+                    (Any) v_item_1, (Any) v_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (py::shadow::ErasedWide) held_3, (bytes) compress_1);
     ::snk::struct_::snk_h_init();
     ::snk::zlib::snk_h_init();
 

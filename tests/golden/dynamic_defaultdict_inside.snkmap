@@ -157,25 +157,25 @@ file dynamic_defaultdict_inside.impl.cpp dynamic_defaultdict_inside.py
 35 10 return "result"
 f 30 36 8 factory
 39 3 from collections import defaultdict
-55 5 d = defaultdict()
-62 13 d.default_factory = factory
-g 67
-68 13 d.default_factory = factory
-72 14 print(d["k"], dict(d), d["other"], dict(d), d["k"])
-86 15 e = defaultdict(list)
-93 16 e["a"].append(1)
-97 17 print(e["a"], e["b"], dict(e))
-111 18 for make in (frozenset, set):
-119 19 for args in ((), ([1],), ([1], [2])):
-127 20 try:
-129 21 print(make(*args))
-l 128 137
-139 23 print(err)
-l 138 141
-146 24 try:
-148 25 print(frozenset([1], [2]))
-l 147 153
-155 27 print(err)
-l 154 157
-f 40 158 1 <module>
-162 3 from collections import defaultdict
+57 5 d = defaultdict()
+64 13 d.default_factory = factory
+g 69
+70 13 d.default_factory = factory
+74 14 print(d["k"], dict(d), d["other"], dict(d), d["k"])
+88 15 e = defaultdict(list)
+95 16 e["a"].append(1)
+99 17 print(e["a"], e["b"], dict(e))
+113 18 for make in (frozenset, set):
+126 19 for args in ((), ([1],), ([1], [2])):
+137 20 try:
+139 21 print(make(*args))
+l 138 148
+150 23 print(err)
+l 149 152
+158 24 try:
+160 25 print(frozenset([1], [2]))
+l 159 165
+167 27 print(err)
+l 166 169
+f 40 170 1 <module>
+174 3 from collections import defaultdict

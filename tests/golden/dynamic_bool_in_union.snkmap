@@ -1,32 +1,26 @@
 snakehead-sourcemap 1
 file dynamic_bool_in_union.cppm dynamic_bool_in_union.py
 file dynamic_bool_in_union.impl.cpp dynamic_bool_in_union.py
-26 5 def after(v: int | str) -> int:
-30 6 if isinstance(v, str):
-31 7 return 0
-35 8 return v + 1
-f 27 38 5 after
-41 11 def kind(v: int | float | None) -> str:
-45 12 if v is None:
-46 13 return "None"
-49 14 if isinstance(v, int):
-51 15 return f"int {v * 2}"
-63 16 return f"float {v}"
-f 42 65 11 kind
-68 11 def kind(v: int | float | None) -> str:
-72 14 if isinstance(v, int):
-73 15 return f"int {v * 2}"
-76 16 return f"float {v}"
-f 69 77 11 kind
-80 19 def many(vs, n):
-84 20 total = 0
-89 21 for _ in range(n):
-102 22 for v in vs:
-104 23 total += after(v)
-112 24 return total
-f 81 114 19 many
-117 27 for x in [1, True, False]:
-133 28 print(after(x), kind(x))
-141 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
-f 118 151 1 <module>
-155 27 for x in [1, True, False]:
+27 5 def after(v: int | str) -> int:
+29 6 if isinstance(v, str):
+30 7 return 0
+32 8 return v + 1
+36 11 def kind(v: int | float | None) -> str:
+40 12 if v is None:
+41 13 return "None"
+43 14 if isinstance(v, int):
+45 15 return f"int {v * 2}"
+50 16 return f"float {v}"
+f 37 51 11 kind
+54 19 def many(vs, n):
+59 20 total = 0
+63 21 for _ in range(n):
+75 22 for v in vs:
+77 23 total += after(v)
+85 24 return total
+f 55 86 19 many
+89 27 for x in [1, True, False]:
+108 28 print(after(x), kind(x))
+126 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
+f 90 138 1 <module>
+142 27 for x in [1, True, False]:

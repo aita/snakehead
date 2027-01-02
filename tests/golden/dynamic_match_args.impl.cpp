@@ -55,6 +55,7 @@ Any f(Any n)
 {
     SNK_DEF("f", 11, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_args_2{"args"};
     static constinit const py::dyn::Site site_op_1{"op"};
@@ -522,6 +523,7 @@ Any ev(Any n, Any env)
 {
     SNK_DEF_RECURSIVE("ev", 28, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_op_1{"op"};
     static constinit const py::dyn::Site site_op_2{"op"};
     static constinit const py::dyn::Site site_args_1{"args"};
@@ -934,6 +936,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_match_args::snk_u_Zudyncls_NodeZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_match_args::snk_u_Zudyncls_OtherZd_ZuZumatch_args_Zu =

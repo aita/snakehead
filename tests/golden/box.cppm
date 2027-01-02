@@ -7,6 +7,9 @@
 // A class of dynamic code with a property that has a setter, and tuples it gives.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module box;
@@ -16,7 +19,7 @@ import snakehead;
 namespace snk::box {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::box
 
@@ -24,12 +27,44 @@ export namespace snk::box {
 
 inline constexpr const char* snk_file_ = "box.py";
 
+}  // namespace snk::box
+
+namespace snk::box {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::box
+
+export namespace snk::box {
+
 // L7: class Box:
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _level{};
-    Any stores{};
+    Optional<str> _level{};
+    Int stores{};
     Any anything{};
     Any dyn_attrs_{};
 
@@ -37,13 +72,13 @@ struct Box : Object {
     SNK_SMALL void init_();
 
     // L14: def level(self) -> str | None:
-    virtual Any level();
+    virtual Optional<str> level();
 
     // L18: def level(self, value: str | None) -> None:
-    virtual void snk_h_set_level(Any value);
+    virtual void snk_h_set_level(Optional<str> value);
 
     // L25: def fixed(self) -> int:
-    SNK_SMALL Any fixed();
+    SNK_SMALL Int fixed();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -54,10 +89,10 @@ struct Loud : Box {
     static const py::Descriptor descriptor;
 
     // L31: def level(self) -> str | None:
-    SNK_SMALL Any level() override;
+    SNK_SMALL Optional<str> level() override;
 
     // L35: def level(self, value: str | None) -> None:
-    SNK_SMALL void snk_h_set_level(Any value) override;
+    SNK_SMALL void snk_h_set_level(Optional<str> value) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -67,42 +102,30 @@ inline SNK_SMALL void store(Any o, Any value)
 {
     SNK_DEF("store", 40, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_level_1{"level"};
     py::dyn::setattr(site_level_1, o, value);  SNK_CHECK(41);
 }
 
 // L44: def by_name(o: Any, name: str, value: Any) -> None:
-inline SNK_SMALL void by_name(Any o, Any name, Any value)
+inline SNK_SMALL void by_name(Any o, str name, Any value)
 {
-    SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
+    SNK_DEF("by_name", 44, void);
 
-    py::dyn::run(py::dyn::Op(49), "setattr", {o, name, value});
+    const py::call_level level_;  SNK_ROOTS(o, name, value);
+    py::dyn::run(py::dyn::Op(49), "setattr", {o, py::box(name), value});
             SNK_DROP(name, o, value); SNK_CHECK_GC(45);
 }
 
 // L48: def row(n: int) -> Any:
-Any row(Any n);
+Any row(Int n);
 
 // L52: def other(n: int) -> Any:
-inline SNK_SMALL Any other(Any n)
+inline SNK_SMALL Any other(Int n)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            bool is_1 = false;
-            if (!py::dyn::quick_truth(n, is_1))
-                break;
-            if (is_1)
-                break;
-            return Any();
-        }
-    }
-    static constexpr py::Function fn_{"other", snk_file_, 52};
-    SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n);
-    // L53: return [n] if n else None
-    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK(53);
-    return tmp_1 ? py::box(list<Any>{n}) : Any();
+    SNK_DEF("other", 52, Any);  SNK_ROOTS(n);
+
+    return n != 0 ? py::box(list<Any>{py::box(n)}) : Any();
 }
 
 }  // namespace snk::box

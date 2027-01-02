@@ -26,6 +26,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(

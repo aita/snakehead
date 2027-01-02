@@ -78,7 +78,7 @@ def look(snakehead: Path, program: Program) -> dict[str, object]:
     """{} where the program is refused."""
     _, path, options = program
     try:
-        r = subprocess.run([str(snakehead), "check", "--report=types", "--untyped-warnings=warn", *options, path.name], capture_output=True,
+        r = subprocess.run([str(snakehead), "check", "--report=types", '--config=lints.untyped="warn"', *options, path.name], capture_output=True,
                            text=True, encoding="utf-8", errors="replace", cwd=path.parent, timeout=120, env={**os.environ, "SNAKEHEAD_ANYS_SHOW": "1"})
     except subprocess.TimeoutExpired:
         return {}

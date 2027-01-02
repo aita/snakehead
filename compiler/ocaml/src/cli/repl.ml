@@ -142,7 +142,7 @@ type kind =
   | Typed_var   (** `x: T = v`: x keeps its type *)
   | Code
       (** a statement that ran: with a lambda or a generator in it, whose code may have to be
-          compiled again; with --typed also one that assigns, which gives its variables their types *)
+          compiled again; with --mode=snakehead also one that assigns, which gives its variables their types *)
 
 type cell = {
   kind : kind;
@@ -716,7 +716,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   let dir = match command with f :: _ -> Filename.dirname (absolute f) | [] -> Sys.getcwd () in
   let file = Filename.concat dir "<stdin>.py" in
   Complete.program_dir := dir;
-  (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
+  (* dynamic code (docs/design/microcontroller.md, 9.8) unless --mode=snakehead *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
   Semantic.Dynamic.late_names := dynamic;
   if dynamic then Semantic.Module_values.session := file;

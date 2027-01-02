@@ -36,6 +36,7 @@ Any P::_make(std::pair<Int, Int> iterable)
 {
     SNK_DEF("_make", 5, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
     // L5: P
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
@@ -58,6 +59,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 5, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L5: P
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -90,6 +92,7 @@ Any Q::_make(std::pair<Int, str> iterable)
 {
     SNK_DEF("_make", 13, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L13: NamedTuple
@@ -113,6 +116,7 @@ Any f(P* p)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_count_1{"count"};
@@ -138,6 +142,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
     static constinit const py::dyn::Site site_asdict_2{"_asdict"};
     static constinit const py::dyn::Site site_asdict_3{"_asdict"};

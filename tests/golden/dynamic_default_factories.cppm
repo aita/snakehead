@@ -53,14 +53,10 @@ struct U : T {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any d{};
 inline Any x{};
 inline Any y{};
 inline Any u{};
-
-}  // namespace snk::dynamic_default_factories
-
-namespace snk::dynamic_default_factories {
+inline Any d{};
 
 // L6: ass T:
 SNK_SMALL Any _snk_factory_T_c();
@@ -68,20 +64,16 @@ SNK_SMALL Any _snk_factory_T_c();
 // L6: ss T:
 SNK_SMALL Any _snk_factory_T_d();
 
-}  // namespace snk::dynamic_default_factories
-
-export namespace snk::dynamic_default_factories {
-
 // L21: def make(cls, **k):
 SNK_SMALL Any make(Any cls, dict<str, Any> _dyn_k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, d);
     py::trace(tracer, x);
     py::trace(tracer, y);
     py::trace(tracer, u);
+    py::trace(tracer, d);
 }
 
 // dynamic_default_factories.py's top, which the initialisation runs.

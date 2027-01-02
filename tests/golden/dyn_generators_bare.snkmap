@@ -19,19 +19,19 @@ c 158 176 15 nested
 213 23 raise
 c 180 222 15 nested
 259 0 
-274 26 g = waits()
+272 26 g = waits()
 277 27 print(next(g))
 281 28 print(g.throw(ValueError("v")))
 288 29 print(list(g))
-291 30 n = nested()
-294 31 print(n.send(None))
-297 32 try:
-299 33 n.throw(ValueError())
-l 298 303
-304 35 print("KeyError", e)
-l 304 305
-307 36 held = [waits(), nested()]
-312 37 print([next(x) for x in held])
-323 38 held[0].close()
-f 260 327 1 <module>
-331 0 
+292 30 n = nested()
+295 31 print(n.send(None))
+298 32 try:
+300 33 n.throw(ValueError())
+l 299 304
+305 35 print("KeyError", e)
+l 305 306
+308 36 held = [waits(), nested()]
+313 37 print([next(x) for x in held])
+324 38 held[0].close()
+f 260 328 1 <module>
+332 0 

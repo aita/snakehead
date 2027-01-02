@@ -39,8 +39,9 @@ SNK_SMALL void Vec::init_(Any x, std::variant<double, Int> y)
 std::variant<double, Int> Vec::dot(Vec* o)
 {
     SNK_DEF("dot", 17, std::variant<double, Int>);
-    SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
     // L18: return self.x * o.x + self.y * o.y
     Any tmp_1 = py::dyn::mul(this->x, o->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     std::variant<double, Int> tmp_2 = py::num::mul(this->y, o->y);  SNK_KEEP(tmp_2); SNK_CHECK(18);
@@ -77,6 +78,7 @@ SNK_SMALL Vec* Vec::scaled(Int k)
     static constexpr py::Function fn_{"scaled", snk_file_, 20};
     SNK_FRAME(Vec*);
     SNK_ENTER();
+    const py::call_level level_;
     if (k == 0) {
         return nullptr;
     }
@@ -92,6 +94,7 @@ str Vec::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L8: class Vec:
@@ -140,6 +143,7 @@ std::variant<double, Int> total(Any xs)
 {
     SNK_DEF("total", 30, std::variant<double, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
     Any x;  SNK_ROOTS(xs, t, x, (py::dyn::Loop) loop_1);
     // L32: for x in xs:
@@ -236,8 +240,9 @@ void main()
 // dynamic_any_hints.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) module_1);
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(5);
     // L5: from typing import Any
     Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();

@@ -39,18 +39,19 @@ SNK_SMALL void Window::init_(Int size)
 }
 
 // L32: def add(self, v):
-SNK_SMALL void Window::add(Any v)
+void Window::add(Int v)
 {
-    SNK_DEF("add", 32, void);  SNK_ROOTS(this);
+    SNK_DEF("add", 32, void);  SNK_ROOTS(this, v);
 
-    this->items->append(v);  SNK_CHECK_GC(33);
+    this->items->append(py::box(v));  SNK_DROP(v); SNK_CHECK_GC(33);
 }
 
 // L35: def start(self, values):
 SNK_SMALL void Window::start(list<Int> values)
 {
-    SNK_DEF("start", 35, void);  SNK_ROOTS(this, values, (Any) tmp_1);
+    SNK_DEF("start", 35, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, values, (Any) tmp_1);
     // L36: self.items = deque(values)
     Any tmp_1 = py::dyn::box_list(values, "list[int]");
             SNK_KEEP(tmp_1); SNK_DROP(values); SNK_CHECK_GC(36);
@@ -92,6 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
@@ -235,8 +237,8 @@ void snk_h_top()
     // L39: w = Window(2)
     Window* window_1 = py::init_rooted(py::make<Window>(), 2);  SNK_KEEP(window_1); SNK_CHECK(39);
     dynamic_collections_int_float::w = py::stored_global<Window*>(window_1);  SNK_CHECK(39);
-    dynamic_collections_int_float::w->add(py::box(Int(1)));  SNK_CHECK_GC(40);
-    dynamic_collections_int_float::w->add(py::box(Int(2)));  SNK_CHECK_GC(41);
+    dynamic_collections_int_float::w->add(1);  SNK_CHECK(40);
+    dynamic_collections_int_float::w->add(2);  SNK_CHECK(41);
     // L42: print(w.items)
     str _str_2 = dynamic_collections_int_float::w->items->str_();  SNK_KEEP(_str_2); SNK_CHECK(42);
     py::print(_str_2);  SNK_CHECK_GC(42);
@@ -448,8 +450,9 @@ static const py::dyn::Method snk_dyn_Window_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Window*>(o)->init_(a0_); return Any(); }},
     {"add", snk_dyn_Window_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Window*>(o)->add(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Window*>(o)->add(a0_); return Any(); }},
     {"start", snk_dyn_Window_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::given<py::dyn::Given::Refuse>(a[0],

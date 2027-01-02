@@ -47,19 +47,17 @@ SNK_SMALL str P::m()
 }
 
 // L24: def a(self):
-SNK_SMALL Any Set::a()
+SNK_SMALL Int Set::a()
 {
-    SNK_DEF("a", 24, Any);
-
-    return py::box(Int(1));
+    return 1;
 }
 
 // L26: def a(self, v):
-void Set::snk_h_set_a(Any v)
+SNK_SMALL void Set::snk_h_set_a(Int v)
 {
-    SNK_DEF("a", 26, void);  SNK_ROOTS(v);
+    SNK_DEF("a", 26, void);
 
-    py::print_in_turn("set", v);  SNK_DROP(v); SNK_CHECK_GC(26);
+    py::print("set", v);  SNK_CHECK(26);
 }
 
 // (object.__str__: its __repr__)
@@ -79,6 +77,7 @@ str Shown::repr_()
 {
     SNK_DEF("__repr__", 37, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L37: class Shown:
@@ -113,6 +112,7 @@ SNK_SMALL std::pair<Int, Int> of(Any o)
 {
     SNK_DEF("of", 16, std::pair<Int, Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};  SNK_ROOTS(o, (Int) tmp_2);
     // L16: return o.a, o.b
@@ -128,6 +128,7 @@ SNK_SMALL Int store(Any o)
 {
     SNK_DEF("store", 34, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o);
     py::dyn::setattr(site_a_1, o, py::box(Int(7)));  SNK_CHECK_GC(34);
@@ -197,6 +198,7 @@ Any lambda_closure_8::operator()(Any self)
 {
     SNK_DEF("<lambda>", 51, Any);
 
+    const py::call_level level_;
     // L51: iter([])
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
             SNK_CHECK(51); SNK_GC_WITH(tmp_1);
@@ -221,6 +223,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: len(H())
     Int tmp_1 = py::dyn::len(py::box(py::make<H>()));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -230,6 +233,7 @@ Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: H()[0]
     Any tmp_1 = py::dyn::getitem(py::box(py::make<H>()), py::box(Int(0)));
             SNK_CHECK(56); SNK_GC_WITH(tmp_1);
@@ -240,6 +244,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: list(H())
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::box(py::make<H>())});
             SNK_CHECK(56); SNK_GC_WITH(tmp_1);
@@ -250,6 +255,7 @@ Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: H() + 1
     Any tmp_1 = py::dyn::add(py::box(py::make<H>()), py::box(Int(1)));
             SNK_CHECK(56); SNK_GC_WITH(tmp_1);
@@ -261,6 +267,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_m_1{"m"};
@@ -859,8 +866,9 @@ static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, nullptr,
 static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 // the names of class Set for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Set_attrs_[] = {
-    {"a", [](Object* o) -> Any { return static_cast<Set*>(o)->a(); }, &py::dyn::property_set, false,
-        nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Set*>(o)->a()); },
+        &py::dyn::property_set, false, nullptr, nullptr,
+        [](Object* o, const Any& v) { const auto x_ = py::dyn::to_int(v);
         if (!py::raised()) static_cast<Set*>(o)->snk_h_set_a(x_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Set_{&Set::descriptor, nullptr, 0, nullptr, 0,

@@ -29,6 +29,7 @@ Any attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 6, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
 
@@ -59,16 +60,18 @@ Any attempt(Any f, tuple_of<Any> _dyn_args)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (py::shadow::ErasedWide) held, (Any) bad_item_1, (list<Any>) comp, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) f_2, (Any) bad_1,
-            (list<Any>) comp_2, (Any) tmp_9, (Any) tmp_10, (py::shadow::ErasedWide) held_3,
-            (Any) bad_2, (list<Any>) comp_3, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
-            (py::shadow::ErasedWide) held_4, (Any) f_4, (Any) bad_3, (list<Any>) comp_4,
-            (Any) tmp_14, (Any) tmp_15, (py::shadow::ErasedWide) held_5, (Any) bad_4, (Any) tmp_16,
-            (Any) held19, (Any) held19_2, (Any) tmp_17, (Any) held19_3, (Any) tmp_18,
-            (Any) held19_4, (Any) held22, (Any) held22_2, (Any) held22_3, (Any) held22_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held, (Any) bad_item_1, (list<Any>) comp, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) f_2,
+                    (Any) bad_1, (list<Any>) comp_2, (Any) tmp_9, (Any) tmp_10,
+                    (py::shadow::ErasedWide) held_3, (Any) bad_2, (list<Any>) comp_3, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held_4, (Any) f_4,
+                    (Any) bad_3, (list<Any>) comp_4, (Any) tmp_14, (Any) tmp_15,
+                    (py::shadow::ErasedWide) held_5, (Any) bad_4, (Any) tmp_16, (Any) held19,
+                    (Any) held19_2, (Any) tmp_17, (Any) held19_3, (Any) tmp_18, (Any) held19_4,
+                    (Any) held22, (Any) held22_2, (Any) held22_3, (Any) held22_4);
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(3);
 
     // L13: for bad in (None, 5, (3, 1), "ba", {1: 2}):

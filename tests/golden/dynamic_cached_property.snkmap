@@ -279,25 +279,26 @@ g 837
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_cached_property.cppm dynamic_cached_property.py
-32 8 class A:
+33 8 class A:
 file dynamic_cached_property.impl.cpp dynamic_cached_property.py
-29 10 def __init__(self, x): self.x = x
-35 12 def v(self):
-40 13 A.n += 1; return [self.x, A.n]
-f 36 44 12 _snk_compute_v
-47 11 @functools.cached_property
-f 48 70 11 v
-f 74 80 11 v
-83 3 def g(n):
-87 4 r = 1
-89 5 for i in range(2, n + 1): r *= i
-115 6 return r
-f 84 116 3 g
-119 0 
-127 9 n = 0
-129 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
-144 15 a.v = 5; print(a.v, a.__dict__["v"])
-f 120 152 1 <module>
-156 0 
-g 202
-g 205
+30 10 def __init__(self, x): self.x = x
+f 31 35 10 __init__
+38 12 def v(self):
+44 13 A.n += 1; return [self.x, A.n]
+f 39 48 12 _snk_compute_v
+51 11 @functools.cached_property
+f 52 74 11 v
+f 78 85 11 v
+88 3 def g(n):
+93 4 r = 1
+95 5 for i in range(2, n + 1): r *= i
+121 6 return r
+f 89 122 3 g
+125 0 
+134 9 n = 0
+137 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
+154 15 a.v = 5; print(a.v, a.__dict__["v"])
+f 126 162 1 <module>
+166 0 
+g 212
+g 216

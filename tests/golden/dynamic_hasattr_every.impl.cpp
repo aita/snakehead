@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_hasattr_every {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::ValueError, py::fn, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::ValueError, py::fn, py::str;
 
 // L7: def m(self):
 SNK_SMALL Int Plain::m()
@@ -30,7 +30,7 @@ SNK_SMALL Int Plain::m()
 numbers::numbers() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool numbers::snk_h_step(Int& out)
+bool numbers::snk_h_step(Any& out)
 {
     SNK_PART_OF("numbers", 19);
 
@@ -41,7 +41,7 @@ bool numbers::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         // L20: yield 1
-        out = 1;  SNK_KEEP(out);
+        out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
         state = 1;
         return true;
     case 1:;
@@ -50,13 +50,14 @@ bool numbers::snk_h_step(Int& out)
             state = -1;
             return py::raised_out(this);
         }
+        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool numbers::snk_h_next(Int& out)
+SNK_ALWAYS_INLINE bool numbers::snk_h_next(Any& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -69,7 +70,7 @@ SNK_ALWAYS_INLINE bool numbers::snk_h_next(Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool numbers::next(Int& out)
+bool numbers::next(Any& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -84,6 +85,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     dynamic_hasattr_every::snk_u_Zudyncls_BelowZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hasattr_every::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
@@ -113,12 +115,15 @@ void snk_h_top()
             "__qualname__", "__base__", "m", "x", "y"});  SNK_CHECK_GC(32);
     // L33: shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__",
     //         "__iter__", "name"))
-    Any tmp_1 = py::dyn::module_function<dynamic_hasattr_every::numbers, fn<Iterator<Int>*()>>(
-            +[]() -> Iterator<Int>* { return py::make<dynamic_hasattr_every::numbers>(); },
+    Any tmp_1 =
+            py::dyn::module_function<dynamic_hasattr_every::numbers,
+            fn<Generator<Any, Any, Any>*()>>(
+            +[]() -> Generator<Any, Any, Any>* { return py::make<dynamic_hasattr_every::numbers>();
+            },
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"numbers", nullptr, 0}; return &info; }(),
-            [](const fn<Iterator<Int>*()>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::dyn::from_iterator(f()); });  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
+            [](const fn<Generator<Any, Any, Any>*()>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::dyn::from_generator(f()); });  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str, str, str>>(tmp_1,
             std::tuple<str, str, str, str, str, str, str>{"__name__", "__call__", "__code__",
             "__defaults__", "__closure__", "__iter__", "name"});  SNK_CHECK(33);
@@ -129,7 +134,7 @@ void snk_h_top()
             std::tuple<str, str, str, str, str>{"__self__", "__func__", "__name__", "__call__",
             "__len__"});  SNK_CHECK(34);
     // L35: shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
-    Any o = py::dyn::from_iterator(py::make<dynamic_hasattr_every::numbers>());  SNK_GC_WITH(o);
+    Any o = py::dyn::from_generator(py::make<dynamic_hasattr_every::numbers>());  SNK_GC_WITH(o);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str>>(o,
             std::tuple<str, str, str, str, str>{"send", "__next__", "__iter__", "__name__",
             "__len__"});  SNK_CHECK(35);
@@ -201,7 +206,7 @@ SNK_CLASS_TABLES(Slots, "Slots", "__main__");
 
 void numbers::trace_fields(py::Tracer& t) const
 {
-    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(numbers, "numbers");

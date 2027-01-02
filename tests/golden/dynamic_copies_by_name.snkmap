@@ -31,16 +31,16 @@ file dynamic_copies_by_name.impl.cpp dynamic_copies_by_name.py
 29 8 def __init__(self, v):
 31 9 self.v = v
 35 11 def scaled(self, k):
-65 12 k = k + 1
-67 13 return self.v * k
-f 36 69 11 scaled
-72 4 import operator
-78 16 b = Box(3)
-83 17 print(b.scaled(2), b.scaled(0.5))
-89 18 print(operator.methodcaller("scaled", 2)(b), getattr(b, "scaled")(1.5))
-f 73 101 1 <module>
-105 4 import operator
-g 148
-149 4 import operator
-g 151
-152 4 import operator
+66 12 k = k + 1
+68 13 return self.v * k
+f 36 70 11 scaled
+73 4 import operator
+80 16 b = Box(3)
+85 17 print(b.scaled(2), b.scaled(0.5))
+91 18 print(operator.methodcaller("scaled", 2)(b), getattr(b, "scaled")(1.5))
+f 74 103 1 <module>
+107 4 import operator
+g 149
+150 4 import operator
+g 152
+153 4 import operator

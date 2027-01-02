@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_operator_order;
@@ -15,7 +18,31 @@ import snakehead;
 namespace snk::dynamic_operator_order {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::fn, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_operator_order
 
@@ -33,7 +60,7 @@ struct A : Object {
     virtual Any snk_u_ZuZuradd_Zu(Any other);
 
     // L14: def __sub__(self, other):
-    SNK_SMALL Any operator-(Any other);
+    SNK_SMALL str operator-(Any other);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -55,7 +82,7 @@ struct Own : A {
     SNK_SMALL Any snk_u_ZuZuradd_Zu(Any other) override;
 
     // L27: def __rsub__(self, other):
-    SNK_SMALL Any snk_u_ZuZursub_Zu(Any other);
+    SNK_SMALL str snk_u_ZuZursub_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,13 +113,13 @@ struct Other : Object {
 };
 
 // L45: def tried(what, f):
-void tried(Any what, Any f);
+void tried(str what, fn<std::variant<Int, str>()> f);
 
 // L57: lambda:
 struct lambda_closure_0 {
     py::Cell<Any>* b;
     py::Cell<Any>* a;
-    Any operator()();
+    std::variant<Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -101,7 +128,7 @@ struct lambda_closure_0 {
 struct lambda_closure_1 {
     py::Cell<Any>* b;
     py::Cell<Any>* a;
-    Any operator()();
+    std::variant<Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// The recursion limit and the native stack (SPEC.md 4.3): a limit beyond what the stack holds ends
-// in RecursionError, on the first thread, on a thread with a small stack and on a stack the host
-// made (snakehead_set_stack); the limit is the process's; sys.setrecursionlimit's errors.
+// The recursion limit and the native stack (SPEC.md 4.3): the limit allows so many bytes of the stack, and one beyond what
+// the stack holds ends in RecursionError all the same, on the first thread, on a thread with a small stack and on a stack
+// the host made, whose bounds it gave (snakehead_set_stack) or did not; the limit is the process's; sys.setrecursionlimit's errors.
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "snakehead/host.h"
@@ -48,7 +48,7 @@ void expect(bool ok, const char* what)
 
 int deepest = 0;
 
-// An activation of about a kilobyte
+// An activation of about a kilobyte; n is how many are around it
 Int down(Int n)
 {
     static constexpr Function fn_{"down", "rec.py", 1};
@@ -57,7 +57,7 @@ Int down(Int n)
     volatile char room[1024];
     const auto at = static_cast<std::size_t>(n.value() % 1024);   // (so that all of it is kept)
     room[at] = 1;
-    deepest = static_cast<int>(depth_of(ctx()));
+    deepest = static_cast<int>(n.value()) + 1;
     Int r = down(n + Int(room[at]));
     SNK_CHECK(3);
     return r;
@@ -72,6 +72,13 @@ int recursion_error()
     return e != nullptr && descriptor_of(e) == &RecursionError::descriptor ? deepest : -1;
 }
 
+// Whether a recursion of so many activations is what the limit n allows: n of them at the least, and no more of the stack than
+// n times stack_per_activation. (AddressSanitizer keeps `room` in a stack of its own: one takes far less of the real one.)
+bool allowed(int depth, int n)
+{
+    return depth > n && (address_sanitizer || static_cast<std::uintptr_t>(depth) * 1024 <= static_cast<std::uintptr_t>(n) * stack_per_activation);
+}
+
 template <class E>
 bool refused(Int n, const char* message)
 {
@@ -79,14 +86,38 @@ bool refused(Int n, const char* message)
     return o.raised != nullptr && descriptor_of(o.raised) == &E::descriptor && exception_str(o.raised).text() == message;
 }
 
+// A limit of 1 set under activations that take more than it allows
+Int under(Int n)
+{
+    static constexpr Function fn_{"under", "rec.py", 1};
+    SNK_FRAME(Int);
+    SNK_ENTER();
+    volatile char room[1024];
+    room[static_cast<std::size_t>(n.value())] = 1;
+    if (n.value() == 0) {
+        sys::setrecursionlimit(Int(1));
+        SNK_PASS();
+        return Int(0);
+    }
+    Int r = under(n - Int(room[static_cast<std::size_t>(n.value())]));
+    SNK_PASS();
+    return r;
+}
+bool refused_deep()
+{
+    Outcome o = enter([] { (void)under(Int(address_sanitizer ? 90 : 20)); });
+    return o.raised != nullptr && descriptor_of(o.raised) == &RecursionError::descriptor && sys::getrecursionlimit().value() == 100;
+}
+
 void first_thread()
 {
-    expect(recursion_error() == static_cast<int>(default_depth_limit), "the default limit");
+    expect(allowed(recursion_error(), static_cast<int>(default_depth_limit)), "the default limit");
     expect(refused<ValueError>(Int(0), "recursion limit must be greater or equal than 1"), "a limit of 0");
     expect(refused<OverflowError>(Int(std::int64_t{1} << 31), "Python int too large to convert to C int"), "past a C int");
     expect(sys::getrecursionlimit().value() == static_cast<std::int64_t>(default_depth_limit), "a refused limit changes nothing");
     expect(static_cast<bool>(enter([] { sys::setrecursionlimit(Int(100)); })), "a limit of 100");
-    expect(recursion_error() == 100, "a lower limit");
+    expect(allowed(recursion_error(), 100), "a lower limit");
+    expect(refused_deep(), "a limit that the stack in use passes already");
     (void)enter([] { sys::setrecursionlimit(Int(2000000000)); });
     expect(sys::getrecursionlimit().value() == 2000000000, "getrecursionlimit() gives what was set");
     const int once = recursion_error(), again = recursion_error();
@@ -154,7 +185,8 @@ void limit_set_meanwhile()
     (void)enter([] { sys::setrecursionlimit(Int(150)); });
     turn = 4;
     other.join();
-    expect(inside[0] == 100 && inside[1] == 40 && inside[2] == 150, "a limit set by another thread meanwhile");
+    expect(allowed(inside[0], 100) && allowed(inside[1], 40) && allowed(inside[2], 150) && inside[1] < inside[0] && inside[0] < inside[2],
+           "a limit set by another thread meanwhile");
     // the thread is gone: nothing of it is left to reach
     (void)enter([] { sys::setrecursionlimit(Int(2000000000)); });
 }
@@ -170,14 +202,37 @@ void limit_set_meanwhile()
 #if defined(__linux__) && !defined(NO_FIBER) && !defined(__SANITIZE_ADDRESS__) && !defined(__SANITIZE_THREAD__)
 ucontext_t host_side, fiber_side;
 int fiber_depth = 0;
-bool unguarded = false;
 
 void in_fiber()
 {
     fiber_depth = recursion_error();
     snakehead_set_stack(nullptr, 0);
-    Outcome o = enter([] { unguarded = ctx().stack_low == 0; });
-    expect(static_cast<bool>(o), "an entry on a stack whose bounds are not known");
+}
+
+// On a stack whose bounds nobody gave, which is taken to have 512 KiB below the entry; an entry inside another has what is
+// left of them
+int nested_depth = 0;
+Int through_entries(Int n)
+{
+    static constexpr Function fn_{"through_entries", "rec.py", 1};
+    SNK_FRAME(Int);
+    SNK_ENTER();
+    volatile char room[1024];
+    room[static_cast<std::size_t>(n.value() % 1024)] = 1;
+    nested_depth = static_cast<int>(n.value()) + 1;
+    Outcome o = enter([&] { (void)through_entries(n + Int(room[static_cast<std::size_t>(n.value() % 1024)])); });
+    if (o.raised != nullptr) {
+        raise(o.raised);
+        SNK_PASS();
+    }
+    return Int(0);
+}
+int unknown_depth = 0;
+void in_unknown()
+{
+    unknown_depth = recursion_error();
+    Outcome o = enter([] { (void)through_entries(Int(0)); });
+    expect(o.raised != nullptr && descriptor_of(o.raised) == &RecursionError::descriptor, "RecursionError through entries on a stack not known");
 }
 
 void own_stack()
@@ -192,15 +247,21 @@ void own_stack()
     }
 #endif
     std::vector<char> stack(512 << 10);
-    getcontext(&fiber_side);
-    fiber_side.uc_stack.ss_sp = stack.data();
-    fiber_side.uc_stack.ss_size = stack.size();
-    fiber_side.uc_link = &host_side;
-    makecontext(&fiber_side, &in_fiber, 0);
+    const auto run = [&](void (*f)()) {
+        getcontext(&fiber_side);
+        fiber_side.uc_stack.ss_sp = stack.data();
+        fiber_side.uc_stack.ss_size = stack.size();
+        fiber_side.uc_link = &host_side;
+        makecontext(&fiber_side, f, 0);
+        swapcontext(&host_side, &fiber_side);
+    };
     snakehead_set_stack(stack.data(), stack.size());
-    swapcontext(&host_side, &fiber_side);
+    run(&in_fiber);
     expect(fiber_depth > 20 && fiber_depth < 512, "RecursionError before the host's own stack is used");
-    expect(unguarded, "without snakehead_set_stack the depth alone is tested there");
+    stack.resize(4 << 20);
+    run(&in_unknown);
+    expect(unknown_depth > 20 && unknown_depth <= 512, "without snakehead_set_stack 512 KiB are used");
+    expect(nested_depth > 20 && nested_depth <= 512, "and no more by entries inside one another");
     expect(recursion_error() > 1000, "the thread's own stack again");
 }
 #else

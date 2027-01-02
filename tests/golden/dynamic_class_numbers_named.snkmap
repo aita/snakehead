@@ -3,14 +3,14 @@ file dynamic_class_numbers_named.cppm dynamic_class_numbers_named.py
 28 10 class Late(object):
 file dynamic_class_numbers_named.impl.cpp dynamic_class_numbers_named.py
 26 14 def read(self):
-32 15 return self.named, self.size
-f 27 34 14 read
-37 6 def float(x):
-39 7 return "mine"
-43 0 
-51 11 size = 4
-53 12 named = float(size)
-59 18 print(Late().read())
-f 44 61 1 <module>
-65 0 
-g 103
+33 15 return self.named, self.size
+f 27 35 14 read
+38 6 def float(x):
+40 7 return "mine"
+44 0 
+53 11 size = 4
+55 12 named = float(size)
+61 18 print(Late().read())
+f 45 63 1 <module>
+67 0 
+g 105

@@ -2,76 +2,76 @@ snakehead-sourcemap 1
 file dynamic_zip_pairs.cppm dynamic_zip_pairs.py
 34 41 Two = namedtuple("Two", "x y")
 57 44 class Odd:
-84 8 def raising():
-110 49 def same(a, b, c):
-115 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 111 121 49 same
-123 49 def same(a, b, c):
-128 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 124 141 49 same
-143 49 def same(a, b, c):
-148 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 144 154 49 same
-156 49 def same(a, b, c):
-161 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 157 167 49 same
-169 49 def same(a, b, c):
+79 8 def raising():
+105 49 def same(a, b, c):
+111 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 106 117 49 same
+119 49 def same(a, b, c):
+125 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 120 138 49 same
+140 49 def same(a, b, c):
+146 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 141 152 49 same
+154 49 def same(a, b, c):
+160 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 155 166 49 same
+168 49 def same(a, b, c):
 174 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 170 187 49 same
+f 169 187 49 same
 189 49 def same(a, b, c):
-194 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 190 200 49 same
-202 49 def same(a, b, c):
-207 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 203 213 49 same
-215 49 def same(a, b, c):
-220 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 216 233 49 same
-235 49 def same(a, b, c):
-240 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 236 246 49 same
+195 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 190 201 49 same
+203 49 def same(a, b, c):
+209 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 204 215 49 same
+217 49 def same(a, b, c):
+223 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 218 236 49 same
+238 49 def same(a, b, c):
+244 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 239 250 49 same
 file dynamic_zip_pairs.impl.cpp dynamic_zip_pairs.py
 37 41 Two = namedtuple("Two", "x y")
-f 38 48 41 __repr__
-51 45 def __eq__(self, other):
-67 46 return other == 2
-f 52 69 45 __eq__
-85 9 yield 1
-95 10 raise ValueError("ended")
-c 75 102 8 raising
-129 13 def pairs(a, b):
-134 14 return list(zip(a, b))
-f 130 138 13 pairs
-141 0 
-168 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
-243 18 it = iter([1, 2, 3])
+f 38 49 41 __repr__
+52 45 def __eq__(self, other):
+69 46 return other == 2
+f 53 71 45 __eq__
+87 9 yield 1
+97 10 raise ValueError("ended")
+c 77 104 8 raising
+131 13 def pairs(a, b):
+137 14 return list(zip(a, b))
+f 132 141 13 pairs
+144 0 
+171 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
+245 18 it = iter([1, 2, 3])
 248 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
-268 20 for a, b in ((5, [1]), ([1], None)):
-283 21 try:
-285 22 print(pairs(a, b))
-l 284 289
-291 24 print(e)
-l 290 293
-296 25 try:
-298 26 print(pairs([1, 2], raising()))
-l 297 302
-304 28 print(e)
-l 303 306
-307 29 try:
-309 30 print(list(zip([1, 2], [3], strict=True)))
-l 308 316
-318 32 print(e)
-l 317 320
-324 33 xs = [1, 2, 3]
-331 34 for a, b in zip(xs, xs):
-346 35 if len(xs) < 6:
-349 36 xs.append(a * 10)
-356 37 print(a, b, end=" ")
-361 38 print()
-363 41 Two = namedtuple("Two", "x y")
-370 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
-393 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
-f 142 408 1 <module>
-412 0 
-g 477
-g 502
+279 20 for a, b in ((5, [1]), ([1], None)):
+295 21 try:
+297 22 print(pairs(a, b))
+l 296 301
+303 24 print(e)
+l 302 305
+308 25 try:
+310 26 print(pairs([1, 2], raising()))
+l 309 314
+316 28 print(e)
+l 315 318
+319 29 try:
+321 30 print(list(zip([1, 2], [3], strict=True)))
+l 320 328
+330 32 print(e)
+l 329 332
+337 33 xs = [1, 2, 3]
+344 34 for a, b in zip(xs, xs):
+356 35 if len(xs) < 6:
+359 36 xs.append(a * 10)
+366 37 print(a, b, end=" ")
+371 38 print()
+373 41 Two = namedtuple("Two", "x y")
+380 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
+403 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
+f 145 418 1 <module>
+422 0 
+g 483
+g 508

@@ -74,6 +74,7 @@ SNK_SMALL str N::repr_()
 {
     SNK_DEF("__repr__", 52, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3);
     // L52: NamedTuple
 
@@ -99,6 +100,7 @@ void main()
 {
     SNK_DEF("main", 67, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     {
@@ -166,6 +168,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

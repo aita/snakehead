@@ -163,6 +163,7 @@ from vm.vm_types import (
     items_type,
     kind_of,
     list_kind,
+    param_type,
     py_name,
     tuple_type,
     type_index,
@@ -458,9 +459,10 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
         case "dynamic":
             dynamic(g, code, x, b.name, args, order, d)
         case "dynamic_to" if b.of is not None:
-            r = expr(g, code, args[0])
+            read = scalar_or_none(b.of, args[0])
+            r = expr(g, code, args[0] if read is None else read)
             code.abc(DYNTO, d, r, LENT.index(b.name))
-            code.word(type_index(g, b.of, line))
+            code.word(type_index(g, b.of, line) if read is None else param_type(g, b.of, line))
         case "hash" if b.of is not None:
             hashed = param_hash(g, b.of, args[0], line)
             if hashed is None:
@@ -802,6 +804,17 @@ def boxed_literal(x: Expr) -> int:
             return 6 + v
         case _:
             return -1
+
+
+def scalar_or_none(t: Ty, x: Expr) -> Expr | None:
+    """What DYNTO reads as a `T | None` of an int, a float, a bool or a str: the value that builtin:union would test."""
+    match t, x.e:
+        case TUnion(ts), Call(CBuiltin(Builtin("dynamic", "builtin:union")), args, _) if len(ts) == 2 and NONE in ts:
+            if any(isinstance(u, (TInt, TFloat, TBool, TStr)) for u in ts):
+                return args[0]
+            return None
+        case _:
+            return None
 
 
 def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:

@@ -403,16 +403,7 @@ let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form opt
 
 (* -- writing the hints into the tree ------------------------------------------------------ *)
 
-let rec relocate (l : S.loc) (e : S.expr) : S.expr =
-  let r = relocate l in
-  let desc = match e.desc with
-    | S.Subscript (a, b) -> S.Subscript (r a, r b)
-    | S.Attribute (a, x) -> S.Attribute (r a, x)
-    | S.Tuple xs -> S.Tuple (List.map r xs)
-    | S.List xs -> S.List (List.map r xs)
-    | S.BinOp (a, op, b) -> S.BinOp (r a, op, r b)
-    | d -> d in
-  { S.desc; loc = l }
+let relocate = SW.relocate
 
 let ann_expr (l : S.loc) text = relocate l (SW.expr_of_text ~made:true text)
 (* ... written into the tree of the module [u] *)
@@ -574,6 +565,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
             { fargs with defaults = left (List.filteri (fun i _ -> i >= skip) ps) a.defaults;
                          kw_defaults = List.map2 (fun p d -> if unused p then None else d) a.kwonlyargs a.kw_defaults } in
           let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
+          if fm.tparams <> [] then Hashtbl.replace Type_args.inferred (u.cname, s.sloc) ();
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           (* (dynamic code's that gives None on a path past its end: there it says so) *)
           let ends = match f.returns, fm.ret, List.rev f.body with
@@ -1198,7 +1190,9 @@ let dynamic_notes : (string * A.loc * string) list ref = ref []
    reset). Of their trees Record.strip has taken the hints that are inferred again. *)
 let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : A.module_ list -> unit)
     (units : unit_in list) : result * unit_in list =
-  if not (has_gaps units) then (empty units, units)
+  (* (a program with every hint a signature has may still have a local whose type only the flow of types finds) *)
+  let flow = lazy (flow ()) in
+  if not (has_gaps units) && Lazy.force flow = ([], []) then (empty units, units)
   else begin
     Hashtbl.reset modules_of;
     List.iter (fun (u : unit_in) -> Hashtbl.replace modules_of u.cname u) units;
@@ -1227,7 +1221,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
         | None -> None) fns in
     (* ... and the hints that the flow of types gives (Flow; docs/design/flow-types.md): written before the runs as
        these are, where the slot has none of them *)
-    let flow_fns, flow_vars = flow () in
+    let flow_fns, flow_vars = Lazy.force flow in
     let qual_at (u : unit_in) (l : A.loc) =
       match List.filter (fun fi -> fi.iu.cname = u.cname && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
       | [] -> ""
@@ -1333,14 +1327,17 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
     let named fi = fi.icls <> None || String.contains fi.ikey '@' || List.mem fi.idef.fname fi.iu.reachable in
     List.iter (fun fi -> if Hashtbl.mem Types.mixed_mods fi.iu.cname && named fi then Anys.fail fi.iu.display fi.istmt.sloc "is never called") uncalled;
     (* ... nor a method of a module whose types all are known, whose name dynamic code of another module calls on what it is
-       given (logging, a stream's write): the module is checked again as one that may have Anys *)
+       given (logging, a stream's write): the module is checked again as one that may have Anys. Of a standard module, where an object of
+       the class may come to it *)
     if Hashtbl.length Types.marked_mods > 0 && Hashtbl.length Types.dynamic_mods > 0 then begin
-      let names = Hashtbl.create 64 in
-      let rec expr (e : A.expr) = (match e.desc with A.Attribute (_, n) -> Hashtbl.replace names n () | _ -> ()); List.iter expr (W.children e) in
+      let names = Hashtbl.create 64 and of_unit = ref "" in
+      let rec expr (e : A.expr) = (match e.desc with A.Attribute (_, n) -> if not (List.mem !of_unit (Hashtbl.find_all names n)) then Hashtbl.add names n !of_unit | _ -> ()); List.iter expr (W.children e) in
       let rec stmt (s : A.stmt) = List.iter expr (W.stmt_exprs s); List.iter (List.iter stmt) (W.blocks s);
         match s.s with A.FunctionDef f -> List.iter stmt f.body | A.ClassDef c -> List.iter stmt c.cbody | _ -> () in
-      List.iter (fun (u : unit_in) -> if Hashtbl.mem Types.dynamic_mods u.cname then List.iter stmt u.ast.body) units;
-      List.iter (fun fi -> if Hashtbl.mem Types.marked_mods fi.iu.cname && fi.icls <> None && Hashtbl.mem names fi.idef.fname then
+      List.iter (fun (u : unit_in) -> if Hashtbl.mem Types.dynamic_mods u.cname then begin
+          of_unit := (if Stdmods.in_dir u.path then u.cname else ""); List.iter stmt u.ast.body end) units;
+      List.iter (fun fi -> if Hashtbl.mem Types.marked_mods fi.iu.cname && fi.icls <> None
+                                   && List.exists (fun o -> o = "" || !Anys.reaches ~origin:o ~computed:None fi.iu.path (Option.get fi.icls)) (Hashtbl.find_all names fi.idef.fname) then
                     error fi.iu fi.istmt.sloc "is never called but by its name, by dynamic code") uncalled
     end;
     Anys.finish_run ();

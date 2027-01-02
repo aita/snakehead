@@ -197,8 +197,12 @@ def talk(s, c, name="localhost", inside=None, outside=None):
                     outside(tls)
     except ssl.SSLCertVerificationError as e:
         print("client:", type(e).__name__, text(e), e.verify_code, e.verify_message, e.reason)
-    except ssl.SSLError as e:
-        print("client:", type(e).__name__, text(e))
+    except (ssl.SSLError, ConnectionResetError, ConnectionAbortedError) as e:
+        # (on Windows the same of a server that refuses)
+        if os.name == "nt":
+            print("client: refused")
+        else:
+            print("client:", type(e).__name__, text(e) if isinstance(e, ssl.SSLError) else "")
     t.join()
     listener.close()
     print("server:", out)
@@ -298,8 +302,10 @@ def main():
     s, c = contexts_of()
     talk(s, c, inside=plain, outside=ends)
 
-    # one thread reads while another writes
+    # one thread reads while another writes (and waits as long as it takes: of a socket with a timeout, CPython's reading thread now and then
+    # takes the errno of the writing one for its own, a BlockingIOError)
     def both(t):
+        t.settimeout(None)
         got = []
 
         def reads():

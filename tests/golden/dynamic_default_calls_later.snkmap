@@ -3,32 +3,32 @@ file dynamic_default_calls_later.cppm dynamic_default_calls_later.py
 60 7 class C:
 file dynamic_default_calls_later.impl.cpp dynamic_default_calls_later.py
 30 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
-f 31 44 8 m
-47 3 def a(x, f=[]):
-67 4 return inner(x, f)
-f 48 68 3 a
-71 5 def inner(o, f): return o
-77 10 def helper(s): return len(s)
-f 78 94 10 helper
-97 12 def g(x, *, f=dict):
-109 13 if x is None: raise TypeError("x")
-115 14 return deep(x, f)
-f 98 117 12 g
-120 15 def deep(o, f):
-128 16 if isinstance(o, list): return [deep(v, f) for v in o]
-143 17 if isinstance(o, dict): return {deep(k, f): deep(v, f) for k, v in o.items()}
-169 18 return o
-f 121 170 15 deep
-173 15 def deep(o, f):
-175 18 return o
-179 0 
-187 3 def a(x, f=[]):
-193 6 print(a(1), a("a"))
-202 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
-205 9 c = C()
-207 11 print(c.m(1), c.m("a"), C().m(2))
-215 12 def g(x, *, f=dict):
-220 19 print(g([1, {"a": "b"}]), g("a"))
-f 180 229 1 <module>
-233 0 
-g 272
+f 31 45 8 m
+48 3 def a(x, f=[]):
+69 4 return inner(x, f)
+f 49 70 3 a
+73 5 def inner(o, f): return o
+79 10 def helper(s): return len(s)
+f 80 97 10 helper
+100 12 def g(x, *, f=dict):
+113 13 if x is None: raise TypeError("x")
+119 14 return deep(x, f)
+f 101 121 12 g
+124 15 def deep(o, f):
+133 16 if isinstance(o, list): return [deep(v, f) for v in o]
+148 17 if isinstance(o, dict): return {deep(k, f): deep(v, f) for k, v in o.items()}
+174 18 return o
+f 125 175 15 deep
+178 15 def deep(o, f):
+180 18 return o
+184 0 
+193 3 def a(x, f=[]):
+199 6 print(a(1), a("a"))
+208 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
+211 9 c = C()
+213 11 print(c.m(1), c.m("a"), C().m(2))
+221 12 def g(x, *, f=dict):
+226 19 print(g([1, {"a": "b"}]), g("a"))
+f 185 235 1 <module>
+239 0 
+g 278

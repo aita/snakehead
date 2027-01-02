@@ -35,44 +35,45 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 file dynamic_any_hints.cppm dynamic_any_hints.py
 53 8 class Vec:
 file dynamic_any_hints.impl.cpp dynamic_any_hints.py
-30 12 def __init__(self, x: Any, y: Any = 0) -> None:
-32 13 self.x = x
-33 14 self.y = y
-34 15 self.tag: Any = None
+29 12 def __init__(self, x: Any, y: Any = 0) -> None:
+33 13 self.x = x
+34 14 self.y = y
+35 15 self.tag: Any = None
+f 30 36 12 __init__
 39 17 def dot(self, o: Any) -> Any:
-45 18 return self.x * o.x + self.y * o.y
-f 40 51 17 dot
-54 20 def scaled(self, k: Any) -> Any:
-80 21 if k == 0:
-81 22 return None
-85 23 return Vec(self.x * k, self.y * k)
-f 55 88 20 scaled
-91 8 class Vec:
-f 92 130 8 __repr__
-133 26 def anything(x: Any) -> Any:
-135 27 return x
-139 30 def total(xs: Any) -> Any:
-143 31 t: Any = 0
-147 32 for x in xs:
-150 33 t += x
-155 34 return t
-f 140 156 30 total
-159 40 def main() -> None:
-163 41 v = Vec(1, 2.5)
-173 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-193 43 v.x = "text"
-194 44 v.tag = [1, "a"]
-199 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
-210 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-231 47 k: Any = 1
-232 48 k = k + 1
-233 49 print(k, type(k).__name__)
-f 160 234 40 main
-237 5 from typing import Any
-252 37 LIMIT: Any = 3
-256 52 main()
-f 238 257 1 <module>
-261 5 from typing import Any
+46 18 return self.x * o.x + self.y * o.y
+f 40 52 17 dot
+55 20 def scaled(self, k: Any) -> Any:
+93 21 if k == 0:
+94 22 return None
+98 23 return Vec(self.x * k, self.y * k)
+f 56 102 20 scaled
+105 8 class Vec:
+f 106 145 8 __repr__
+148 26 def anything(x: Any) -> Any:
+150 27 return x
+154 30 def total(xs: Any) -> Any:
+159 31 t: Any = 0
+163 32 for x in xs:
+166 33 t += x
+171 34 return t
+f 155 172 30 total
+175 40 def main() -> None:
+179 41 v = Vec(1, 2.5)
+188 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+210 43 v.x = "text"
+211 44 v.tag = [1, "a"]
+213 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+223 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+244 47 k: Any = 1
+245 48 k = k + 1
+246 49 print(k, type(k).__name__)
+f 176 247 40 main
+250 5 from typing import Any
+266 37 LIMIT: Any = 3
+270 52 main()
+f 251 271 1 <module>
+275 5 from typing import Any
 g 325
 326 5 from typing import Any
 g 332

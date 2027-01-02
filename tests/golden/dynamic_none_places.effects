@@ -1,0 +1,87 @@
+[../../stdlib/_dyn_class_parts.py]
+attributes: noraise; may allocate: line 18 a dict
+[../../stdlib/_dyn_docs.py]
+note: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+module_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[../../stdlib/_dyn_typing.py]
+TypeVar.__init__: noraise; noalloc
+TypeVar.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 runs a dynamic operation, which may do anything
+[dynamic_none_places.py]
+P.__init__: noraise; noalloc
+P.me: noraise; noalloc
+P.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 calls module_of, which runs a dynamic operation, which may do anything (line 49)
+pick: noraise; may allocate: line 20 allocates a P object (it escapes: returned at line 20)
+num: noraise; noalloc
+tried: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 29 calls a function value, which may do anything
+listed: may raise TypeError; may allocate: line 35 allocates a list
+Held.__init__: noraise; may allocate: line 50 allocates a list
+Held.put: may raise TypeError; may allocate: line 54 appends to a list, which can allocate
+Held.first: may raise IndexError; noalloc
+total: may raise AttributeError; may allocate: line 69 allocates a list
+paired: noraise; may allocate: line 78 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+R.__init__: noraise; may allocate: line 90 allocates a P object (it escapes: stored in a field at line 90)
+R.p: noraise; noalloc
+R.$set_p: noraise; noalloc
+same: noraise; noalloc
+fst: may raise IndexError; noalloc
+app: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 121 runs a dynamic operation, which may do anything
+get: noraise; noalloc
+either: noraise; may allocate: line 135 allocates a str
+other: may raise AttributeError; may allocate: line 139 allocates a str
+A.f: may raise NotImplementedError; noalloc
+A.g: noraise; may allocate: line 159 allocates a P object (it escapes: returned at line 159)
+B.f: may raise AttributeError; noalloc
+B.g: noraise; may allocate: line 167 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+C.f: may raise AttributeError; noalloc
+C.g: noraise; may allocate: line 175 calls B.g, which calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 155 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 155 calls $init, which runs a dynamic operation, which may do anything (line 155)
+lambda (line 44): may raise TypeError; may allocate: line 44 calls listed, which allocates a list (line 35)
+lambda (line 44): may raise TypeError; may allocate: line 44 calls listed, which allocates a list (line 35)
+lambda (line 44): may raise TypeError; may allocate: line 44 calls listed, which allocates a list (line 35)
+lambda (line 45): may raise TypeError; may allocate: line 45 calls listed, which allocates a list (line 35)
+lambda (line 45): may raise TypeError; may allocate: line 45 calls listed, which allocates a list (line 35)
+lambda (line 45): may raise TypeError; may allocate: line 45 calls listed, which allocates a list (line 35)
+lambda (line 63): may raise NameError, IndexError; noalloc
+lambda (line 63): may raise NameError, IndexError; noalloc
+lambda (line 63): may raise NameError, IndexError; noalloc
+lambda (line 64): may raise KeyError, NameError; noalloc
+lambda (line 64): may raise KeyError, NameError; noalloc
+lambda (line 64): may raise KeyError, NameError; noalloc
+lambda (line 65): may raise AttributeError, NameError, IndexError; noalloc
+lambda (line 65): may raise AttributeError, NameError, IndexError; noalloc
+lambda (line 65): may raise AttributeError, NameError, IndexError; noalloc
+lambda (line 72): may raise NameError, AttributeError; may allocate: line 72 calls total, which allocates a list (line 69)
+lambda (line 72): may raise NameError, AttributeError; may allocate: line 72 calls total, which allocates a list (line 69)
+lambda (line 72): may raise NameError, AttributeError; may allocate: line 72 calls total, which allocates a list (line 69)
+lambda (line 74): may raise NameError, AttributeError; may allocate: line 74 calls total, which allocates a list (line 69)
+lambda (line 74): may raise NameError, AttributeError; may allocate: line 74 calls total, which allocates a list (line 69)
+lambda (line 74): may raise NameError, AttributeError; may allocate: line 74 calls total, which allocates a list (line 69)
+lambda (line 85): may raise AttributeError; may allocate: line 85 calls paired, which calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 85): may raise AttributeError; may allocate: line 85 calls paired, which calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 85): may raise AttributeError; may allocate: line 85 calls paired, which calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 105): may raise AttributeError, NameError; noalloc
+lambda (line 128): noraise; may allocate: line 128 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 129): may raise IndexError; may allocate: line 129 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 130): may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 130 makes a function value, which allocates
+lambda (line 131): may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 131 makes a function value, which allocates
+lambda (line 145): may raise KeyError, NameError, BaseException, AttributeError; may allocate: line 145 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 146): may raise KeyError, NameError, BaseException, AttributeError; may allocate: line 146 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 148): may raise NameError, BaseException, AttributeError; may allocate: line 148 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 150): may raise NameError; may allocate: line 150 calls either, which allocates a str (line 135)
+lambda (line 150): may raise NameError; may allocate: line 150 calls either, which allocates a str (line 135)
+lambda (line 150): may raise BaseException, AttributeError, NameError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 150 makes a function value, which allocates
+lambda (line 152): may raise BaseException, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 152 makes a function value, which allocates
+lambda (line 180): may raise NameError, NotImplementedError, AttributeError; may allocate: line 180 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 180): may raise NameError, NotImplementedError, AttributeError; may allocate: line 180 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 180): may raise NameError, NotImplementedError, AttributeError; may allocate: line 180 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 181): may raise NameError, NotImplementedError, AttributeError; may allocate: line 181 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 181): may raise NameError, NotImplementedError, AttributeError; may allocate: line 181 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 181): may raise NameError, NotImplementedError, AttributeError; may allocate: line 181 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 182): may raise NameError; may allocate: line 182 calls A.g, which allocates a P object (it escapes: returned at line 159) (line 159)
+lambda (line 183): may raise AttributeError, NameError; may allocate: line 183 calls A.g, which allocates a P object (it escapes: returned at line 159) (line 159)
+lambda (line 183): may raise AttributeError, NameError; may allocate: line 183 calls A.g, which allocates a P object (it escapes: returned at line 159) (line 159)
+lambda (line 183): may raise AttributeError, NameError; may allocate: line 183 calls A.g, which allocates a P object (it escapes: returned at line 159) (line 159)

@@ -46,6 +46,7 @@ SNK_SMALL void Bag::init_(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init__", 17, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(this, _dyn_kw, kw);
     // L17: self.__dict__.update(kw)
@@ -60,6 +61,7 @@ str Bag::repr_()
 {
     SNK_DEF("__repr__", 18, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L18: return "Bag(" + ", ".join(f"{k}={v!r}" for k, v in self.__dict__.items()) + ")"
@@ -98,6 +100,7 @@ bool Bag::eq_(Any o)
 {
     SNK_DEF_RECURSIVE("__eq__", 19, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     bool value_1;
     bool quick_1 = false;  SNK_ROOTS(this, o, (Any) object_dict_1);
@@ -140,6 +143,7 @@ SNK_SMALL Any g(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("g", 22, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(_dyn_kw, kw);  SNK_ROOTS(_dyn_kw, kw, (Any) tmp_1);
     // L22: return sorted(kw.items())
@@ -154,6 +158,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_z_1{"z"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_w_1{"w"};
@@ -164,7 +169,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_format_1{"format"};
     static constinit const py::dyn::Site site_update_1{"update"};
-    static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS_GROUPS(((C*) c_1, (Any) held8, (C*) c_2, (Any) f_1, (Any) tmp_1,
                     (Any) held8_2, (Any) held8_3, (Any) item9_4, (Any) object_dict_1, (Any) tmp_2,
                     (py::dyn::Loop) loop_1, (Any) k_1, (Any) v_1, (Any) f_2, (Any) tmp_3,
@@ -181,7 +185,7 @@ void snk_h_top()
                     (Bag*) b_8, (Any) tmp_14, (Any) object_dict_4, (Any) held23_2, (Any) tmp_15,
                     (Any) tmp_16, (Bag*) b_9, (Any) tmp_17, (Any) object_dict_5, (Any) tmp_18,
                     (Any) held23_3, (Bag*) b_10, (Any) tmp_19, (Any) object_dict_6, (Any) held23_4,
-                    (Any) tmp_22, (Bag*) e2_2));
+                    (Any) attribute_of_7, (Bag*) e2_2));
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     // L6: c = C(1)
     C* c_1 = py::init(py::make<C>(), py::box(Int(1)));  SNK_KEEP(c_1); SNK_CHECK_GC(6);
@@ -383,12 +387,13 @@ void snk_h_top()
     Bag* e2_1 = dynamic_object_dict::e2;
     Any tmp_21 = py::box(e2_1);  SNK_CHECK(24); SNK_GC_WITH(tmp_21);
     Any object_dict_7 = ::snk::_dyn_vars::object_dict(tmp_21);  SNK_CHECK(24);
-    Any tmp_22 = py::dyn::method_there(site_update_1, object_dict_7);
-            SNK_KEEP(tmp_22); SNK_CHECK(24);
+    Any attribute_of_7 = py::dyn::method_held(site_update_1, object_dict_7);
+            SNK_KEEP(attribute_of_7); SNK_CHECK(24);
     Bag* b_11 = dynamic_object_dict::b;
-    Any tmp_23 = py::box(b_11);  SNK_CHECK(24); SNK_GC_WITH(tmp_23);
-    Any object_dict_8 = ::snk::_dyn_vars::object_dict(tmp_23);  SNK_CHECK(24);
-    py::dyn::callmethod(site_update_2, tmp_22, {object_dict_8});  SNK_DROP(tmp_22); SNK_CHECK(24);
+    Any tmp_22 = py::box(b_11);  SNK_CHECK(24); SNK_GC_WITH(tmp_22);
+    Any object_dict_8 = ::snk::_dyn_vars::object_dict(tmp_22);  SNK_CHECK(24);
+    Any attribute_value_7 = py::dyn::call(attribute_of_7, {object_dict_8});
+            SNK_DROP(attribute_of_7); SNK_CHECK(24);
     // L25: print(e2)
     Bag* e2_2 = dynamic_object_dict::e2;  SNK_KEEP(e2_2);
     str _str_1 = e2_2->str_();  SNK_DROP(e2_2); SNK_CHECK(25);

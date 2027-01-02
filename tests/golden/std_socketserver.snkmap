@@ -3094,26 +3094,26 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: mode=python
-29 0 
-43 25 
-85 26 
-105 27 
-125 28 
-145 29 
-172 32 
-180 33 
-199 34 
-218 35 
-236 36 
-254 37 
-274 38 
-294 39 
-312 315 
-315 310 
-337 319 
-f 26 393 1 <module>
-397 1 # snakehead: mode=python
+25 1 # snakehead: dynamic
+30 0 
+44 25 
+86 26 
+106 27 
+126 28 
+146 29 
+173 32 
+181 33 
+200 34 
+219 35 
+237 36 
+255 37 
+275 38 
+295 39 
+313 315 
+316 310 
+338 319 
+f 26 394 1 <module>
+398 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -4962,60 +4962,60 @@ f 52 61 17 handle
 69 23 raise KeyError("in the handler")
 f 65 70 22 handle
 73 30 def handle_error(self, request, client_address):
-80 31 self.errors += 1
-f 74 86 30 handle_error
-89 33 def verify_request(self, request, client_address):
-96 34 return self.errors < 2
-f 90 99 33 verify_request
-102 2 import socket
-146 0 
-155 2 import socket
-156 3 import socketserver
-157 27 allow_reuse_address = True
-159 28 errors = 0
-162 37 for cls in (socketserver.TCPServer, socketserver.ThreadingTCPServer):
-193 38 with cls(("127.0.0.1", 0), Upper) as server:
-205 39 t = threading.Thread(target=server.serve_forever)
-222 40 t.start()
-225 41 clients = [socket.create_connection(server.server_address) for _ in range(3 if cls is socketserver.ThreadingTCPServer else 1)]
-255 42 for i, c in enumerate(reversed(clients)):
-278 43 c.sendall(("line %d\n" % i).encode())
-288 44 print(c.recv(100))
-297 45 for c in clients:
-302 46 c.close()
-306 47 server.shutdown()
-309 48 t.join()
-l 202 312
-313 38 with cls(("127.0.0.1", 0), Upper) as server:
-l 313 347
-l 201 348
-l 349 353
-364 49 with socketserver.UDPServer(("127.0.0.1", 0), Packet) as server:
-376 50 c = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-383 51 c.sendto(b"abc", server.server_address)
-391 52 server.handle_request()
-394 53 print(c.recv(10))
-398 54 server.timeout = 0.01
-400 55 server.handle_request()
-402 56 c.close()
-l 368 403
-405 57 server = Quiet(("127.0.0.1", 0), Broken)
-409 58 for _ in range(3):
-415 59 c = socket.create_connection(server.server_address)
-423 60 server.handle_request()
-426 61 print(c.recv(5), server.errors)
-432 62 c.close()
-436 63 server.server_close()
-439 64 print(server.fileno())
-f 103 442 1 <module>
-446 2 import socket
-g 527
-528 2 import socket
-g 542
-543 2 import socket
-g 557
-558 2 import socket
-g 576
-577 2 import socket
+81 31 self.errors += 1
+f 74 87 30 handle_error
+90 33 def verify_request(self, request, client_address):
+98 34 return self.errors < 2
+f 91 101 33 verify_request
+104 2 import socket
+149 0 
+158 2 import socket
+159 3 import socketserver
+160 27 allow_reuse_address = True
+162 28 errors = 0
+165 37 for cls in (socketserver.TCPServer, socketserver.ThreadingTCPServer):
+196 38 with cls(("127.0.0.1", 0), Upper) as server:
+208 39 t = threading.Thread(target=server.serve_forever)
+225 40 t.start()
+228 41 clients = [socket.create_connection(server.server_address) for _ in range(3 if cls is socketserver.ThreadingTCPServer else 1)]
+258 42 for i, c in enumerate(reversed(clients)):
+281 43 c.sendall(("line %d\n" % i).encode())
+291 44 print(c.recv(100))
+300 45 for c in clients:
+305 46 c.close()
+309 47 server.shutdown()
+312 48 t.join()
+l 205 315
+316 38 with cls(("127.0.0.1", 0), Upper) as server:
+l 316 350
+l 204 351
+l 352 356
+367 49 with socketserver.UDPServer(("127.0.0.1", 0), Packet) as server:
+379 50 c = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+386 51 c.sendto(b"abc", server.server_address)
+394 52 server.handle_request()
+397 53 print(c.recv(10))
+401 54 server.timeout = 0.01
+403 55 server.handle_request()
+405 56 c.close()
+l 371 406
+408 57 server = Quiet(("127.0.0.1", 0), Broken)
+412 58 for _ in range(3):
+418 59 c = socket.create_connection(server.server_address)
+426 60 server.handle_request()
+429 61 print(c.recv(5), server.errors)
+435 62 c.close()
+439 63 server.server_close()
+442 64 print(server.fileno())
+f 105 445 1 <module>
+449 2 import socket
+g 530
+531 2 import socket
+g 545
+546 2 import socket
+g 560
+561 2 import socket
 g 579
 580 2 import socket
+g 582
+583 2 import socket

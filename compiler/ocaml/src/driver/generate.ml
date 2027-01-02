@@ -67,7 +67,7 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
    module, which clang refuses ("different definitions in different modules"). Such a program
-   is built in the header form, with a note (build); `snakehead emit cpp --cxx-modules` reports it. (Where the
+   is built in the header form, with a note (build); `snakehead emit cpp ` reports it. (Where the
    compiler merges the two, [header_hosts], a program whose host has main() is too: main's unit is no
    module's, so the header has no global module fragment there, and clang 19 does not merge.) A
    header that includes only snakehead/host.h (the C interface) builds in both forms. *)
@@ -183,7 +183,7 @@ let on_trees : (trees -> unit) option ref = ref None
 
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
-   link-time optimisation keeps them inside, so that they are inlined into other modules, unless --separate-methods
+   link-time optimisation keeps them inside, so that they are inlined into other modules, unless separate-methods
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
@@ -439,16 +439,25 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
   let interface n = match owner n with
     | Some u -> cycle_text u
     | None -> Option.get (text_of (files_of n) (if modules then ".cppm" else ".hpp")) in
+  (* fma = true in [build]: the compiler may fuse in the text of the program's own modules, and in nothing of the runtime's or the
+     standard modules', some of which count on each rounding (math.fsum). On the same line, which the source map counts *)
+  let fused n text =
+    if not project.fma || Semantic.Stdmods.is_std_module n then text
+    else
+      let opens l = String.starts_with ~prefix:"namespace snk" l && String.ends_with ~suffix:" {" l in
+      let lines = String.split_on_char '\n' text in
+      if not (List.exists opens lines) then text
+      else String.concat "\n" (List.map (fun l -> if opens l then l ^ "  SNK_FMA_ON" else l) lines) ^ "SNK_FMA_OFF\n" in
   { program = p.name; modules;
-    cppms = (if not modules then []
+    cppms = List.map (fun (n, t) -> (n, fused n t)) (if not modules then []
              else List.map (fun n ->
                  if List.mem_assoc n cycles then (n, cycle_text n)
                  else match owner n with
                    | Some u -> (n, Cppgen.Cycle_unit.forwarding_module ~member:n ~unit:u ~file:(file_of n))
                    | None -> (n, interface n)) order);
-    impls = (if modules then List.map (fun n -> (n, Option.get (text_of (files_of n) ".impl.cpp"))) names else []);
+    impls = List.map (fun (n, t) -> (n, fused n t)) (if modules then List.map (fun n -> (n, Option.get (text_of (files_of n) ".impl.cpp"))) names else []);
     owners = List.concat_map (fun (u, ms) -> List.map (fun (m : Hir.module_) -> (m.mod_name, u)) ms) cycles;
-    headers = (if modules then []
+    headers = List.map (fun (n, h, c) -> (n, fused n h, List.map (fun (f, t) -> (f, fused n t)) c)) (if modules then []
                else List.map (fun n ->
                    if List.mem_assoc n cycles then (n, cycle_text n, [])
                    else match owner n with

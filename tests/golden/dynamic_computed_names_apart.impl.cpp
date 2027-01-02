@@ -49,6 +49,7 @@ Options* Options::apply(Any changes)
 {
     SNK_DEF("apply", 16, Options*);
 
+    const py::call_level level_;
     Any key;  SNK_ROOTS(this, changes, key, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_1);
     // L17: for key in changes:
     //          setattr(self, key, changes[key])
@@ -172,8 +173,9 @@ Int Leaf::weigh(Scale* scale)
 // L72: def flags(p: Point, names):
 void flags(Point* p, list<str> names)
 {
-    SNK_DEF("flags", 72, void);  SNK_ROOTS(p, names, (str) name);
+    SNK_DEF("flags", 72, void);
 
+    const py::call_level level_;  SNK_ROOTS(p, names, (str) name);
     for (str name : names) {  SNK_KEEP(name); SNK_GC_POLL(73);
         py::dyn::run(py::dyn::Op(49), "setattr", {py::box(p), py::box(name), py::box(true)});
                 SNK_CHECK(74);
@@ -192,6 +194,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_describe_1{"describe"};
     static constinit const py::dyn::Site site_describe_2{"describe"};
     static constinit const py::dyn::Site site_extra_1{"extra"};

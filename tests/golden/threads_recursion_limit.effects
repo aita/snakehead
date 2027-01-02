@@ -32,7 +32,8 @@ down: noraise; may allocate: line 9 makes an int that has no range (`n` is a par
 endless: noraise; may allocate: line 13 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 ask: noraise; may allocate: line 18 calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 9)
 run_off: noraise; may allocate: line 26 calls endless, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 13)
-in_threads: may raise RuntimeError, ValueError, OverflowError; may allocate: line 33 allocates a list
-main: may raise RuntimeError, ValueError, OverflowError; may allocate: line 43 calls in_threads, which allocates a list (line 33)
+endless_in_threads: may raise RuntimeError, ValueError, OverflowError; may allocate: line 33 allocates a list
+in_threads: may raise RuntimeError, ValueError, OverflowError; may allocate: line 43 allocates a list
+main: may raise RuntimeError, ValueError, OverflowError; may allocate: line 53 calls in_threads, which allocates a list (line 43)
 $init: may raise RuntimeError, ValueError, OverflowError; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise RuntimeError, ValueError, OverflowError; may allocate: line 1 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

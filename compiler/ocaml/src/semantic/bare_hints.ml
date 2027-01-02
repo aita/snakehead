@@ -88,20 +88,53 @@ let rec falls (body : A.stmt list) =
       | A.Try (b, hs, o, f) -> falls f && (falls (b @ o) || List.exists (fun (h : A.handler) -> falls h.hbody) hs)
       | _ -> true)
 
-(* (of a module whose names are all Anys, only the class attributes) *)
-let module_ ?(any = false) path (m : A.module_) : A.module_ =
+(* typing's Any by its names in [m] *)
+let names_of_any (m : A.module_) =
+  List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some "typing", names, _) -> List.filter_map (fun (a : A.alias) -> if a.aname = "Any" then Some (Option.value a.asname ~default:"Any") else None) names
+      | _ -> []) m.body
+
+let rec has_any ?(i = 0) t = i + 3 <= String.length t && (String.sub t i 3 = "Any" || has_any ~i:(i + 1) t)
+
+(* Whether [m], a module as it is written, has a hint that is Any or a container of Anys. (The passes of dynamic code write such
+   hints too, and import Any for them: without those alone a program is no other, and a load of it from the start for nothing) *)
+let writes_any (m : A.module_) =
+  let names = names_of_any m in
+  let hint e =
+    let was = !any_names in
+    any_names := names;
+    let b = of_hint e in
+    any_names := was;
+    (match b with Some b -> b.kind = Anything || b.of_any | None -> false)
+    (* (`typing.Any`, and a hint in quotes, which may have one: names by the time that hints are left out) *)
+    || Ast_walk.exists_expr (fun e -> match e.desc with
+        | A.Attribute (_, "Any") -> true
+        | A.Constant (A.Str t) -> has_any t
+        | _ -> false) e in
+  let hint (e : A.expr) = hint e || (match e.desc with A.Subscript ({ desc = A.Name "ClassVar"; _ }, a) -> hint a | _ -> false) in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.FunctionDef f ->
+       let a = f.fargs in
+       Option.fold ~none:false ~some:hint f.returns
+       || List.exists (fun (x : A.arg) -> Option.fold ~none:false ~some:hint x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs)
+       || List.exists stmt f.body
+     | A.ClassDef c -> List.exists stmt c.cbody
+     | A.AnnAssign (_, h, _, _) -> hint h
+     | _ -> false)
+    || List.exists (List.exists stmt) (Ast_walk.blocks s) in
+  List.exists stmt m.body
+
+(* (of a module whose names are all Anys, only the class attributes) [written]: the module as its source has it *)
+let module_ ?(any = false) ~(written : A.module_ Lazy.t) path (m : A.module_) : A.module_ =
   let asks_hints = lazy (
     let asks (e : A.expr) = match e.desc with
       | A.Name n | A.Attribute (_, n) -> List.mem n [ "__annotations__"; "get_type_hints"; "get_annotations"; "signature"; "__annotate__" ]
       | _ -> false in
     let rec block b = List.exists (fun (s : A.stmt) -> List.exists (Ast_walk.exists_expr asks) (Ast_walk.own_exprs s) || List.exists block (Ast_walk.blocks s)) b in
     block m.body) in
-  any_names := if any && any_hints && not (Lazy.force asks_hints) then
-      List.concat_map (fun (s : A.stmt) -> match s.s with
-          | A.ImportFrom (Some "typing", names, _) -> List.filter_map (fun (a : A.alias) -> if a.aname = "Any" then Some (Option.value a.asname ~default:"Any") else None) names
-          | _ -> []) m.body
-    else [];
-  if !keep_any then (any_seen := !any_seen || !any_names <> []; any_names := []);
+  any_names := if any && any_hints && not (Lazy.force asks_hints) then names_of_any m else [];
+  if !keep_any then (any_seen := !any_seen || (!any_names <> [] && writes_any (Lazy.force written)); any_names := []);
   let own = List.filter (fun (n, _) -> n <> "deque" && Implicit_import.binds n m.body) kinds in
   let of_hint (e : A.expr) =
     match of_hint e with

@@ -146,6 +146,7 @@ Any objects()
 {
     SNK_DEF("objects", 14, Any);
 
+    const py::call_level level_;
     Plain* plain = py::make<Plain>();
     // L16: return [plain, Plain(), [], [], {}, {}, {1}, (1, []), "text of its own" * 2, b"bytes" *
     //         3, bytearray(b"a"), range(3), function, Plain,
@@ -206,6 +207,7 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any held = py::dyn::unbound();
             SNK_ROOTS((Any) held, (list<Int>) comp, (Any) x, (py::dyn::Loop) loop_1,

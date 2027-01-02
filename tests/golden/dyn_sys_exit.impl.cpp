@@ -23,6 +23,7 @@ void leave(Any x)
 {
     SNK_DEF("leave", 6, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_code_1{"code"};
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS((Any) tmp_1, (str) held10, (Any) held10_2);
@@ -45,6 +46,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L13: for v in (0, 3, None, "text", True, 2.5, [1]):
     //          leave(v)
     Any tmp_1 = py::box(Int(0));  SNK_GC_WITH(tmp_1);

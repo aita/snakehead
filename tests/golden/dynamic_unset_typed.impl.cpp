@@ -118,6 +118,7 @@ Int loop(Any n)
 {
     SNK_DEF("loop", 6, Int);
 
+    const py::call_level level_;
     Int v;
     bool is_set_v = false;
     // L7: for i in range(n):
@@ -164,6 +165,7 @@ str walrus(Any xs)
 {
     SNK_DEF("walrus", 12, str);
 
+    const py::call_level level_;
     str z;
     bool is_set_z = false;
     Any y = py::dyn::unbound();
@@ -218,6 +220,7 @@ Any closed(Any n)
 {
     SNK_DEF("closed", 20, Any);
 
+    const py::call_level level_;
     double k;
     bool is_set_k = false;  SNK_ROOTS(n, (fn<double()>) g, (str) print_arg0);
     // L21: if n:
@@ -252,6 +255,7 @@ void with_(Any b)
 {
     SNK_DEF("with_", 32, void);
 
+    const py::call_level level_;
     str m;
     bool is_set_m = false;
     std::int64_t w;
@@ -344,6 +348,7 @@ Int aug(Any n)
     static constexpr py::Function fn_{"aug", snk_file_, 52};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     std::int64_t t;
     bool is_set_t = false;  SNK_ROOTS(n);
     // L53: if n > 1:
@@ -377,6 +382,7 @@ Any many(Any n)
 {
     SNK_DEF("many", 59, Any);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
     Any c = py::dyn::unbound();
@@ -421,6 +427,7 @@ Any wh(Any n)
 {
     SNK_DEF("wh", 72, Any);
 
+    const py::call_level level_;
     Any r = py::dyn::unbound();  SNK_ROOTS(n, r);
     // L73: while n:
     //          r = n
@@ -446,20 +453,17 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_unset_typed::f = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_unset_typed::snk_h_set_f = false;
-    dynamic_unset_typed::r = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_unset_typed::snk_h_set_r = false;
+    const py::call_level level_;
             SNK_ROOTS((Any) tmp_1, (std::pair<Any, Any>) tmp_2, (Any) tmp_3,
                     (std::pair<Any, Any>) tmp_4, (Any) tmp_5, (std::pair<Any, Any>) tmp_6,
                     (Any) tmp_7, (std::pair<Any, Any>) tmp_8, (Any) tmp_9,
                     (std::pair<Any, Any>) tmp_10, (Any) tmp_11, (std::pair<Any, Any>) tmp_12,
                     (Any) tmp_13, (std::pair<Any, Any>) tmp_14, (Any) tmp_15,
                     (std::pair<Any, Any>) tmp_16, (py::shadow::ErasedWide) held,
-                    (std::pair<Any, Any>) item81_4, (std::pair<Any, Any>) values_1,
-                    (Any) _dyn_f_81_0_1, (Any) args_1, (py::dyn::Loop) loop_1, (Any) f_1, (Any) a_1,
-                    (Any) tmp_17, (Any) f_2, (Any) tmp_18, (Any) value_1, (Any) r_1, (Any) f_3,
-                    (str) print_arg0, (Int) loop_2, (Int) aug_1);
+                    (std::pair<Any, Any>) item81_4, (std::pair<Any, Any>) values_1, (Any) args_1,
+                    (py::dyn::Loop) loop_1, (Any) f_1, (Any) a_1, (Any) tmp_17, (Any) f_2,
+                    (Any) tmp_18, (Any) value_1, (Any) r_1, (Any) f_3, (str) print_arg0,
+                    (Int) loop_2, (Int) aug_1);
     // L81: for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_,
     //         (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
     //          for a in args:
@@ -570,17 +574,12 @@ void snk_h_top()
             //         (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh,
             //         (2, 0))]:
             std::pair<Any, Any> values_1 = item81_4;  SNK_KEEP(values_1);
-            dynamic_unset_typed::_dyn_f_81_0 = py::stored_global<Any>(values_1.first);
+            dynamic_unset_typed::f = py::stored_global<Any>(values_1.first);
             dynamic_unset_typed::args = py::stored_global<Any>(values_1.second);
 
-            dynamic_unset_typed::snk_h_set_Zudyn_f_81_0 = true;
+            dynamic_unset_typed::snk_h_set_f = true;
 
             dynamic_unset_typed::snk_h_set_args = true;
-
-            Any _dyn_f_81_0_1 = dynamic_unset_typed::_dyn_f_81_0;  SNK_KEEP(_dyn_f_81_0_1);
-            dynamic_unset_typed::f = py::stored_global<Any>(_dyn_f_81_0_1);
-
-            dynamic_unset_typed::snk_h_set_f = true;
             // L82: for a in args:
             //          try:
             //              r = f(a)
@@ -652,7 +651,7 @@ void snk_h_top()
                             SNK_DROP(print_arg0); SNK_CHECK(87);
                 } SNK_END_TRY
             }
-                    SNK_DROP(_dyn_f_81_0_1, args_1, loop_1, values_1); SNK_CHECK(82);
+                    SNK_DROP(args_1, loop_1, values_1); SNK_CHECK(82);
         }
     }
             SNK_DROP(tmp_1, tmp_11, tmp_13, tmp_15, tmp_3, tmp_5, tmp_7, tmp_9);
@@ -682,12 +681,12 @@ void snk_h_init()
     }
 }
 
-// L0: def loop(n):
+// L81: for f
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_unset_typed::snk_h_init();  SNK_CHECK(0);
+    dynamic_unset_typed::snk_h_init();  SNK_CHECK(81);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

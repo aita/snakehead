@@ -8,7 +8,8 @@ that no Any of some names answered, and with --suites those of bench/awfy, bench
 
     python tests/types_lost.py [--suites] [--only TEXT] [--snakehead PATH]
 
-The programs with 9 names of 10 as Anys and no such error are named below the tables.
+The programs with 9 names of 10 as Anys and no such error are named below the tables, and so are those that the flow of types
+(docs/design/flow-types.md) says nothing of, each with what is in its way.
 tests/checks_test.py holds the corpus's list to tests/checks/types_lost.txt. `snakehead check --pedantic` says the same of
 one program, and what each name's type was lost for.
 """
@@ -37,6 +38,7 @@ class Found:
     anys: int = 0
     lost: str = ""         # the error that made every name an Any; "" where some kept a type
     text: str = ""         # what check printed, where it failed
+    open: str = ""         # why the flow of types says nothing of the program (docs/design/flow-types.md, 4); "" where it is solved, or an ordinary one
 
 
 def corpus() -> list[tuple[str, Path, list[str]]]:
@@ -83,15 +85,16 @@ def look(snakehead: Path, program: tuple[str, Path, list[str]]) -> Found:
                        env={**os.environ, "SNAKEHEAD_DYNAMIC_WHY": "1"})
     # (of the last order that the compiler loaded it in: the one with the solver first is given up where it loses them)
     # (a wrong hint is found with every name an Any, and dropped: the types are back in the next round)
-    lost = re.search(r"^every name an Any, for: (.*)$(?!\n\d+ \S+: a hint dropped)", re.split("flow first: given up|once more with the hints of", r.stderr)[-1], re.M)
+    lost = re.search(r"^every name an Any, for: (.*)$(?!\n\d+ \S+: a hint dropped)", re.split("flow first: given up|once more with the hints of|the hints stay as they are written", r.stderr)[-1], re.M)
     counts = [(int(a), int(b)) for a, b in re.findall(r": (\d+) names without hints: (\d+) are Any", r.stdout + r.stderr)]
     why = lost[1] if lost else ""
     if why == "(no name to add)":   # (the last error that no name answered)
         before = re.findall(r"^\d+ (\S+:\d+:\d+): Anys, for: (.*)$", r.stderr[:lost.start()] if lost else "", re.M)
         why = f"{before[-1][0]}: {before[-1][1]}" if before else why
     why = re.sub(r"\S*[/\\](?=[^/\\\s:]+\.py:)", "", why)
+    unsolved = re.findall(r"^flow: not solved[:,] (?:\S+\.py:(?:\d+: )?)?\s*(.*)$", r.stderr, re.M)
     return Found(name, r.returncode, sum(a for a, _ in counts), sum(b for _, b in counts), why,
-                 "" if r.returncode == 0 else (r.stdout + r.stderr).strip()[-300:])
+                 "" if r.returncode == 0 else (r.stdout + r.stderr).strip()[-300:], unsolved[-1] if unsolved else "")
 
 
 def look_all(snakehead: Path, programs: list[tuple[str, Path, list[str]]]) -> list[Found]:
@@ -111,7 +114,9 @@ def kind(why: str) -> str:
 def report(found: list[Found]) -> str:
     """What tests/checks/types_lost.txt holds: no counts of names, which any change of a program moves."""
     lost = [f for f in found if f.lost and f.status == 0]
-    return f"{len(lost)} programs lose every type\n" + "".join(f"{f.name}: {kind(f.lost)}\n" for f in lost)
+    unsolved = [f for f in found if f.open and f.status == 0]
+    return (f"{len(lost)} programs lose every type\n" + "".join(f"{f.name}: {kind(f.lost)}\n" for f in lost)
+            + f"{len(unsolved)} programs whose types are not followed from place to place\n" + "".join(f"{f.name}: {f.open}\n" for f in unsolved))
 
 
 def main() -> int:
@@ -130,6 +135,10 @@ def main() -> int:
     print("\n| how many | error |\n|---:|---|")
     for why, n in Counter(kind(f.lost) for f in lost).most_common():
         print(f"| {n} | {why.replace('|', chr(92) + '|')} |")
+    unsolved = [f for f in found if f.open and f.status == 0]
+    if unsolved:
+        print(f"\n{len(unsolved)} whose types are not followed from place to place:\n")
+        print("".join(f"- {f.name}: {f.open}\n" for f in unsolved), end="")
     nearly = [f for f in found if f.status == 0 and not f.lost and f.names >= 10 and f.anys * 10 >= f.names * 9]
     if nearly:
         print("\nNearly every name an Any, by several errors: " + ", ".join(f"{f.name} ({f.anys} of {f.names})" for f in nearly))

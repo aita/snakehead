@@ -38,6 +38,7 @@ SNK_SMALL Int Log::add(tuple_of<Any> _dyn_parts)
 {
     SNK_DEF("add", 28, Int);
 
+    const py::call_level level_;
     Any parts = py::box(_dyn_parts);  SNK_GC_WITH(this, _dyn_parts, parts);  SNK_ROOTS(this);
     // L29: self.parts = self.parts + parts
     Any tmp_1 = py::dyn::add(this->parts, parts);  SNK_CHECK(29);
@@ -52,6 +53,7 @@ SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tries", 6, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);  SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1);
     // L7: return f(*a)
     Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
@@ -66,6 +68,7 @@ str named(std::variant<Int, str> first, tuple_of<Any> rest, str sep, dict<str, A
 {
     SNK_DEF("named", 10, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
 
     Any more = py::box(_dyn_more);  SNK_GC_WITH(first, rest, sep, _dyn_more, more);
@@ -100,8 +103,9 @@ SNK_SMALL Int total(Int n, tuple_of<Int> xs)
 // L18: def two(xs, n):
 SNK_SMALL Any two(Any xs, Any n)
 {
-    SNK_DEF("two", 18, Any);  SNK_ROOTS(xs, n);
+    SNK_DEF("two", 18, Any);
 
+    const py::call_level level_;  SNK_ROOTS(xs, n);
     py::dyn::setitem(xs, py::box(Int(0)), n);  SNK_DROP(n); SNK_CHECK_GC(19);
     return xs;
 }
@@ -111,6 +115,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_packed_arguments::xs = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_packed_arguments::xs = py::stored_global<Any>(

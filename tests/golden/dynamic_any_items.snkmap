@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_any_items.cppm dynamic_any_items.py
-30 7 class Bag:
+29 7 class Bag:
 file dynamic_any_items.impl.cpp dynamic_any_items.py
 30 8 def __init__(self) -> None:
 34 9 self.items: list[Any] = []
@@ -16,44 +16,44 @@ f 31 36 8 __init__
 79 22 return xs
 f 52 80 19 fill
 83 25 def mixed(xs: list[Any]) -> int:
-85 26 xs.append("s")
-86 27 return len(xs)
-90 30 def maybe(xs: Optional[list[Any]] = None) -> list[Any]:
-94 31 if xs is None:
-95 32 xs = []
-97 33 xs.append(1.5)
-98 34 return xs
-f 91 99 30 maybe
-102 37 def total(xs: list[Any]) -> Any:
-137 38 t = 0
-138 39 for x in xs:
-139 40 t += x
-141 41 return t
-f 103 142 37 total
-145 44 def never(xs: list[Any]) -> int:
-160 45 return len(xs)
-f 146 162 44 never
-165 48 b = Bag()
-177 49 ys: list[Any] = b.get()
-178 50 ys.append(3)
-179 51 fill(b.items, 2)
-181 52 print(b.items, ys is b.items, total(ys), ys)
-186 53 d: dict[str, Any] = b.names()
-187 54 d["a"] = 1
-189 55 print(b.named, d is b.named, b.names()["a"] + 1)
-194 56 zs: list[Any] = [1, 2]
-197 57 alias = zs
-200 58 print(mixed(zs), zs, alias, alias is zs)
-204 59 print(maybe(), maybe([0.5]), never([]))
-211 60 e: dict[Any, Any] = {1: "x", "k": 2}
-217 61 print(e, {**d})
-219 62 t: tuple[Any, ...] = (1, 2)
-222 63 print(t, sum(t))
-f 166 229 1 <module>
-233 48 b = Bag()
-g 288
-289 48 b = Bag()
-g 291
-292 48 b = Bag()
-g 294
-295 48 b = Bag()
+87 26 xs.append("s")
+88 27 return len(xs)
+f 84 89 25 mixed
+92 30 def maybe(xs: Optional[list[Any]] = None) -> list[Any]:
+96 31 if xs is None:
+97 32 xs = []
+99 33 xs.append(1.5)
+100 34 return xs
+f 93 101 30 maybe
+104 37 def total(xs: list[Any]) -> Any:
+109 38 t = 0
+111 39 for x in xs:
+112 40 t += x
+114 41 return t
+f 105 115 37 total
+118 44 def never(xs: list[Any]) -> int:
+120 45 return len(xs)
+124 48 b = Bag()
+138 49 ys: list[Any] = b.get()
+139 50 ys.append(3)
+140 51 fill(b.items, 2)
+142 52 print(b.items, ys is b.items, total(ys), ys)
+149 53 d: dict[str, Any] = b.names()
+150 54 d["a"] = 1
+152 55 print(b.named, d is b.named, b.names()["a"] + 1)
+159 56 zs: list[Any] = [1, 2]
+161 57 alias = zs
+163 58 print(mixed(zs), zs, alias, alias is zs)
+171 59 print(maybe(), maybe([0.5]), never([]))
+181 60 e: dict[Any, Any] = {1: "x", "k": 2}
+186 61 print(e, {**d})
+190 62 t: tuple[Any, ...] = (1, 2)
+194 63 print(t, sum(t))
+f 125 203 1 <module>
+207 48 b = Bag()
+g 253
+254 48 b = Bag()
+g 256
+257 48 b = Bag()
+g 259
+260 48 b = Bag()

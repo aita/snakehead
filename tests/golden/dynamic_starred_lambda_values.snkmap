@@ -4,22 +4,22 @@ file dynamic_starred_lambda_values.cppm dynamic_starred_lambda_values.py
 39 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
 file dynamic_starred_lambda_values.impl.cpp dynamic_starred_lambda_values.py
 24 4 g = lambda *a, k=o + 1: (a, k)
-f 25 35 4 <lambda>
-37 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
-f 38 44 5 <lambda>
-47 3 def f(o):
-51 4 g = lambda *a, k=o + 1: (a, k)
+f 25 36 4 <lambda>
+38 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
+f 39 45 5 <lambda>
+48 3 def f(o):
+53 4 g = lambda *a, k=o + 1: (a, k)
 g 64
 65 4 g = lambda *a, k=o + 1: (a, k)
 69 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
-f 48 79 3 f
-82 7 h = lambda *a, k=[1]: k
-f 83 100 7 <lambda>
+f 49 78 3 f
+81 7 h = lambda *a, k=[1]: k
+f 82 100 7 <lambda>
 103 0 
-110 6 print(f(4))
-112 7 h = lambda *a, k=[1]: k
-g 122
-123 7 h = lambda *a, k=[1]: k
-130 8 print(h())
-f 104 132 1 <module>
-136 0 
+111 6 print(f(4))
+113 7 h = lambda *a, k=[1]: k
+g 123
+124 7 h = lambda *a, k=[1]: k
+131 8 print(h())
+f 104 133 1 <module>
+137 0 

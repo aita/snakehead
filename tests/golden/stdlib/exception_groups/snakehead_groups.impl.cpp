@@ -686,6 +686,7 @@ str BaseExceptionGroup::repr_()
 {
     SNK_LIB_DEF_RECURSIVE(str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     Any texts = py::dyn::unbound();
     // L86: texts = ", ".join([repr(e) for e in self._snk_exceptions])
@@ -921,6 +922,7 @@ Any _split(Any e, Any types, Any condition, Any with_rest)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any taken = py::dyn::unbound();
@@ -1057,6 +1059,7 @@ void _leaves(Any e, Any found)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any item = py::dyn::unbound();

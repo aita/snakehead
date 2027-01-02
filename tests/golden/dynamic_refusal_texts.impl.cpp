@@ -29,6 +29,7 @@ void tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 8, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
             SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
@@ -61,6 +62,7 @@ SNK_SMALL Any isin(Any x, Any s)
     static constexpr py::Function fn_{"isin", snk_file_, 15};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L16: return x in s
     bool tmp_1 = py::dyn::is_in(x, s);  SNK_CHECK_GC(16);
     return py::box(tmp_1);
@@ -71,6 +73,7 @@ SNK_SMALL void dele(Any o, Any k)
 {
     SNK_DEF("dele", 19, void);
 
+    const py::call_level level_;
     py::dyn::delitem(o, k);  SNK_CHECK_GC(20);
 }
 
@@ -79,6 +82,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_popitem_1{"popitem"};

@@ -37,6 +37,7 @@ Any snk_u_Zudyn_attr_factZdmemoZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_fact$memo$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};  SNK_ROOTS(other, has_other, result);
     SNK_TRY {
         bool found = dynamic_function_own_attributes::snk_u_Zudyn_attr_factZdmemo;
@@ -67,6 +68,7 @@ Any snk_u_Zudyn_attr_handlerZddefaultZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_handler$default$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};  SNK_ROOTS(other, has_other, there, result, (Any) found);
     SNK_TRY {
         // L0:
@@ -104,6 +106,7 @@ Any snk_u_Zudyn_attr_handlerZdtableZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_handler$table$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};  SNK_ROOTS(other, has_other, there, result, (Any) found);
     SNK_TRY {
         // L0:
@@ -141,6 +144,7 @@ Any f(Any x)
 {
     SNK_DEF_RECURSIVE("f", 5, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_calls_1{"calls"};
     static constinit const py::dyn::Site site_calls_2{"calls"};
             SNK_ROOTS(x, (Any) tmp_1, (Any) aug_item7_4);
@@ -173,6 +177,7 @@ Any inc_closure_2::operator()()
 {
     SNK_DEF_RECURSIVE("inc", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_n_3{"n"};
@@ -208,6 +213,7 @@ Any counter()
 {
     SNK_DEF("counter", 12, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     py::Cell<py::fn<Any()>>* inc = py::make<py::Cell<py::fn<Any()>>>();
     inc->value = py::stored<py::fn<Any()>>(inc, inc_closure_2{inc});  SNK_ROOTS(inc, (Any) tmp_1);
@@ -233,6 +239,7 @@ Any _decorated_w_closure_3::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 {
     SNK_DEF("w", 21, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
     // L22: return (tag, fn(*a, **k))
@@ -246,6 +253,7 @@ Any d_closure_4::operator()(Any fn)
 {
     SNK_DEF_RECURSIVE("d", 20, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_original_1{"original"};
     Any w = py::dyn::unbound();
@@ -304,6 +312,7 @@ SNK_SMALL Any _decorated_g(Any x, Any y)
     static constexpr py::Function fn_{"g", snk_file_, 26};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L29: return x + y
     Any tmp_1 = py::dyn::add(x, y);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -314,6 +323,7 @@ Any reg(Any fn)
 {
     SNK_DEF_RECURSIVE("reg", 31, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_all_1{"all"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
@@ -366,6 +376,7 @@ Any handler(str e)
 {
     SNK_DEF("handler", 45, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
             SNK_ROOTS(e, (Any) tmp_1, (Any) _dyn_attr_handlerdefaultof_1, (Any) tmp_2);
@@ -395,8 +406,9 @@ SNK_SMALL Any plain(Any x)
 
 Any plain_closure_5::operator()(Any y)
 {
-    SNK_DEF("plain", 52, Any);  SNK_ROOTS(y);
+    SNK_DEF("plain", 52, Any);
 
+    const py::call_level level_;  SNK_ROOTS(y);
     // L52: return y * 2
     Any tmp_1 = py::dyn::mul(y, py::box(Int(2)));  SNK_DROP(y); SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -407,6 +419,7 @@ Any outer()
 {
     SNK_DEF("outer", 51, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_k_1{"k"};
             SNK_ROOTS((py::fn<Any(Any)>) plain, (Any) tmp_1);
     py::fn<Any(Any)> plain = py::fn<Any(Any)>::anew(plain_closure_5{});  SNK_KEEP(plain); SNK_GC();
@@ -449,6 +462,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_calls_1{"calls"};
     static constinit const py::dyn::Site site_calls_2{"calls"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
@@ -497,7 +511,6 @@ void snk_h_top()
     dynamic_function_own_attributes::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::snk_h_set_a = false;
     dynamic_function_own_attributes::b = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_function_own_attributes::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::h1 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::h2 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::q = py::stored_global<Any>(py::dyn::unbound());

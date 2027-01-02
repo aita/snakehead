@@ -3,7 +3,7 @@
 // (snakehead_host_fault) and objects of any class, the host's own among them
 // (snakehead_host_raise); a script class overrides the host's virtual methods and its override
 // raises back into the host, which hands the exception on, the same object, to the script frame
-// that called it; a virtual the stub claims @noraise (gate.snkstub) is one whose overrides the
+// that called it; a virtual the stub claims @noraise (gate.stubgen.py) is one whose overrides the
 // compiler checks (tests/rejects/host/override_host_raises.py). gate.py is its CPython twin.
 module;
 
@@ -42,7 +42,7 @@ struct Hook : snakehead::Object {
     // The host's own: prints the call, and raises Refused for a negative n. An override may
     // raise (B5): the exception comes back to the host, pending, as after any call.
     virtual void fire(snakehead::Int n);
-    // Claimed @noraise (gate.snkstub): the host calls it where it cannot take an exception, so
+    // Claimed @noraise (gate.stubgen.py): the host calls it where it cannot take an exception, so
     // no override may let one out. The host's own breaks the claim for a negative n, on purpose:
     // the fatal error "a host broke its contract" (tests/expect/noraise_host).
     virtual snakehead::Int score(snakehead::Int n);
@@ -64,7 +64,7 @@ Hook* hook() noexcept;
 
 // Runs h.fire(n) under a host entry of its own, as an engine runs a script callback, and hands
 // what the script code left uncaught on to the script frame that called it (snakehead::host_raise
-// of the entry's object): true when it failed. @reenters (gate.snkstub).
+// of the entry's object): true when it failed. @reenters (gate.stubgen.py).
 bool run_hook(Hook* h, snakehead::Int n) noexcept;
 
 }  // namespace gate

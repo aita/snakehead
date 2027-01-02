@@ -33,10 +33,8 @@ void never()
 {
     SNK_DEF("never", 12, void);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();
-    a = Any();  SNK_GC();
-    // L13: a: int
-    a = py::dyn::unbound();
     SNK_TRY {
         // L15: print(a)
         Any tmp_1 = py::dyn::bound(a, "a");  SNK_CHECK(15);
@@ -66,6 +64,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 28, Any);
 
+    const py::call_level level_;
     // L28: l
     Any tmp_1 = py::dyn::box_list(l, "list[int]");  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -109,6 +108,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 28, Any);
 
+    const py::call_level level_;
     // L28: l
     if (!snk_h_is_set_l) {
         // L28: l
@@ -129,12 +129,13 @@ void sometimes(bool c)
 {
     SNK_DEF("sometimes", 20, void);
 
-    std::int64_t n;
-    bool is_set_n = false;
+    const py::call_level level_;
     list<Int> l = py::unset<list<Int>>();
     bool is_set_l = false;
     str s;
     bool is_set_s = false;
+    std::int64_t n;
+    bool is_set_n = false;
     if (c) {
         n = 1;
         is_set_n = true;
@@ -219,8 +220,8 @@ SNK_SMALL Int hint_only()
 {
     SNK_DEF("hint_only", 39, Int);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
-    x = Any();  SNK_GC();
     return 1;
 }
 

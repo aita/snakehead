@@ -34,7 +34,7 @@ PRINTS = '{"n": 14} 304e39e5 1267650600228229401496703205376\n'
 # (what, the options, the environment, the directory of the program and its build, the cache's)
 WAYS: list[tuple[str, list[str], dict[str, str], str, str]] = [
     ("as it is", [], {}, "a", "cache"),
-    ("without debug information", ["--debug=none"], {}, "b", "cache"),
+    ("without debug information", ['--config=profile.release.debug="none"'], {}, "b", "cache"),
     ("without link-time optimisation", [], {"SNAKEHEAD_LTO": "0"}, "c", "cache"),
     ("in a directory with a space", [], {}, "d d", "cache d"),
     ("in a directory with a letter that is not ASCII", [], {}, "\xe9", "cache"),

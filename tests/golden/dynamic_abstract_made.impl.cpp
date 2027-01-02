@@ -78,6 +78,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Circle> circle_obj;  SNK_ROOTS((py::stack<Circle>) circle_obj);
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&Shape::descriptor),

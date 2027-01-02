@@ -8,6 +8,9 @@
 // Fields of a class with hints that dynamic code reads: unions of classes, tuples of objects.
 module;
 
+#include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -19,216 +22,226 @@ import snakehead;
 namespace snk::dynamic_union_fields {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_union_fields.py";
 
 // (the __init__ @dataclass generates)
-void Num::init_(Any value)
+void Num::init_(Int value)
 {
-    this->value = py::stored<Any>(this, value);
+    this->value = py::stored<Int>(this, value);
+}
+
+// (the __repr__ @dataclass generates)
+str Num::repr_() const
+{
+    return py::format("Num(value=", value, ")");
+}
+
+// (object.__str__: its __repr__)
+str Num::str_()
+{
+    return repr_();
+}
+
+// (the __eq__ @dataclass generates)
+bool Num::eq_(const Num* other) const
+{
+    return this == other || value == other->value;
 }
 
 // (the __init__ @dataclass generates)
-void Neg::init_(Any of, Any more, Any pair, Any plain, Optional<tuple_of<Num*>> maybe, Any mixed)
+void Neg::init_(std::variant<Neg*, Num*, std::monostate> of,
+        tuple_of<std::variant<Neg*, Num*>> more, std::pair<Num*, Int> pair, tuple_of<Int> plain,
+        Optional<tuple_of<Num*>> maybe, std::variant<Num*, Int, str, std::monostate> mixed)
 {
-    this->of = py::stored<Any>(this, of);
-    this->more = py::stored<Any>(this, more);
-    this->pair = py::stored<Any>(this, pair);
-    this->plain = py::stored<Any>(this, plain);
+    this->of = py::stored<std::variant<Neg*, Num*, std::monostate>>(this, of);
+    this->more = py::stored<tuple_of<std::variant<Neg*, Num*>>>(this, more);
+    this->pair = py::stored<std::pair<Num*, Int>>(this, pair);
+    this->plain = py::stored<tuple_of<Int>>(this, plain);
     this->maybe = py::stored<Optional<tuple_of<Num*>>>(this, maybe);
-    this->mixed = py::stored<Any>(this, mixed);
+    this->mixed = py::stored<std::variant<Num*, Int, str, std::monostate>>(this, mixed);
+}
+
+// (the __repr__ @dataclass generates)
+str Neg::repr_() const
+{
+    py::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return str();
+    py::repr_guard repr_running_{this};
+    if (repr_running_.running()) {
+        return str("...");
+    }
+    const auto text_of = dynamic_union_fields::union_repr_(of);
+    if (py::raised())
+        return str();
+    const auto text_maybe = dynamic_union_fields::union_repr_(maybe);
+    if (py::raised())
+        return str();
+    const auto text_mixed = dynamic_union_fields::union_repr_(mixed);
+    if (py::raised())
+        return str();
+    return py::format("Neg(of=", text_of, ", more=", more, ", pair=", pair, ", plain=", plain,
+            ", maybe=", text_maybe, ", mixed=", text_mixed, ")");
+}
+
+// (object.__str__: its __repr__)
+str Neg::str_()
+{
+    return repr_();
+}
+
+// (the __eq__ @dataclass generates)
+bool Neg::eq_(const Neg* other) const
+{
+    py::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return false;
+    return this == other || py::py_eq(of, other->of) && py::py_eq(more, other->more) &&
+            py::py_eq(pair, other->pair) && py::py_eq(plain, other->plain) &&
+            py::py_eq(maybe, other->maybe) && py::py_eq(mixed, other->mixed);
 }
 
 // L23: def look(x):
-void look(Any x)
+void look(Neg* x)
 {
     SNK_DEF("look", 23, void);
 
-    static constinit const py::dyn::Site site_of_1{"of"};
-    static constinit const py::dyn::Site site_more_1{"more"};
-    static constinit const py::dyn::Site site_pair_1{"pair"};
-    static constinit const py::dyn::Site site_plain_1{"plain"};
-    static constinit const py::dyn::Site site_maybe_1{"maybe"};
-    static constinit const py::dyn::Site site_mixed_1{"mixed"};
-    static constinit const py::dyn::Site site_of_2{"of"};
-    static constinit const py::dyn::Site site_more_2{"more"};
-    static constinit const py::dyn::Site site_more_3{"more"};
-    static constinit const py::dyn::Site site_more_4{"more"};
-    static constinit const py::dyn::Site site_pair_2{"pair"};
-    static constinit const py::dyn::Site site_pair_3{"pair"};
-    static constinit const py::dyn::Site site_of_3{"of"};
-    static constinit const py::dyn::Site site_of_4{"of"};
-    static constinit const py::dyn::Site site_more_5{"more"};
-    static constinit const py::dyn::Site site_more_6{"more"};
-    static constinit const py::dyn::Site site_pair_4{"pair"};
-    static constinit const py::dyn::Site site_more_7{"more"};
-    static constinit const py::dyn::Site site_mixed_2{"mixed"};
-    static constinit const py::dyn::Site site_mixed_3{"mixed"};
-    static constinit const py::dyn::Site site_of_5{"of"};
-    static constinit const py::dyn::Site site_of_6{"of"};
-    static constinit const py::dyn::Site site_mixed_4{"mixed"};
-    static constinit const py::dyn::Site site_more_8{"more"};
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_value_2{"value"};
-    static constinit const py::dyn::Site site_pair_5{"pair"};
     static constinit const py::dyn::Site site_value_3{"value"};
-    static constinit const py::dyn::Site site_value_4{"value"};
-    static constinit const py::dyn::Site site_of_7{"of"};
-    static constinit const py::dyn::Site site_of_8{"of"};
-    static constinit const py::dyn::Site site_value_5{"value"};
-    static constinit const py::dyn::Site site_more_9{"more"};
-    static constinit const py::dyn::Site site_plain_2{"plain"};
-            SNK_ROOTS(x, (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held24_4,
-                    (Any) held24_5, (Any) held24_6, (Any) tmp_1, (str) tmp_2, (Any) tmp_3,
-                    (Int) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_24,
-                    (Any) tmp_25, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (Any) object30_4, (Any) aug_item30_4, (Any) tmp_31, (Any) object31_4,
-                    (Any) aug_item31_4, (Any) tmp_32, (Any) tmp_33, (Any) m, (Any) tmp_34,
-                    (py::dyn::Loop) loop_1, (Any) tmp_35, (Any) tmp_36);
+            SNK_ROOTS(x, (Any) print_arg0, (tuple_of<std::variant<Neg*, Num*>>) print_arg1,
+                    (std::pair<Num*, Int>) print_arg2, (tuple_of<Int>) print_arg3,
+                    (Optional<tuple_of<Num*>>) print_arg4, (Any) print_arg5, (str) value_1,
+                    (str) print_text1, (str) value_2, (str) print_text2, (str) value_3,
+                    (str) print_text4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Int) tmp_4,
+                    (Any) tmp_6, (Any) tmp_7, (std::variant<Neg*, Num*>) item_1, (Any) tmp_9,
+                    (Any) tmp_10, (Any) snk_u, (std::variant<Neg*, Num*>) item_2, (Any) tmp_12,
+                    (std::variant<Neg*, Num*>) item_3, (std::variant<Neg*, Num*>) part_union_object,
+                    (Neg*) part_union_member0, (Any) tmp_15, (Any) aug_item30_4, (Any) tmp_17,
+                    (py::shadow::ErasedWide) held, (std::variant<Neg*, Num*>) m);
     // L24: print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
-    Any held24 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_1, x);  SNK_KEEP(held24); SNK_CHECK(24);
-    Any held24_2 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_1, x);  SNK_KEEP(held24_2); SNK_CHECK(24);
-    Any held24_3 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->pair
-            : py::dyn::getattr(site_pair_1, x);  SNK_KEEP(held24_3); SNK_CHECK(24);
-    Any held24_4 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->plain
-            : py::dyn::getattr(site_plain_1, x);  SNK_KEEP(held24_4); SNK_CHECK(24);
-    Any held24_5 = py::dyn::is_exactly<Neg>(x) ? py::dyn::boxed(py::dyn::as_a<Neg>(x)->maybe)
-            : py::dyn::getattr(site_maybe_1, x);  SNK_KEEP(held24_5); SNK_CHECK_GC(24);
-    Any held24_6 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->mixed
-            : py::dyn::getattr(site_mixed_1, x);  SNK_KEEP(held24_6); SNK_CHECK(24);
-    py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5, held24_6);  SNK_CHECK_GC(24);
+    Any print_arg0 = std::visit([](const auto& v) { return py::box(v); }, x->of);
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(24);
+    tuple_of<std::variant<Neg*, Num*>> print_arg1 = x->more;  SNK_KEEP(print_arg1);
+    std::pair<Num*, Int> print_arg2 = x->pair;  SNK_KEEP(print_arg2);
+    tuple_of<Int> print_arg3 = x->plain;  SNK_KEEP(print_arg3);
+    Optional<tuple_of<Num*>> print_arg4 = x->maybe;  SNK_KEEP(print_arg4);
+    Any print_arg5 = std::visit([](const auto& v) { return py::box(v); }, x->mixed);
+            SNK_KEEP(print_arg5); SNK_GC();
+    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(24);
+    // L24: print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
+    str value_1 = py::format(print_arg1);  SNK_KEEP(value_1); SNK_CHECK_GC(24);
+    str print_text1 = value_1;  SNK_KEEP(print_text1);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(24);
+    // L24: print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
+    str value_2 = py::format(print_arg2);  SNK_KEEP(value_2); SNK_CHECK_GC(24);
+    str print_text2 = value_2;  SNK_KEEP(print_text2);
+    py::print_with(" ", " ", print_text2, print_arg3);  SNK_CHECK_GC(24);
+    // L24: print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
+    str value_3 = py::format(dynamic_union_fields::union_text_(print_arg4));
+            SNK_KEEP(value_3); SNK_CHECK_GC(24);
+    str print_text4 = value_3;  SNK_KEEP(print_text4);
+    py::print_in_turn(print_text4, print_arg5);  SNK_CHECK_GC(24);
     // L25: print(type(x.of).__name__, len(x.more), x.more == x.more, x.pair == x.pair)
-    Any tmp_1 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_2, x);  SNK_KEEP(tmp_1); SNK_CHECK(25);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    Any tmp_3 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_2, x);  SNK_KEEP(tmp_3); SNK_CHECK(25);
-    Int tmp_4 = py::dyn::len(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(25);
-    Any tmp_5 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_3, x);  SNK_KEEP(tmp_5); SNK_CHECK(25);
-    Any tmp_6 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_4, x);  SNK_KEEP(tmp_6); SNK_CHECK(25);
-    bool tmp_7 = py::dyn::eq(tmp_5, tmp_6);  SNK_CHECK(25);
-    Any tmp_8 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->pair
-            : py::dyn::getattr(site_pair_2, x);  SNK_KEEP(tmp_8); SNK_CHECK(25);
-    Any tmp_9 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->pair
-            : py::dyn::getattr(site_pair_3, x);  SNK_KEEP(tmp_9); SNK_CHECK(25);
-    bool tmp_10 = py::dyn::eq(tmp_8, tmp_9);  SNK_CHECK(25);
-    py::print(tmp_2, tmp_4, tmp_7, tmp_10);  SNK_CHECK_GC(25);
+    Any tmp_1 = std::visit([](const auto& v) { return py::box(v); }, x->of);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(25);
+    Any tmp_3 = py::dyn::getattr(site_name_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(25);
+    Int tmp_4 = py::len(x->more);  SNK_KEEP(tmp_4); SNK_CHECK(25);
+    bool value_4 = py::py_eq(x->more, x->more);  SNK_CHECK_GC(25);
+    bool tmp_5 = py::dyn::eq(py::box(x->pair), py::box(x->pair));  SNK_CHECK_GC(25);
+    py::print(tmp_3, tmp_4, value_4, tmp_5);  SNK_CHECK_GC(25);
     // L26: print(
     //          x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
     //      )
-    Any tmp_11 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_3, x);  SNK_KEEP(tmp_11); SNK_CHECK(27);
-    Any tmp_12 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_4, x);  SNK_KEEP(tmp_12); SNK_CHECK(27);
-    bool tmp_13 = py::dyn::is_same(tmp_11, tmp_12);  SNK_CHECK_GC(27);
-    Any tmp_14 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_5, x);  SNK_KEEP(tmp_14); SNK_CHECK(27);
-    Any tmp_15 = py::dyn::getitem(tmp_14, py::box(Int(0)));  SNK_KEEP(tmp_15); SNK_CHECK_GC(27);
-    Any tmp_16 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_6, x);  SNK_KEEP(tmp_16); SNK_CHECK(27);
-    Any tmp_17 = py::dyn::getitem(tmp_16, py::box(Int(0)));  SNK_KEEP(tmp_17); SNK_CHECK_GC(27);
-    bool tmp_18 = py::dyn::is_same(tmp_15, tmp_17);  SNK_CHECK_GC(27);
-    Any tmp_19 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->pair
-            : py::dyn::getattr(site_pair_4, x);  SNK_KEEP(tmp_19); SNK_CHECK(27);
-    Any tmp_20 = py::dyn::getitem(tmp_19, py::box(Int(0)));  SNK_KEEP(tmp_20); SNK_CHECK_GC(27);
-    Any tmp_21 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_7, x);  SNK_KEEP(tmp_21); SNK_CHECK(27);
-    Any tmp_22 = py::dyn::getitem(tmp_21, py::box(Int(0)));  SNK_KEEP(tmp_22); SNK_CHECK_GC(27);
-    bool tmp_23 = py::dyn::is_same(tmp_20, tmp_22);  SNK_CHECK_GC(27);
-    Any tmp_24 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->mixed
-            : py::dyn::getattr(site_mixed_2, x);  SNK_KEEP(tmp_24); SNK_CHECK(27);
-    Any tmp_25 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->mixed
-            : py::dyn::getattr(site_mixed_3, x);  SNK_KEEP(tmp_25); SNK_CHECK(27);
-    bool tmp_26 = py::dyn::is_same(tmp_24, tmp_25);  SNK_CHECK_GC(27);
+    Any tmp_6 = std::visit([](const auto& v) { return py::box(v); }, x->of);
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(27);
+    Any tmp_7 = std::visit([](const auto& v) { return py::box(v); }, x->of);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
+    bool tmp_8 = py::dyn::is_same(tmp_6, tmp_7);  SNK_CHECK_GC(27);
+    std::variant<Neg*, Num*> item_1{};
+    SNK_REQUIRE(x->more.item(0, item_1), 27);  SNK_KEEP(item_1);
+    Any tmp_9 = std::visit([](const auto& v) { return py::box(v); }, item_1);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(27);
+    Any tmp_10 = std::visit([](const auto& v) { return py::box(v); }, x->more[0]);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(27);
+    bool tmp_11 = py::dyn::is_same(tmp_9, tmp_10);  SNK_CHECK_GC(27);
+    Any snk_u = py::box(std::get<0>(x->pair));  SNK_KEEP(snk_u); SNK_GC();
+    std::variant<Neg*, Num*> item_2{};
+    SNK_REQUIRE(x->more.item(0, item_2), 27);  SNK_KEEP(item_2);
+    Any tmp_12 = std::visit([](const auto& v) { return py::box(v); }, item_2);
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(27);
+    bool tmp_13 = py::dyn::is_same(snk_u, tmp_12);  SNK_CHECK_GC(27);
+    bool tmp_14 = py::dyn::is_same(std::visit([](const auto& v) { return py::box(v); }, x->mixed),
+            std::visit([](const auto& v) { return py::box(v); }, x->mixed));  SNK_CHECK_GC(27);
     py::print(
+            py::line_arg(tmp_8),
+            py::line_arg(tmp_11),
             py::line_arg(tmp_13),
-            py::line_arg(tmp_18),
-            py::line_arg(tmp_23),
-            py::line_arg(tmp_26));  SNK_GC();
-    // L29: print(isinstance(x.of, Num), isinstance(x.of, Neg), x.mixed is None)
-    Any tmp_27 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_5, x);  SNK_KEEP(tmp_27); SNK_CHECK(29);
-    bool snk_u = py::any_is_object<Num>(tmp_27);  SNK_GC();
-    Any tmp_28 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_6, x);  SNK_KEEP(tmp_28); SNK_CHECK(29);
-    bool snk_u_1 = py::any_is_object<Neg>(tmp_28);  SNK_GC();
-    Any tmp_29 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->mixed
-            : py::dyn::getattr(site_mixed_4, x);  SNK_KEEP(tmp_29); SNK_CHECK(29);
-    bool snk_u_2 = tmp_29.is_none();  SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
+            py::line_arg(tmp_14));  SNK_GC();
+    py::print(x->of.index() == 1, x->of.index() == 0, x->mixed == none);  SNK_GC();
     // L30: x.more[0].value += 10
-    Any tmp_30 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_8, x);  SNK_KEEP(tmp_30); SNK_CHECK(30);
-    Any object30_4 = py::dyn::getitem(tmp_30, py::box(Int(0)));
-            SNK_KEEP(object30_4); SNK_CHECK_GC(30);
-    Any aug_item30_4 = py::dyn::is_exactly<Num>(object30_4) ? py::dyn::as_a<Num>(object30_4)->value
-            : py::dyn::getattr(site_value_1, object30_4);  SNK_KEEP(aug_item30_4); SNK_CHECK(30);
-    aug_item30_4 = py::dyn::iadd(aug_item30_4, py::box(Int(10)));
-            SNK_KEEP(aug_item30_4); SNK_CHECK_GC(30);
-    static_cast<void>(py::dyn::is_exactly<Num>(object30_4)
-            ? static_cast<void>(py::dyn::as_a<Num>(object30_4)->value =
-            py::stored<Any>(py::dyn::as_a<Num>(object30_4), aug_item30_4))
-            : py::dyn::setattr(site_value_2, object30_4, aug_item30_4));  SNK_CHECK(30);
-    // L31: x.pair[0].value += 5
-    Any tmp_31 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->pair
-            : py::dyn::getattr(site_pair_5, x);  SNK_KEEP(tmp_31); SNK_CHECK(31);
-    Any object31_4 = py::dyn::getitem(tmp_31, py::box(Int(0)));
-            SNK_KEEP(object31_4); SNK_CHECK_GC(31);
-    Any aug_item31_4 = py::dyn::is_exactly<Num>(object31_4) ? py::dyn::as_a<Num>(object31_4)->value
-            : py::dyn::getattr(site_value_3, object31_4);  SNK_KEEP(aug_item31_4); SNK_CHECK(31);
-    aug_item31_4 = py::dyn::iadd(aug_item31_4, py::box(Int(5)));
-            SNK_KEEP(aug_item31_4); SNK_CHECK_GC(31);
-    static_cast<void>(py::dyn::is_exactly<Num>(object31_4)
-            ? static_cast<void>(py::dyn::as_a<Num>(object31_4)->value =
-            py::stored<Any>(py::dyn::as_a<Num>(object31_4), aug_item31_4))
-            : py::dyn::setattr(site_value_4, object31_4, aug_item31_4));  SNK_CHECK(31);
-    // L32: if x.of is not None:
-    //          x.of.value = 99
-    Any tmp_32 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_7, x);  SNK_KEEP(tmp_32); SNK_CHECK(32);
-    if (!tmp_32.is_none()) {
-        // L33: x.of.value = 99
-        Any tmp_33 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-                : py::dyn::getattr(site_of_8, x);  SNK_KEEP(tmp_33); SNK_CHECK(33);
-        static_cast<void>(py::dyn::is_exactly<Num>(tmp_33)
-                ? static_cast<void>(py::dyn::as_a<Num>(tmp_33)->value =
-                py::stored<Any>(py::dyn::as_a<Num>(tmp_33), py::box(Int(99))))
-                : py::dyn::setattr(site_value_5, tmp_33, py::box(Int(99))));
-                SNK_DROP(tmp_33); SNK_CHECK_GC(33);
+    std::variant<Neg*, Num*> item_3{};
+    SNK_REQUIRE(x->more.item(0, item_3), 30);  SNK_KEEP(item_3);
+    std::variant<Neg*, Num*> part_union_object = item_3;  SNK_KEEP(part_union_object);
+    if (part_union_object.index() == 0) {
+        Neg* part_union_member0 = *std::get_if<0>(&part_union_object);
+                SNK_KEEP(part_union_member0);
+        // L30: x.more[0].value += 10
+        Any tmp_15 = py::box(part_union_member0);  SNK_KEEP(tmp_15); SNK_CHECK_GC(30);
+        Any aug_item30_4 = py::dyn::is_exactly<Num>(tmp_15)
+                ? py::box(py::dyn::as_a<Num>(tmp_15)->value)
+                : py::dyn::getattr(site_value_1, tmp_15);
+                SNK_KEEP(aug_item30_4); SNK_DROP(tmp_15); SNK_CHECK_GC(30);
+        aug_item30_4 = py::dyn::iadd(aug_item30_4, py::box(Int(10)));
+                SNK_KEEP(aug_item30_4); SNK_CHECK_GC(30);
+        // L30: x.more[0].value += 10
+        Any tmp_16 = py::box(part_union_member0);
+                SNK_DROP(part_union_member0); SNK_CHECK(30); SNK_GC_WITH(tmp_16);
+        py::dyn::setattr(site_value_2, tmp_16, aug_item30_4);
+                SNK_DROP(aug_item30_4); SNK_CHECK(30);
+    } else {
+        Num* part_union_member1 = *std::get_if<1>(&part_union_object);
+        part_union_member1->value += 10;
     }
-            SNK_GC();
-    Any m;  SNK_KEEP(m);
-    // L34: for m in x.more:
-    //          print(m)
-    Any tmp_34 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
-            : py::dyn::getattr(site_more_9, x);  SNK_KEEP(tmp_34); SNK_CHECK(34);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_34);  SNK_KEEP(loop_1); SNK_CHECK_GC(34);
-    while (loop_1.next(m)) {  SNK_KEEP(m); SNK_GC_POLL(34);
-        py::print(m);  SNK_CHECK(35);
+    std::get<0>(x->pair)->value += 5;
+    if (x->of != none) {
+        std::int64_t held_value33_21 = 99;
+        std::variant<Neg*, Num*, std::monostate> part_union_object_2 = x->of;
+        if (part_union_object_2.index() == 0) {
+            Neg* part_union_member0_2 = *std::get_if<0>(&part_union_object_2);
+            // L33: x.of.value = 99
+            Any tmp_17 = py::box(part_union_member0_2);  SNK_KEEP(tmp_17); SNK_CHECK_GC(33);
+            static_cast<void>(py::dyn::is_exactly<Num>(tmp_17)
+                    ? static_cast<void>(py::dyn::as_a<Num>(tmp_17)->value =
+                    py::stored<Int>(py::dyn::as_a<Num>(tmp_17), Int(held_value33_21)))
+                    : py::dyn::setattr(site_value_3, tmp_17, py::box(Int(held_value33_21))));
+                    SNK_DROP(tmp_17); SNK_CHECK_GC(33);
+        } else {
+            Num* part_union_member1_2 = *std::get_if<1>(&part_union_object_2);
+            part_union_member1_2->value = py::small(held_value33_21);
+        }
     }
-            SNK_KEEP(m); SNK_CHECK_GC(34);
+    {
+        auto&& held = x->more;  SNK_KEEP(held);
+        for (std::variant<Neg*, Num*> m : held) {  SNK_KEEP(m); SNK_GC_POLL(34);
+            // L35: print(m)
+            Any tmp_18 = std::visit([](const auto& v) { return py::box(v); }, m);  SNK_CHECK(35);
+            py::print(tmp_18);  SNK_CHECK(35);
+        }
+    }
+            SNK_DROP(item_1, item_2, item_3, part_union_object, print_arg0, print_arg1, print_arg2);
+            SNK_DROP(print_arg3, print_arg4, print_arg5, print_text1, print_text2, print_text4);
+            SNK_DROP(snk_u, tmp_1, tmp_10, tmp_12, tmp_2, tmp_3, tmp_6, tmp_7);
+            SNK_DROP(tmp_9, value_1, value_2, value_3);
     // L36: print({x.plain: 1}[(1, 2)])
-    Any tmp_35 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->plain
-            : py::dyn::getattr(site_plain_2, x);  SNK_KEEP(tmp_35); SNK_CHECK(36);
-    Any tmp_36 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_35, py::box(Int(1))});
-            SNK_KEEP(tmp_36);
-            SNK_DROP(loop_1, m, aug_item30_4, aug_item31_4, held24, held24_2, held24_3, held24_4);
-            SNK_DROP(held24_5, held24_6, object30_4, object31_4, tmp_1, tmp_11, tmp_12, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_24, tmp_25, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31);
-            SNK_DROP(tmp_32, tmp_34, tmp_35, tmp_5, tmp_6, tmp_8, tmp_9, x); SNK_CHECK_GC(36);
-    Any tmp_37 = py::dyn::getitem(tmp_36,
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_DROP(tmp_36); SNK_CHECK(36); SNK_GC_WITH(tmp_37);
-    py::print(tmp_37);  SNK_CHECK_GC(36);
+    Int item_4{};
+    SNK_REQUIRE((dict<tuple_of<Int>, Int>{{x->plain, 1}}.item(tuple_of<Int>{1, 2}, item_4)), 36);
+    py::print(item_4);  SNK_CHECK_GC(36);
 }
 
 // L39: def put(x, v):
@@ -236,24 +249,19 @@ SNK_SMALL void put(Any x, Any v)
 {
     SNK_DEF("put", 39, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_of_1{"of"};
     static constinit const py::dyn::Site site_mixed_1{"mixed"};
     static constinit const py::dyn::Site site_of_2{"of"};
     static constinit const py::dyn::Site site_mixed_2{"mixed"};  SNK_ROOTS(x, v);
-    static_cast<void>(py::dyn::is_exactly<Neg>(x)
-            ? static_cast<void>(py::dyn::as_a<Neg>(x)->of =
-            py::stored<Any>(py::dyn::as_a<Neg>(x), v)) : py::dyn::setattr(site_of_1, x, v));
-            SNK_CHECK(40);
-    static_cast<void>(py::dyn::is_exactly<Neg>(x)
-            ? static_cast<void>(py::dyn::as_a<Neg>(x)->mixed =
-            py::stored<Any>(py::dyn::as_a<Neg>(x), v)) : py::dyn::setattr(site_mixed_1, x, v));
-            SNK_CHECK(41);
+    py::dyn::setattr(site_of_1, x, v);  SNK_CHECK(40);
+    py::dyn::setattr(site_mixed_1, x, v);  SNK_CHECK(41);
     // L42: print(x.of is v, x.mixed is v, x)
-    Any tmp_1 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_2, x);  SNK_CHECK(42);
+    Any tmp_1 = py::dyn::is_exactly<Neg>(x) ? py::dyn::boxed(py::dyn::as_a<Neg>(x)->of)
+            : py::dyn::getattr(site_of_2, x);  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::is_same(tmp_1, v);  SNK_CHECK_GC(42);
-    Any tmp_3 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->mixed
-            : py::dyn::getattr(site_mixed_2, x);  SNK_CHECK(42);
+    Any tmp_3 = py::dyn::is_exactly<Neg>(x) ? py::dyn::boxed(py::dyn::as_a<Neg>(x)->mixed)
+            : py::dyn::getattr(site_mixed_2, x);  SNK_CHECK(42); SNK_GC_WITH(tmp_3);
     bool tmp_4 = py::dyn::is_same(tmp_3, v);  SNK_DROP(v); SNK_CHECK_GC(42);
     py::print(tmp_2, tmp_4, x);  SNK_DROP(x); SNK_CHECK_GC(42);
 }
@@ -263,24 +271,34 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_union_fields::n = py::stored_global<Num*>(
-            py::init_fresh(py::make<Num>(), py::box(Int(1))));  SNK_GC();
+    dynamic_union_fields::n = py::stored_global<Num*>(py::init_fresh(py::make<Num>(), 1));
     dynamic_union_fields::g = py::stored_global<Neg*>(
-            py::init_fresh(py::make<Neg>(), py::box(dynamic_union_fields::n),
-            py::box(std::pair<Any, Any>{py::box(dynamic_union_fields::n),
-            py::box(py::init_fresh(py::make<Num>(), py::box(Int(2))))}),
-            py::box(std::pair<Any, Any>{py::box(dynamic_union_fields::n), py::box(Int(7))}),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
+            py::init_fresh(py::make<Neg>(),
+            std::variant<Neg*, Num*, std::monostate>{std::in_place_index<1>,
+            dynamic_union_fields::n},
+            tuple_of<std::variant<Neg*, Num*>>{
+            std::variant<Neg*, Num*>{std::in_place_index<1>, dynamic_union_fields::n},
+            std::variant<Neg*, Num*>{std::in_place_index<1>, py::init_fresh(py::make<Num>(), 2)}},
+            std::pair<Num*, Int>{dynamic_union_fields::n, 7}, tuple_of<Int>{1, 2},
             Optional<tuple_of<Num*>>{py::some, tuple_of<Num*>{dynamic_union_fields::n}},
-            py::box(dynamic_union_fields::n)));  SNK_GC();
-    dynamic_union_fields::look(py::box(dynamic_union_fields::g));  SNK_CHECK_GC(47);
-    py::print(py::box(dynamic_union_fields::n), py::box(dynamic_union_fields::g));
-            SNK_CHECK_GC(48);
+            std::variant<Num*, Int, str, std::monostate>{std::in_place_index<0>,
+            dynamic_union_fields::n}));
+            SNK_ROOTS((Neg*) print_arg1, (str) print_text0, (Any) tmp_1, (Any) tmp_2);
+    dynamic_union_fields::look(dynamic_union_fields::g);  SNK_CHECK(47);
+    // L48: print(n, g)
+    Neg* print_arg1 = dynamic_union_fields::g;  SNK_KEEP(print_arg1);
+    str print_text0 = dynamic_union_fields::n->str_();  SNK_KEEP(print_text0); SNK_CHECK(48);
+    py::print(print_text0, py::text_of(print_arg1));
+            SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(48);
     dynamic_union_fields::a = py::stored_global<Neg*>(dynamic_union_fields::g);
-    dynamic_union_fields::look(py::box(dynamic_union_fields::a));  SNK_CHECK_GC(50);
-    dynamic_union_fields::put(py::box(dynamic_union_fields::g), Any());  SNK_CHECK_GC(51);
-    dynamic_union_fields::put(py::box(dynamic_union_fields::g),
-            py::box(py::init_fresh(py::make<Num>(), py::box(Int(5)))));  SNK_CHECK_GC(52);
+    dynamic_union_fields::look(dynamic_union_fields::a);  SNK_CHECK(50);
+    // L51: put(g, None)
+    Any tmp_1 = py::box(dynamic_union_fields::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    dynamic_union_fields::put(tmp_1, Any());  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+    // L52: put(g, Num(5))
+    Any tmp_2 = py::box(dynamic_union_fields::g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
+    dynamic_union_fields::put(tmp_2, py::box(py::init_fresh(py::make<Num>(), 5)));
+            SNK_DROP(tmp_2); SNK_CHECK_GC(52);
 }
 
 // The module's initialisation (dynamic_union_fields.py's top): it runs once, at the first import of
@@ -342,7 +360,9 @@ const py::Descriptor Neg::descriptor{"Neg", nullptr, &Neg::gc_type, "__main__",
         py::type_id("__main__", "Neg"), py::Kind::Class, 0, py::object_offset_of<Neg>};
 // the names of class Num for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Num_fields_[] = {
-    py::dyn::any_field("value", [](Object* o) -> Any* { return &static_cast<Num*>(o)->value; }),
+    {"value", [](Object* o) -> Any { return py::box(static_cast<Num*>(o)->value); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Num*>(o)->value = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Num_init_[] = {{"value", 0, false}};
 static const py::dyn::DataField snk_dyn_Num_data_[] = {
@@ -351,16 +371,36 @@ static const py::dyn::DataField snk_dyn_Num_data_[] = {
 static const py::dyn::ClassTable snk_dyn_Num_{&Num::descriptor, snk_dyn_Num_fields_, 1, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Num*>(o)->dyn_attrs_; },
         snk_dyn_Num_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Num>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Num>(), a0_))); },
         "Num.__init__", 131, snk_dyn_Num_data_, 1, &py::dyn::clone_object<Num>};
 static const bool snk_dyn_Num_registered_ = py::dyn::register_class(&snk_dyn_Num_);
 // the names of class Neg for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Neg_fields_[] = {
-    py::dyn::any_field("of", [](Object* o) -> Any* { return &static_cast<Neg*>(o)->of; }),
-    py::dyn::any_field("more", [](Object* o) -> Any* { return &static_cast<Neg*>(o)->more; }),
-    py::dyn::any_field("pair", [](Object* o) -> Any* { return &static_cast<Neg*>(o)->pair; }),
-    py::dyn::any_field("plain", [](Object* o) -> Any* { return &static_cast<Neg*>(o)->plain; }),
+    {"of", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Neg*>(o)->of); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Neg*, Num*, std::monostate>>(v, "Neg | Num | None");
+        if (py::raised()) return; static_cast<Neg*>(o)->of =
+        py::stored<std::variant<Neg*, Num*, std::monostate>>(o, x); }},
+    {"more", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Neg*>(o)->more); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_tuple_by<std::variant<Neg*, Num*>>(v, "tuple[Neg | Num, ...]",
+        [](const Any& x) -> std::variant<Neg*, Num*> {
+         return py::dyn::to_union<std::variant<Neg*, Num*>>(x, "Neg | Num"); });
+        if (py::raised()) return; static_cast<Neg*>(o)->more =
+        py::stored<tuple_of<std::variant<Neg*, Num*>>>(o, x); }},
+    {"pair", [](Object* o) -> Any { return py::box(static_cast<Neg*>(o)->pair); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& t) { return std::pair<Num*, Int>{
+        py::dyn::to_object<Num>(py::dyn::item(t, 0), false), py::dyn::to_int(py::dyn::item(t, 1))};
+        }(py::dyn::tuple_sized(v, 2, "tuple[Num, int]")); if (py::raised()) return;
+        static_cast<Neg*>(o)->pair = py::stored<std::pair<Num*, Int>>(o, x); }},
+    {"plain", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Neg*>(o)->plain); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_tuple_by<Int>(v, "tuple[int, ...]",
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Neg*>(o)->plain = py::stored<tuple_of<Int>>(o, x); }, true},
     {"maybe", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Neg*>(o)->maybe); },
         [](Object* o, const Any& v) { const auto x =
         [](const Any& o) -> Optional<tuple_of<Num*>> { return o.is_none()
@@ -369,7 +409,12 @@ static const py::dyn::Field snk_dyn_Neg_fields_[] = {
         [](const Any& x) -> Num* { return py::dyn::to_object<Num>(x, false); })); }(v);
         if (py::raised()) return; static_cast<Neg*>(o)->maybe =
         py::stored<Optional<tuple_of<Num*>>>(o, x); }},
-    py::dyn::any_field("mixed", [](Object* o) -> Any* { return &static_cast<Neg*>(o)->mixed; }),
+    {"mixed", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Neg*>(o)->mixed); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Num*, Int, str, std::monostate>>(v,
+        "Num | int | str | None"); if (py::raised()) return;
+        static_cast<Neg*>(o)->mixed = py::stored<std::variant<Num*, Int, str, std::monostate>>(o,
+        x); }},
 };
 static const py::dyn::Param snk_dyn_Neg_init_[] =
         {{"of", 0, false}, {"more", 0, false}, {"pair", 0, false}, {"plain", 0, false},
@@ -386,14 +431,25 @@ static const py::dyn::ClassTable snk_dyn_Neg_{&Neg::descriptor, snk_dyn_Neg_fiel
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Neg*>(o)->dyn_attrs_; },
         snk_dyn_Neg_init_, 6,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a4_ = [](const Any& o) -> Optional<tuple_of<Num*>> { return o.is_none()
+         const auto a0_ = py::dyn::to_union<std::variant<Neg*, Num*, std::monostate>>(a[0],
+        "Neg | Num | None"); const auto a1_ =
+        py::dyn::to_tuple_by<std::variant<Neg*, Num*>>(a[1], "tuple[Neg | Num, ...]",
+        [](const Any& x) -> std::variant<Neg*, Num*> {
+         return py::dyn::to_union<std::variant<Neg*, Num*>>(x, "Neg | Num"); });
+        const auto a2_ = [](const Any& t) {
+         return std::pair<Num*, Int>{py::dyn::to_object<Num>(py::dyn::item(t, 0), false),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[2], 2, "tuple[Num, int]"));
+        const auto a3_ = py::dyn::to_tuple_by<Int>(a[3], "tuple[int, ...]",
+        [](const Any& x) -> Int { return py::dyn::to_int(x); });
+        const auto a4_ = [](const Any& o) -> Optional<tuple_of<Num*>> { return o.is_none()
         ? Optional<tuple_of<Num*>>(std::monostate{})
         : Optional<tuple_of<Num*>>(py::dyn::to_tuple_by<Num*>(o, "tuple[Num, ...]",
         [](const Any& x) -> Num* { return py::dyn::to_object<Num>(x, false); })); }(a[4]);
-        if (py::raised()) return Any();
+        const auto a5_ = py::dyn::to_union<std::variant<Num*, Int, str, std::monostate>>(a[5],
+        "Num | int | str | None"); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<Neg>(), a[0], a[1], a[2], a[3], a4_, a[5]))); }, "Neg.__init__",
-        131, snk_dyn_Neg_data_, 6, &py::dyn::clone_object<Neg>};
+        py::init_rooted(py::make<Neg>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "Neg.__init__", 131,
+        snk_dyn_Neg_data_, 6, &py::dyn::clone_object<Neg>};
 static const bool snk_dyn_Neg_registered_ = py::dyn::register_class(&snk_dyn_Neg_);
 
 }  // namespace snk::dynamic_union_fields

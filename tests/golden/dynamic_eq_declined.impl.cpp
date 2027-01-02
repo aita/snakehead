@@ -24,6 +24,7 @@ bool A::eq_(Any other)
 {
     SNK_DEF("__eq__", 4, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "A.eq");  SNK_GC();
     // L6: return NotImplemented
@@ -37,6 +38,7 @@ SNK_SMALL bool B::eq_(Any other)
 {
     SNK_DEF("__eq__", 10, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "B.eq");  SNK_GC();
     // L12: return NotImplemented
@@ -50,6 +52,7 @@ SNK_SMALL bool C::eq_(Any other)
 {
     SNK_DEF("__eq__", 16, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "C.eq");  SNK_GC();
     // L18: return NotImplemented
@@ -61,8 +64,9 @@ SNK_SMALL bool C::eq_(Any other)
 // L20: def __ne__(self, other):
 SNK_SMALL bool C::ne_(Any other)
 {
-    SNK_DEF("__ne__", 20, bool);  SNK_ROOTS(this, other);
+    SNK_DEF("__ne__", 20, bool);
 
+    const py::call_level level_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "C.ne");  SNK_GC();
     // L22: return NotImplemented
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -73,8 +77,9 @@ SNK_SMALL bool C::ne_(Any other)
 // L33: def f(a, b):
 void f(Any a, Any b)
 {
-    SNK_DEF("f", 33, void);  SNK_ROOTS(a, b);
+    SNK_DEF("f", 33, void);
 
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L34: print(a == b, end=" | ")
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(34);
     py::print_with(" ", " | ", tmp_1);  SNK_GC();

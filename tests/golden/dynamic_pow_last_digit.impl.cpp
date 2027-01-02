@@ -86,6 +86,7 @@ SNK_SMALL Any by_name(double x, double n)
 {
     SNK_DEF("by_name", 30, Any);
 
+    const py::call_level level_;
     // L31: return x**n
     Any tmp_1 = py::dyn::power(py::box(x), py::box(n));  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -95,8 +96,9 @@ SNK_SMALL Any by_name(double x, double n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held42, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held42, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2);
     ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
     ::snk::snakehead_sys::snk_h_init();
 

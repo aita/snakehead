@@ -29,6 +29,16 @@ def run_off(out: list[str]) -> None:
     out.append(str(down(100)))
 
 
+def endless_in_threads() -> None:
+    outs: list[list[str]] = [[] for _ in range(3)]
+    ts = [Thread(target=run_off, args=(out,)) for out in outs]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    print(outs)
+
+
 def in_threads(n: int) -> None:
     outs: list[list[str]] = [[] for _ in range(3)]
     ts = [Thread(target=ask, args=(n, out)) for out in outs]
@@ -40,18 +50,13 @@ def in_threads(n: int) -> None:
 
 
 def main() -> None:
-    in_threads(3000)
+    in_threads(900)
+    endless_in_threads()
     sys.setrecursionlimit(5000)
     in_threads(3000)
-    in_threads(9000)
+    endless_in_threads()
     sys.setrecursionlimit(100_000)
-    outs: list[list[str]] = [[] for _ in range(3)]
-    ts = [Thread(target=run_off, args=(out,)) for out in outs]
-    for t in ts:
-        t.start()
-    for t in ts:
-        t.join()
-    print(outs)
+    endless_in_threads()
 
 
 main()

@@ -69,16 +69,16 @@ c 463 490 38 over_plain
 545 44 yield from acc()
 c 520 562 42 mixed
 589 0 
-610 47 h = twice()
-614 48 print(next(h), h.send(4), next(h))
-621 49 d = deep()
-625 50 print(next(d), d.send(4), d.send(5))
-632 51 g = given()
-636 52 print(next(g), next(g), g.send(3))
-644 53 print(list(only_iterates()), list(over_plain()))
-651 54 p = over_plain()
-655 55 print(next(p), p.send(9))
-660 56 m = mixed()
-664 57 print(next(m), m.send(7), next(m), m.send(7))
-f 590 676 1 <module>
-680 0 
+611 47 h = twice()
+615 48 print(next(h), h.send(4), next(h))
+622 49 d = deep()
+626 50 print(next(d), d.send(4), d.send(5))
+633 51 g = given()
+637 52 print(next(g), next(g), g.send(3))
+645 53 print(list(only_iterates()), list(over_plain()))
+652 54 p = over_plain()
+656 55 print(next(p), p.send(9))
+661 56 m = mixed()
+665 57 print(next(m), m.send(7), next(m), m.send(7))
+f 590 677 1 <module>
+681 0 

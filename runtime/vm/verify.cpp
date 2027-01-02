@@ -42,9 +42,9 @@ struct NativeRule {
 };
 constexpr NativeRule native_rules[] = {
     {"pickle.blank", "a>a"}, {"types.about", "a>a"}, {"types.attributes", "a>a"},   // (pickle_blank: None for a class that has more than Anys)
-    // (the last argument of the "b." ones: which of their other arguments are left out)
+    // (the last argument of the "b." ones: which of their other arguments are left out; a loop over a bytearray gives none)
     {"b.add", "BBi>B"}, {"b.contains", "BBi>b"}, {"b.contains_i", "Bii>b"}, {"b.decode_ascii", "Bi>s"}, {"b.decode_latin1", "Bi>s"},
-    {"b.decode_named", "Bssi>s"}, {"b.decode_utf8", "Bi>s"}, {"b.eq", "BBi>b"}, {"b.get", "Bii>i"}, {"b.hex", "Bi>s"}, {"b.len", "Bi>i"},
+    {"b.decode_named", "Bssi>s"}, {"b.decode_utf8", "Bi>s"}, {"b.eq", "BBi>b"}, {"b.get", "Bi?i>i"}, {"b.hex", "Bi>s"}, {"b.len", "B?i>i"}, {"b.cmp", "BB>i"},
     {"b.lower", "Bi>B"}, {"b.mul", "Bii>B"}, {"b.to_list", "Bi>J"}, {"b.upper", "Bi>B"}, {"bytearray.fromhex", "s>A"},
     {"bytearray.new", ">A"}, {"bytearray.of_count", "i>A"}, {"bytearray.of_ints", "J>A"}, {"bytearray.of_view", "B>A"},
     {"bytes.fromhex", "s>M"}, {"bytes.new", ">M"}, {"bytes.of_count", "i>M"}, {"bytes.of_ints", "J>M"}, {"bytes.of_view", "B>M"},
@@ -300,6 +300,7 @@ struct Verifier {
     };
     std::vector<Const> consts;
     std::vector<std::uint32_t> types;   // by the image's index: shapes
+    std::vector<std::uint32_t> own_types;   // those of a class that a loaded module made for itself below another: an Any here (type_of_word)
     std::vector<Shape> shapes;
     std::vector<std::vector<std::uint32_t>> class_type_at;
     std::vector<Fn> fns;
@@ -456,6 +457,7 @@ struct Verifier {
                     refuse("a class out of range");
                 s.a = classrefs[d.a];
                 if (made_below(classes[s.a].link)) {
+                    own_types.push_back(static_cast<std::uint32_t>(types.size()));
                     types.push_back(s_any);
                     continue;
                 }
@@ -482,6 +484,11 @@ struct Verifier {
                 break;
             default: break;
             }
+            // (and the type of what holds such values, which is read by what it is made of)
+            const auto own = [&](std::uint32_t t) { return std::find(own_types.begin(), own_types.end(), t) != own_types.end(); };
+            const bool one = d.tag == T_LIST || d.tag == T_TUPOF || d.tag == T_OPT || d.tag == T_DICT;
+            if ((one && own(d.a)) || (d.tag == T_DICT && own(d.b)) || std::any_of(d.items.begin(), d.items.end(), own))
+                own_types.push_back(static_cast<std::uint32_t>(types.size()));
             types.push_back(usable ? shape(std::move(s)) : nothing);
         }
     }
@@ -1277,9 +1284,20 @@ struct Verifier {
     }
     // ... of one of a fixed width, whose kind the instruction names (a tuple's type says none)
     // (LGETV's and LSETV's of an Any)
-    std::uint32_t number_item(std::uint32_t word) const
+    // (numbers, strs and None, each as an Any has it: a register holds any Any then)
+    bool plain_union(std::uint32_t t) const
+    {
+        const Shape& s = of(t);
+        return s.tag == T_UNION && !s.items.empty() && std::all_of(s.items.begin(), s.items.end(), [&](std::uint32_t m) {
+            const std::uint8_t k = of(m).tag;
+            return k == T_INT || k == T_FLOAT || k == T_BOOL || k == T_STR || k == T_NONE;
+        });
+    }
+    std::uint32_t number_item(std::uint32_t word, bool read = false) const
     {
         const std::uint32_t t = type_of_word(word & ~any_list);
+        if (read && plain_union(t))
+            return t;   // (an `int | None`)
         need(of(t).tag == T_INT || of(t).tag == T_FLOAT, "an item of another type than an int or a float");
         return t;
     }
@@ -1326,6 +1344,8 @@ struct Verifier {
     std::uint32_t type_of_word(std::uint32_t w) const
     {
         need(w < types.size(), "a type out of range");
+        // (a value of it is an Any here, but the instruction would read it as an object of the class)
+        need(std::find(own_types.begin(), own_types.end(), w) == own_types.end(), "the type of a class that a loaded module made for itself");
         return type_at(w);
     }
     // the arguments of a call of f, from register `first` on
@@ -2226,7 +2246,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         want(c, T_INT);
         if ((w & any_list) != 0) {
             want_any(b);
-            write(a, value_of(number_item(w)));
+            write(a, value_of(number_item(w, true)));
             return true;
         }
         write(a, value_of(narrow_elements(b, w)));
@@ -2472,7 +2492,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     case DYNTO: {
         want_any(b);
         const std::uint32_t t = type_of_word(w);
-        need(converts(t) && c <= given_ways,   // (the last: a loop's)
+        need((converts(t) || plain_union(t)) && c <= given_ways,   // (the last: a loop's)
              "an Any read as a type that proves too little");
         // (a loaded module's conversion takes no generator but one whose values are Anys: dynamic.inc, dyn_to)
         write(a, of(t).tag == T_GEN ? Val{V_GEN, s_any + 1, std::int64_t{s_any} + 1} : value_of(t));

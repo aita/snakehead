@@ -9,11 +9,15 @@
 
 namespace snakehead::vm::host {
 
-// The calls that wait below one of these, the VM's: they count towards the recursion limit here too, as the VM's own natives never call so deep
+// The calls that wait below one of these, the VM's. Where activations are counted they count towards the recursion limit here too, as the VM's
+// own natives never call so deep; elsewhere the native stack guards what is called (SPEC.md 4.3), and the VM's frames take none of it.
 struct Below {
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     Below() { snakehead::ctx().depth_left -= frames; }
     ~Below() { snakehead::ctx().depth_left += frames; }
     const std::int32_t frames = snakehead::vm::frames_waiting();
+#endif
+    const snakehead::call_level level;
 };
 
 template <class T>

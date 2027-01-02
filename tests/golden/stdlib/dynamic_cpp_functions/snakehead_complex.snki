@@ -1,6 +1,6 @@
 snakehead-interface 1
 module snakehead_complex (../../stdlib/snakehead_complex.py)
-imports math
+imports snakehead_sys math
 def c_hypot(x: float, y: float) -> float: noalloc
 def snk_real_complex(x: float) -> complex: may allocate; escapes x
 def _boxed(x: float) -> float: noalloc
@@ -40,5 +40,5 @@ def _pow(a: complex, b: complex) -> complex: may raise ValueError, OverflowError
 def _whole_pow(x: complex, n: int) -> complex: may allocate; escapes x
 def _formatted(z: complex, spec: str) -> str: may raise IndexError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes spec
 def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
-def $init() -> None: may raise ValueError; noalloc
+def $init() -> None: may raise ValueError; may allocate
 cpp-interface 0ff7d018a96eae2a2555a83868cea1bf

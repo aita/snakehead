@@ -5,8 +5,8 @@ class P: heap
 def f[T](x: T) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, TypeError; may allocate; escapes x
 class D: heap dataclass
   field x: Any
-  field y: Any
-  dataclass eq repr; init(x: Any, y: Any = call(2))
+  field y: int
+  dataclass eq repr; init(x: Any, y: int = 2)
 class A: heap
   field p2: Any
   field p1: Any
@@ -19,8 +19,8 @@ class SL: heap
   field a: Any
   def __init__() -> None: may raise RecursionError; noalloc
 class Child(SL): heap
-  field c: Any
+  field c: int
   def __init__() -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
-cpp-interface a688df64921e3764c43bf8cba98722b0
+cpp-interface 6a115af92f3fa79998a062c8a0400cd6

@@ -28,19 +28,22 @@ constexpr const char* snk_file_ = "std_difflib.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((::snk::difflib::SequenceMatcher*) s,
-            (list<std::tuple<str, Int, Int, Int, Int>>) get_opcodes_1,
-            (py::shadow::ErasedWide) held, (list<::snk::difflib::Match*>) get_matching_blocks_1,
-            (::snk::difflib::Match*) block, (Int) print_arg1, (::snk::difflib::Match*) longest,
-            (Int) print_arg0, (list<str>) get_close_matches_1, (list<str>) a, (list<str>) b,
-            (list<str>) comp, (str) elt, (Any) tmp_2, (Any) tmp_3, (::snk::difflib::ndiff*) ndiff_1,
-            (list<str>) delta, (list<str>) comp_2, (str) elt_2, (Any) tmp_4,
-            (::snk::difflib::restore*) restore_1, (str) line, (Any) tmp_5, (Any) tmp_6,
-            (::snk::difflib::unified_diff*) unified_diff_1, (list<str>) comp_3, (str) elt_3,
-            (Any) tmp_7, (Any) tmp_8, (::snk::difflib::context_diff*) context_diff_1,
-            (::snk::difflib::HtmlDiff*) htmldiff_1, (::snk::difflib::HtmlDiff*) self_1, (Any) tmp_9,
-            (::snk::difflib::HtmlDiff*) htmldiff_2, (str) make_file_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::difflib::SequenceMatcher*) s,
+                    (list<std::tuple<str, Int, Int, Int, Int>>) get_opcodes_1,
+                    (py::shadow::ErasedWide) held,
+                    (list<::snk::difflib::Match*>) get_matching_blocks_1,
+                    (::snk::difflib::Match*) block, (Int) print_arg1,
+                    (::snk::difflib::Match*) longest, (Int) print_arg0,
+                    (list<str>) get_close_matches_1, (list<str>) a, (list<str>) b, (list<str>) comp,
+                    (str) elt, (Any) tmp_2, (Any) tmp_3, (::snk::difflib::ndiff*) ndiff_1,
+                    (list<str>) delta, (list<str>) comp_2, (str) elt_2, (Any) tmp_4,
+                    (::snk::difflib::restore*) restore_1, (str) line, (Any) tmp_5, (Any) tmp_6,
+                    (::snk::difflib::unified_diff*) unified_diff_1, (list<str>) comp_3, (str) elt_3,
+                    (Any) tmp_7, (Any) tmp_8, (::snk::difflib::context_diff*) context_diff_1,
+                    (::snk::difflib::HtmlDiff*) htmldiff_1, (::snk::difflib::HtmlDiff*) self_1,
+                    (Any) tmp_9, (::snk::difflib::HtmlDiff*) htmldiff_2, (str) make_file_1);
     ::snk::difflib::SequenceMatcher* s =
             py::init_rooted(py::make<::snk::difflib::SequenceMatcher>(), Any(),
             py::box(str("private Thread currentThread;")),

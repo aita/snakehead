@@ -26,9 +26,11 @@ using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_getattr_special.py";
 
 // L7: def __init__(self, n):
-SNK_SMALL void V::init_(Any n)
+SNK_SMALL void V::init_(Int n)
 {
-    this->n = py::stored<Any>(this, n);
+    SNK_DEF("__init__", 7, void);
+
+    this->n = py::stored<Any>(this, py::box(n));
 }
 
 // L29: def __init__(self, x, y=0):
@@ -67,6 +69,7 @@ Any got(Any o)
 {
     SNK_DEF("got", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS(o, (Any) object_dict_or_1, (Any) tmp_2);
     // L16: return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o,
@@ -85,6 +88,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_m_1{"m"};
@@ -92,8 +96,8 @@ void snk_h_top()
     py::stack<Named> named_obj;
     py::stack<Point> point_obj;
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((py::stack<Named>) named_obj, (py::stack<Point>) point_obj,
-                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+            SNK_ROOTS((py::stack<Named>) named_obj, (py::stack<Point>) point_obj, (V*) v_1,
+                    (py::shadow::ErasedWide) held, (V*) v_2, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) held22_2, (Any) held22_3, (Any) snk_u, (Any) object_dict_1, (Any) snk_u_1,
                     (Any) object_dict_or_1, (Any) held25, (Any) held25_2, (Any) object_dict_or_2,
                     (Any) tmp_4, (Any) held25_3, (py::shadow::ErasedWide) held_2, (Point*) p_item_1,
@@ -108,10 +112,13 @@ void snk_h_top()
     dynamic_getattr_special::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("a"))}));  SNK_GC();
 
+    // L19: for v in [V(3), 3, "a", None, [1], Slots()]:
+    //          print(got(v))
+    V* v_1 = py::init(py::make<V>(), 3);  SNK_KEEP(v_1); SNK_CHECK(19);
     {
-        auto&& held = list<Any>{py::box(py::init(py::make<V>(), py::box(Int(3)))), py::box(Int(3)),
-                py::box(str("a")), Any(), py::box(list<Any>{py::box(Int(1))}),
-                py::box(py::make<Slots>())};  SNK_KEEP(held); SNK_GC();
+        auto&& held = list<Any>{py::box(v_1), py::box(Int(3)), py::box(str("a")), Any(),
+                py::box(list<Any>{py::box(Int(1))}), py::box(py::make<Slots>())};
+                SNK_KEEP(held); SNK_GC();
 
         for (Any _dyn_v_19_0_item_1 : held) {  SNK_GC_WITH(_dyn_v_19_0_item_1);
             dynamic_getattr_special::_dyn_v_19_0 = _dyn_v_19_0_item_1;  SNK_POLL(19);
@@ -119,7 +126,6 @@ void snk_h_top()
 
             dynamic_getattr_special::snk_h_set_Zudyn_v_19_0 = true;
 
-            // L19: v
             Any _dyn_v_19_0_1 = dynamic_getattr_special::_dyn_v_19_0;
             dynamic_getattr_special::v = py::stored_global<Any>(_dyn_v_19_0_1);
             // L20: print(got(v))
@@ -127,8 +133,9 @@ void snk_h_top()
             py::print(got_1);  SNK_CHECK(20);
         }
     }
-    dynamic_getattr_special::v = py::stored_global<Any>(
-            py::box(py::init(py::make<V>(), py::box(Int(4)))));  SNK_GC();
+    // L21: v = V(4)
+    V* v_2 = py::init(py::make<V>(), 4);  SNK_KEEP(v_2); SNK_CHECK(21);
+    dynamic_getattr_special::v = py::stored_global<Any>(py::box(v_2));  SNK_GC();
     // L22: print(getattr(v, "__class__") is V, getattr(v, "__class__")(5).n, getattr(v,
     //         "__dict__"))
     Any tmp_1 = py::dyn::type_of(dynamic_getattr_special::v);  SNK_KEEP(tmp_1); SNK_CHECK(22);
@@ -299,15 +306,17 @@ static const py::dyn::Field snk_dyn_V_fields_[] = {
 static const py::dyn::Param snk_dyn_V_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_V_methods_[] = {
     {"__init__", snk_dyn_V_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<V*>(o)->init_(a0_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
         snk_dyn_V_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
         "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 // the names of class Slots for dynamic code (snakehead::dyn::ClassTable)

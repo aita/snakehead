@@ -150,6 +150,9 @@ PROGRAMS = [
     ("dynamic_submodule_value", "tests/corpus/dynamic_submodule_value.py", "tests/corpus/dynamic_submodule_value.py", []),
     ("dynamic_pickle_pickler", "tests/corpus/dynamic_pickle_pickler.py", "tests/corpus/dynamic_pickle_pickler.py", []),
     ("dynamic_argparse_classes", "tests/corpus/dynamic_argparse_classes.py", "tests/corpus/dynamic_argparse_classes.py", []),
+    ("dynamic_argparse_given", "tests/corpus/dynamic_argparse_given.py", "tests/corpus/dynamic_argparse_given.py", []),
+    ("dynamic_argparse_types", "tests/corpus/dynamic_argparse_types.py", "tests/corpus/dynamic_argparse_types.py", []),
+    ("dynamic_argparse_changed", "tests/corpus/dynamic_argparse_changed.py", "tests/corpus/dynamic_argparse_changed.py", []),
     ("std_pickle_dump", "tests/corpus/std_pickle_dump.py", "tests/corpus/std_pickle_dump.py", []),
     ("dynamic_xml_etree", "tests/corpus/dynamic_xml_etree.py", "tests/corpus/dynamic_xml_etree.py", []),
     ("dynamic_xml_etree_parse", "tests/corpus/dynamic_xml_etree_parse.py", "tests/corpus/dynamic_xml_etree_parse.py", []),
@@ -464,6 +467,8 @@ PROGRAMS += [
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     # abstract methods and ones that only raise: a call gives what the others of the family give
     ("dynabstract", "tests/modules/dynabstract/abstract.py", "tests/modules/dynabstract/abstract.py", []),
+    # a dict[str, None], an ordered set, of typed code and of dynamic code
+    ("dynnonedict", "tests/modules/dynnonedict/dynnonedict.py", "tests/modules/dynnonedict/dynnonedict.py", []),
     ("dynhost", "tests/modules/dynhost/dynhost.py", "tests/modules/dynhost/dynhost.py", []),
     ("dynstructs", "tests/modules/dynstructs/dynstructs.py", "tests/modules/dynstructs/dynstructs.py", []),
     ("dynpatched", "tests/modules/dynpatched/dynpatched.py", "tests/modules/dynpatched/dynpatched.py", []),
@@ -790,6 +795,20 @@ FUSED_VALUES_IN_CPYTHON: dict[str, dict[int, list[tuple[int, str, str]]]] = {
         244: [(12, "(-0.842986085086952-0.1955970633934354j)", "(-0.8429860850869519-0.19559706339343538j)")],
     },
 }
+# (the C library's tan() and tanh() of macOS are others than Linux's: of these lines what is there in place of the above, and none where it is the same)
+FUSED_VALUES_ON_MACOS: dict[str, dict[int, list[tuple[int, str, str]]]] = {
+    "std_cmath": {
+        237: [],
+        227: [(2, "(0.2717525853195118+1.0839233273386946j)", "(0.2717525853195118+1.0839233273386943j)"), (3, "(0.2717525853195118-1.0839233273386946j)", "(0.2717525853195118-1.0839233273386943j)")],
+        228: [(2, "(-0.2717525853195118+1.0839233273386946j)", "(-0.2717525853195118+1.0839233273386943j)"), (3, "(-0.2717525853195118-1.0839233273386946j)", "(-0.2717525853195118-1.0839233273386943j)")],
+        232: [(2, "(-0.1857553989752327+0.8335580973023864j)", "(-0.1857553989752327+0.8335580973023861j)"), (3, "(-0.1857553989752327-0.8335580973023864j)", "(-0.1857553989752327-0.8335580973023861j)"), (4, "(-0.3791059869481058+0.5512345821481116j)", "(-0.3791059869481058+0.5512345821481115j)"), (5, "(-0.0014724430744067368-0.998925544198949j)", "(-0.0014724430744067368-0.9989255441989487j)")],
+        233: [(2, "(0.1857553989752327+0.8335580973023864j)", "(0.1857553989752327+0.8335580973023861j)"), (3, "(0.1857553989752327-0.8335580973023864j)", "(0.1857553989752327-0.8335580973023861j)"), (4, "(0.3791059869481058+0.5512345821481116j)", "(0.3791059869481058+0.5512345821481115j)"), (5, "(0.0014724430744067368-0.998925544198949j)", "(0.0014724430744067368-0.9989255441989487j)")],
+        243: [(2, "(1.0839233273386946+0.2717525853195118j)", "(1.0839233273386943+0.2717525853195118j)"), (3, "(1.0839233273386946-0.2717525853195118j)", "(1.0839233273386943-0.2717525853195118j)"), (7, "(0.8335580973023864-0.1857553989752327j)", "(0.8335580973023861-0.1857553989752327j)"), (8, "(0.8335580973023864+0.1857553989752327j)", "(0.8335580973023861+0.1857553989752327j)")],
+        244: [(2, "(-1.0839233273386946+0.2717525853195118j)", "(-1.0839233273386943+0.2717525853195118j)"), (3, "(-1.0839233273386946-0.2717525853195118j)", "(-1.0839233273386943-0.2717525853195118j)"), (7, "(-0.8335580973023864-0.1857553989752327j)", "(-0.8335580973023861-0.1857553989752327j)"), (8, "(-0.8335580973023864+0.1857553989752327j)", "(-0.8335580973023861+0.1857553989752327j)")],
+        245: [(7, "(0.5512345821481116-0.3791059869481058j)", "(0.5512345821481115-0.3791059869481058j)"), (8, "(0.5512345821481116+0.3791059869481058j)", "(0.5512345821481115+0.3791059869481058j)")],
+        246: [(7, "(-0.998925544198949-0.0014724430744067368j)", "(-0.9989255441989487-0.0014724430744067368j)"), (8, "(-0.998925544198949+0.0014724430744067368j)", "(-0.9989255441989487+0.0014724430744067368j)")],
+    },
+}
 
 
 def fused_output_known(program: str, out: str, py_out: str) -> bool:
@@ -797,6 +816,8 @@ def fused_output_known(program: str, out: str, py_out: str) -> bool:
     arm64 = platform.machine() in ("aarch64", "arm64")
     pinned = FUSED_IN_CPYTHON.get(program, {}) if arm64 else WINDOWS_LAST_DIGITS.get(program, {}) if sys.platform == "win32" else {}
     values = FUSED_VALUES_IN_CPYTHON.get(program, {}) if arm64 else {}
+    if sys.platform == "darwin":
+        values = {**values, **FUSED_VALUES_ON_MACOS.get(program, {})}
     if not pinned and not values:
         return False
     lines, py_lines = out.split("\n"), py_out.split("\n")
@@ -1044,10 +1065,7 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
                    "'' [1, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 8, 8, 2, 4, 8, 1, 1, 8, 8, 8]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 16, 16, 16, 16, 4, 8, 16, 2, 2, 16, 16, 16]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 32, 32, 32, 32, 8, 16, 32, 4, 4, 32, 32, 32]\n'@' [1, 1, 1, 1, 1, 2, 2, 4, 4, 8, 8, 8, 8, 2, 4, 8, 1, 1, 8, 8, 8]\n[2, 2, 2, 2, 2, 4, 4, 8, 8, 16, 16, 16, 16, 4, 8, 16, 2, 2, 16, 16, 16]\n[4, 4, 4, 4, 4, 8, 8, 16, 16, 32, 32, 32, 32, 8, 16, 32, 4, 4, 32, 32, 32]\n"),
     "exception_text_deep": ("10 135 1\n235 225\n150 1815 1\n150 rec\n400 4815 1\n400 rec\n900 rec\n1300 rec\n",
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
-    "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
     "recursion_limit": ("200\n", "1000\n"),
-    "recursion_leaf": ("[True, True, True, True, True, True, True] False\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n0\n",
-                       "[True, True, True, True, True, True, True] True\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n800\n"),
     # (musl's text of ERANGE)
     "vm_dynamic_complex_loops": (COMPLEX_LOOPS + "(34, 'Result not representable') None\n", COMPLEX_LOOPS + "(34, 'Numerical result out of range') None\n"),
     # (musl's pow(), whose last digit is another where it has no fused multiply-add)
@@ -1055,8 +1073,8 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
                     ("1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22\n",
                      "1.6900000000000001e+22 1.6900000000000001e+22 1.69e+22 1.6900000000000001e+22 1.6900000000000001e+22 1.6900000000000001e+22\n")),
     # a limit past 200 changes nothing there
-    "recursion_limit_deep": ("past the default\npast what this target holds\n",
-                             "past the default\n550725 True False 1\n34603\n551775\n"),
+    "recursion_limit_deep": ("past what this target holds\n",
+                             "550725 True False 1\n34603\n551775\n"),
 }
 
 
@@ -1237,7 +1255,7 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
         extra_env = program_env(py_file)
         for cc in toolchains:
             out = BUILD / (cc.replace("=", "-").replace("/", "-") + f"-wrapping{bits}" + part.suffix)
-            b = run([str(snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), "-X", "assert-ranges", "--int", bits])
+            b = run([str(snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), "-X", "assert-ranges", f"--config=build.int={bits}"])
             if b.returncode != 0:
                 # an int literal past 64 bits, a claim only ints of any size can keep, a host that is a module
                 known = program in MODULE_HOSTS or "error: " in b.stderr and "generated C++" not in b.stderr
@@ -1393,6 +1411,8 @@ def main() -> int:
                     "checked by a whole one (docs/design/freeze.md)")
     ap.add_argument("--gc-steps", action="store_true", help="with --gc-mini: its marks and sweeps by steps, each mark checked by a whole one "
                     "(docs/design/mini-steps.md)")
+    ap.add_argument("--gc-generational", action="store_true", help="build with the generational collector (gc = \"generational\"), which moves what lives of the young every "
+                    "2 KiB or so, each mark checked by a whole one (docs/memory.md, \"Generations\")")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -1449,8 +1469,8 @@ def main() -> int:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
     if args.assert_wrapping:
         return wrapping(args.snakehead, toolchains, args.shard, args.int or "64")
-    form = ((["--cxx-modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["-X", "assert-ranges"] if args.assert_ranges else [])
-            + (["--int=native"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
+    form = ((["--config=build.cxx-modules=true"] if args.modules else []) + (["--release"] if args.release else []) + (["--config=profile.release.debug-checks=true"] if args.debug_checks else []) + (["-X", "assert-ranges"] if args.assert_ranges else [])
+            + (['--config=build.int="native"'] if args.no_bigint else []) + ([f"--config=build.int={args.int}"] if args.int else []) + (['--config=build.threads="racy"'] if args.racy else []) + (["-X", "threads-always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"] if args.stress else [])
@@ -1467,6 +1487,10 @@ def main() -> int:
         if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):
             ap.error("--poison-frames, --poison-freed, --store-entry, --stress and --sanitize take clang, GCC and Emscripten toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
+    if args.gc_generational:
+        base = build_env if build_env is not None else dict(os.environ)
+        build_env = {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_GC_GENERATIONAL").strip()}
+        os.environ.update({"SNAKEHEAD_GC_NURSERY": "0.002", "SNAKEHEAD_GC_OLD_FROM": "0", "SNAKEHEAD_GC_VERIFY": "1"})
     if args.gc_mini is not None:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
             ap.error("--gc-mini takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
@@ -1486,7 +1510,7 @@ def main() -> int:
     for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.toml")) if clang_tested and args.shard.k == 1 else []:
         if args.programs and not any((ROOT / p[2]).is_relative_to(project.parent) for p in programs):
             continue   # (--programs: the projects of the programs it names)
-        r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
+        r = run([str(args.snakehead), "stubgen", "--check", "--manifest-path", str(project)])
         if r.returncode != 0:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
@@ -1558,12 +1582,13 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")
+                         + ("-generational" if args.gc_generational else "")
                          + ("-freeze" if args.gc_freeze else "")
                          + ("-grow" if grows else "")
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), *form,
-                   *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
+                   *(["--release"] if release and not args.release else []), *(["--config=profile.release.debug-checks=true"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
             if grows and cc_env is not None:
                 cc_env = {**cc_env, "SNAKEHEAD_CLANG_FLAGS": cc_env["SNAKEHEAD_CLANG_FLAGS"].replace("-DSNAKEHEAD_GC_MINI_NO_GROW", "")}

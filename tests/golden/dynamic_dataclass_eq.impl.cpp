@@ -69,6 +69,7 @@ SNK_SMALL bool L::eq_(Any o)
 {
     SNK_DEF("__eq__", 30, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, o, (Any) snk_u);
     py::print("eq", this->n);  SNK_CHECK_GC(31);
@@ -91,6 +92,7 @@ SNK_SMALL str N::repr_()
 {
     SNK_DEF("__repr__", 34, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L34: NamedTuple
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -103,9 +105,10 @@ SNK_SMALL str N::repr_()
 Any f(V* v, Any C)
 {
     SNK_DEF("f", 18, Any);
-    SNK_ROOTS(v, C, (Any) a, (Any) b, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (Any) value_2,
-            (Any) tmp_7, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_17);
 
+    const py::call_level level_;
+            SNK_ROOTS(v, C, (Any) a, (Any) b, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (Any) value_2,
+                    (Any) tmp_7, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_17);
     Any a = py::dyn::call(C, {py::box(v), py::box(Int(1))});  SNK_KEEP(a); SNK_CHECK_GC(19);
     Any b = py::dyn::call(C, {py::box(v), py::box(Int(1))});  SNK_KEEP(b); SNK_CHECK_GC(19);
     // L20: return a == b, a != b, a == a, hash(a) == hash(b) if C is P else 0, [a] == [b], (v,) ==
@@ -147,6 +150,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_dataclass_eq::C = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::snk_h_set_C = false;
     dynamic_dataclass_eq::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(py::dyn::unbound());

@@ -63,7 +63,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
 
-- After `gc.disable()`, a program with the mini collector (a board, `--gc mini`) is still collected when its memory is all taken, rather than end. CPython goes on
+- After `gc.disable()`, a program with the mini collector (a board, `gc = "mini"`) is still collected when its memory is all taken, rather than end. CPython goes on
   freeing by its reference counts and makes no such collection.
 
 - A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
@@ -164,7 +164,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - On WebAssembly a file's times have node's precision, a millisecond.
 - **Floats are the same on every processor.** Snakehead computes `a * b + c` as two operations, each rounded (`-ffp-contract=off`). CPython's builds for arm64 let the C compiler
   make one of them (a fused multiply-add), which rounds once, in its own C code. There the last digits of `math.gamma()`, `math.lgamma()`, `math.log()` of a large int and
-  `statistics.NormalDist.inv_cdf()` may be others than here: `math.log(10 ** 1000)` is 2302.5850929940457 in CPython on arm64, and 2302.585092994045 in CPython on x86-64 and in Snakehead.
+  `statistics.NormalDist.inv_cdf()`, and of the functions of `cmath`, may be others than here: `math.log(10 ** 1000)` is 2302.5850929940457 in CPython on arm64, and 2302.585092994045 in CPython on x86-64 and in Snakehead.
 - `x ** y`, `math.pow()` and `math.erfc()` of floats are the C library's, as CPython's are: on WebAssembly, whose C library is another, and
   on Windows, where a program has it linked in and CPython asks the system's, the last digit differs at times.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
@@ -180,8 +180,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", [x])` where the `__repr__` of an item prints or raises: the `"a "` before it is written after what the `__repr__`
   prints, and not at all where it raises; CPython has written it by then. (A value whose class has a `__str__` is as in CPython.)
-- **At the very limit of the recursion a call of a function that calls nothing, or only such functions, succeeds**, where CPython raises
-  `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
+- **A recursion gets mostly deeper than `sys.getrecursionlimit()`** in compiled code before it raises `RecursionError`: the limit is one of the
+  stack, 8 KiB for each, not of the number of calls (SPEC.md 4.3, 8.1 item 3). An endless one always raises. A program that
+  asks how deep it is by the error gets another number, and one that lowers the limit to find a deep recursion finds it later.
+- **At the very end of it a call of a function that calls nothing, or only such functions, succeeds**, where CPython raises
+  `RecursionError`: such a function tests nothing, so the next call that does raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
   its stack does, several times deeper (`tests/cases/exception_text_deep.py`).
@@ -234,7 +237,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
 - In dynamic code an attribute that the module deletes (`del o.x`, `delattr(o, "x")`) comes after the others in `vars(o)` too. One that only
-  another module deletes, or whose class gives it a hint, cannot be deleted: a TypeError that says so.
+  another module deletes, or whose class gives it a hint, cannot be deleted: a TypeError that says so. So is one that `__init__` sets and that is
+  deleted by a computed name alone (`delattr(o, n)`).
+- In dynamic code a class is given no other method in the place of one that its body defines (`C.m = f`), and no new attribute by a name that is
+  computed (`setattr(C, n, v)`): a TypeError that says so, as is `parse_args(namespace=C)` of the class itself (`namespace=C()` works). An object takes them: `o.m = f`,
+  `setattr(o, n, f)` and `vars(o)["m"] = f` hide the method of its class, as in CPython. A property's name stored through `vars(o)` runs its setter,
+  or is the AttributeError of one without a setter; CPython puts it into the dict, where the property hides it.
 - Dynamic code's classes of `collections.abc` are asked by what an object has: an object of the program's that has every method of `Mapping`
   is one without deriving from it or being registered, where CPython says no. `keys()`, `items()` and `values()` of a class below `Mapping`
   give a dict's views of the keys and values as they are then. An abstract method that a class leaves out is no error when an object is made.
@@ -297,7 +305,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
   shows the bytearray as it is then. A program that drops its views before it resizes, as CPython asks, gives the same result. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
 - `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
-  released view). In a `--no-interrupt-checks` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
+  released view). In an `interrupt-checks = false` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
 - On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
   registers conservatively. After `release()` it does not; a compiled program knows exactly.
 - On WebAssembly a map of a file is a copy of its bytes, which goes back to the file at `flush()` and `close()`: two maps of one file, and a
@@ -368,6 +376,13 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   CPython checks no hint (no other hint is read: [no-hints.md](no-hints.md), "Hints in dynamic code"): a compile error where nothing that the value
   can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
   hinted `Any` is always tested when it runs.
+- Where hints of dynamic code bind (in a program with typed code), None passes where such a hint says another type, as in CPython, also one that is written there (`def f(p: P = None)`, `self.p: P = None`, `f(None)`).
+  But a field of a class's body (`class A: c: Color = None`) is refused as one of a `Color | None` is, and at the prompt so is a `None` written for a function of an earlier line.
+  These are a `TypeError` where the None comes to the hint (`expected int, got NoneType`): one given to typed code or a standard module;
+  one that `setattr()` of a name computed as the program runs puts into a field, where nothing else gives the field a None; and any in a program that does
+  not compile with the None let through, of which `SNAKEHEAD_DYNAMIC_WHY=1` says "the hints stay as they are written".
+- In dynamic code a function given where a hint says `Callable[[T], None]` gives its caller None, whatever it returns; and one held with others
+  whose hints name other classes is another object than the function itself.
 - There, a hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
   parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
   there is not noticed.
@@ -468,7 +483,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
   and is tried again, so it goes through; another *process* waits until this one collects or closes the
   connection. `Cursor.close()`, or reading the rows to the end, lets it go at once. On the register VM and in a build with
-  `--gc mini`, whose collector scans the stack in some collections
+  `gc = "mini"`, whose collector scans the stack in some collections
   ([design/microcontroller.md](design/microcontroller.md)), a leftover word there may keep one for longer.
 
 - **A function that `sqlite3` calls** (`create_function()`, `create_aggregate()`) may use its connection, but not close it: `close()` in it is a

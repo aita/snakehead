@@ -123,8 +123,8 @@ def main() -> int:
     if not args.paths and not args.stdlib and program.exists():
         # the trees, not the warnings: a cpython-may-diff warning is warnings_test's business
         r = subprocess.run([str(args.snakehead), "check", str(program),
-                            "--cpython-diff-warnings=off", "--cpython-may-diff-warnings=off",
-                            "--always-raises-warnings=off"], capture_output=True, text=True)
+                            '--config=lints.cpython-diff="off"', '--config=lints.cpython-may-diff="off"',
+                            '--config=lints.always-raises="off"'], capture_output=True, text=True)
         if r.returncode != 0 or r.stdout.strip() != f"{program}: ok" or r.stderr.strip():
             problems.append(f"snakehead check {program}: exit status {r.returncode}\n{r.stdout}{r.stderr}")
     for p in problems:

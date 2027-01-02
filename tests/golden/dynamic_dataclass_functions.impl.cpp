@@ -68,26 +68,11 @@ void P::init_(Any u, Any v)
 }
 
 // L24: P = collections.namedtuple("P", "u v") class Plain:
-SNK_SMALL Any P::_make(Any iterable)
-{
-    SNK_DEF("_make", 24, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-    // L24: P
-    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
-            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(24);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_DROP(iterable, made); SNK_CHECK(24); SNK_GC_WITH(tmp_2);
-    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(24);
-    return tmp_3;
-}
-
-// L24: P = collections.namedtuple("P", "u v") class Plain:
 SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 24, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L24: P
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -107,6 +92,7 @@ Any dump(Any o)
 {
     SNK_DEF("dump", 27, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(o, (Any) asdict_1, (Any) astuple_1, (list<Any>) comp, (Any) f,
                     (py::dyn::Loop) loop_1, (Any) tmp_2);
@@ -136,6 +122,7 @@ Any e(Any g, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("e", 28, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(g, _dyn_a, _dyn_k, result, a);
@@ -164,6 +151,7 @@ Any r(Any o, dict<str, Any> _dyn_k)
 {
     SNK_DEF_RECURSIVE("r", 37, Any);
 
+    const py::call_level level_;
     Any k = py::box(_dyn_k);  SNK_GC_WITH(o, _dyn_k, k);
             SNK_ROOTS(o, _dyn_k, k, (Any) tmp_1, (Any) tmp_2);
     // L37: return replace(o, **k)
@@ -188,6 +176,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
@@ -771,11 +760,7 @@ static const py::dyn::Field snk_dyn_P_fields_[] = {
     py::dyn::any_field("u", [](Object* o) -> Any* { return &static_cast<P*>(o)->u; }),
     py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<P*>(o)->v; }),
 };
-static const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"_make", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<P*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<P*>(o)->repr_()); }},
@@ -793,11 +778,11 @@ static const py::dyn::DataField snk_dyn_P_data_[] = {
     {"v", 15},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
+        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
-        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false,
-        &py::dyn::class_itself<P>, &py::dyn::hash_kept<P>};
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false, nullptr,
+        &py::dyn::hash_kept<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Plain_fields_[] = {

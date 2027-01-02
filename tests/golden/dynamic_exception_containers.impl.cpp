@@ -26,6 +26,7 @@ void f(Any v)
 {
     SNK_DEF("f", 6, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v))));
             SNK_GC_WITH(v, e);  SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_3, (str) tmp_5);
@@ -49,7 +50,9 @@ void f(Any v)
 // dynamic_exception_containers.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<module>", 1, void);
+
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     dynamic_exception_containers::f(py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));
             SNK_CHECK_GC(15);

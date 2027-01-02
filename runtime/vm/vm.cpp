@@ -274,7 +274,7 @@ inline Word wI(Int v) { return wraw(v.word()); }
 inline Int iv(Word w) { return Int(w.i); }
 inline Word wI(Int v) { return wraw(v.value()); }
 #endif
-// a u64, which is an int up to 2**64 - 1: past 2**63 - 1 there is none where ints have 64 bits (--int 64), an OverflowError
+// a u64, which is an int up to 2**64 - 1: past 2**63 - 1 there is none where ints have 64 bits (int = 64), an OverflowError
 inline Word u64_word(std::uint64_t v)
 {
     if (!SNAKEHEAD_BIGINT && v > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) [[unlikely]]
@@ -1000,6 +1000,8 @@ struct TypeDesc {
     std::uint32_t twin = 0;
     mutable const Word* members = nullptr;
     mutable std::int32_t place = -1;   // the field of theirs that keeps the position
+    // UNION: the kinds of an Any (1 << AnyKind) that it takes with no more asked, its words being Anys (an object's: a str)
+    std::uint8_t as_is = 0;
 };
 
 struct VClass;
@@ -6894,6 +6896,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         }
         im->types.push_back(d);
     }
+    for (TypeDesc& d : im->types)
+        if (d.tag == T_UNION && r.error == nullptr)
+            for (const std::uint32_t x : d.items) {
+                const TypeTag m = im->types[x].tag;
+                d.as_is |= static_cast<std::uint8_t>(m == T_NONE ? 1 << A_NONE : m == T_INT ? 1 << A_INT | 1 << A_BOOL : m == T_FLOAT ? 1 << A_FLOAT : m == T_BOOL ? 1 << A_BOOL : m == T_STR ? 1 << A_OBJ : 0);
+            }
     im->trefs.assign(im->types.size(), TREF_UNKNOWN);
     for (std::uint32_t i = 0; i < im->types.size() && r.error == nullptr; i++)
         if (im->types[i].tag == T_TUPLE) {

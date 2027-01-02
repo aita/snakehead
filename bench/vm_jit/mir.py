@@ -63,7 +63,7 @@ class Bench:
         out = OUT / name
         shutil.rmtree(out, ignore_errors=True)
         out.mkdir(parents=True)
-        cmd = [self.exe, "build", str(source), *options, "--vm", "--runtime", str(ROOT / "runtime"), "-o", str(out / f"{source.stem}.shbc")]
+        cmd = [self.exe, "build", str(source), *options, "--vm", "-X", f"runtime={ROOT / 'runtime'}", "-o", str(out / f"{source.stem}.shbc")]
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             lines = [x for x in (r.stdout + r.stderr).splitlines() if "error:" in x]

@@ -256,20 +256,20 @@ file dynamic_library_names.cppm dynamic_library_names.py
 43 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 file dynamic_library_names.impl.cpp dynamic_library_names.py
 31 14 def first(n):
-38 15 return list(islice(icount(3), n))
-f 32 47 14 first
-54 11 root = math.sqrt
-69 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-75 0 
-84 4 import itertools
-85 5 import math
-86 10 fold = functools.reduce
-87 0 
-89 11 root = math.sqrt
-g 95
-96 11 root = math.sqrt
-100 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-135 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-167 20 print(list(itertools.islice(itertools.count(1), 2)))
-f 76 178 1 <module>
-182 0 
+39 15 return list(islice(icount(3), n))
+f 32 48 14 first
+55 11 root = math.sqrt
+70 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+76 0 
+88 4 import itertools
+89 5 import math
+90 10 fold = functools.reduce
+91 0 
+93 11 root = math.sqrt
+g 99
+100 11 root = math.sqrt
+104 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+139 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+171 20 print(list(itertools.islice(itertools.count(1), 2)))
+f 77 182 1 <module>
+186 0 

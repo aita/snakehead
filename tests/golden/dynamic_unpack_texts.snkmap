@@ -356,21 +356,21 @@ g 2275
 file dynamic_unpack_texts.cppm dynamic_unpack_texts.py
 file dynamic_unpack_texts.impl.cpp dynamic_unpack_texts.py
 27 6 def two(values):
-31 7 try:
-32 8 a, b = values
-34 9 print(a, b)
-l 32 35
-37 11 print(type(e).__name__, e)
-l 36 39
-f 28 40 6 two
-43 3 from collections import deque
-61 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
-86 15 {1: 1, 2: 2, 3: 3}.keys(), {1: 1, 2: 2, 3: 3}.items(), iter([1, 2, 3]), "a", [1], {1}, range(1), "ab", 5, None]:
-97 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
-99 15 {1: 1, 2: 2, 3: 3}.keys(), {1: 1, 2: 2, 3: 3}.items(), iter([1, 2, 3]), "a", [1], {1}, range(1), "ab", 5, None]:
-103 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
-105 15 {1: 1, 2: 2, 3: 3}.keys(), {1: 1, 2: 2, 3: 3}.items(), iter([1, 2, 3]), "a", [1], {1}, range(1), "ab", 5, None]:
-111 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
-117 16 two(values)
-f 44 121 1 <module>
-125 3 from collections import deque
+33 7 try:
+34 8 a, b = values
+36 9 print(a, b)
+l 34 37
+39 11 print(type(e).__name__, e)
+l 38 41
+f 28 42 6 two
+45 3 from collections import deque
+64 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
+89 15 {1: 1, 2: 2, 3: 3}.keys(), {1: 1, 2: 2, 3: 3}.items(), iter([1, 2, 3]), "a", [1], {1}, range(1), "ab", 5, None]:
+100 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
+102 15 {1: 1, 2: 2, 3: 3}.keys(), {1: 1, 2: 2, 3: 3}.items(), iter([1, 2, 3]), "a", [1], {1}, range(1), "ab", 5, None]:
+106 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
+108 15 {1: 1, 2: 2, 3: 3}.keys(), {1: 1, 2: 2, 3: 3}.items(), iter([1, 2, 3]), "a", [1], {1}, range(1), "ab", 5, None]:
+114 14 for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3}, frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
+120 16 two(values)
+f 46 124 1 <module>
+128 3 from collections import deque

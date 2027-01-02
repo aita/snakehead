@@ -10,5 +10,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "recursion_limit_de
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::recursion_limit_deep::main, argc, argv, &snk_module_, 62);
+    return snakehead::run_main(snk::recursion_limit_deep::main, argc, argv, &snk_module_, 58);
 }

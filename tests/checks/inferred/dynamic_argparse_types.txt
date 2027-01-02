@@ -1,0 +1,22 @@
+most types are lost here, 5 of the 10 Anys: dynamic_argparse_types.py:60: a list[str] made into an Any would be copied (parameter args of told, result of run, parameter argv of run, ...)
+then here, 2 of the 10 Anys: dynamic_argparse_types.py:8: positive is called where the compiler does not see what it is given (result of positive, parameter text of positive)
+then here, 2 of the 10 Anys: dynamic_argparse_types.py:75: what `p.parse_args(argv)` gives has no type known when compiling (parameter argv of commands, args in commands)
+dynamic_argparse_types.py:15: def work(count: int, scale: float, name: str, loud: bool, limit: int | None) -> tuple[str, float]
+dynamic_argparse_types.py:16: total: float
+dynamic_argparse_types.py:24: def levels(verbose: int, mode: str, colour: bool) -> tuple[int, str, str]
+dynamic_argparse_types.py:31: def Frame.__init__(self: Frame, scale: float) -> None
+dynamic_argparse_types.py:32: self.count: float
+dynamic_argparse_types.py:35: def Frame.area(self: Frame) -> float
+dynamic_argparse_types.py:39: def told(args: Any) -> None
+dynamic_argparse_types.py:43: def options() -> argparse.ArgumentParser
+dynamic_argparse_types.py:59: def run(argv: Any) -> Any
+dynamic_argparse_types.py:67: def commands(argv: Any) -> None
+dynamic_argparse_types.py:79: def main() -> None
+../../stdlib/_dyn_builtins.py: 31 names without hints: 31 are Any (parameters 9 of 9, results 1 of 1, locals 21 of 21), 0 hold Any items
+../../stdlib/copy.py: 87 names without hints: 87 are Any (parameters 30 of 30, results 12 of 12, locals 42 of 42, module variables 3 of 3), 0 hold Any items
+../../stdlib/difflib.py: 433 names without hints: 424 are Any (parameters 134 of 134, results 19 of 27, locals 255 of 256, fields 11 of 11, module variables 5 of 5), 7 hold Any items
+../../stdlib/argparse.py: 797 names without hints: 793 are Any (parameters 308 of 308, results 74 of 75, locals 319 of 322, fields 82 of 82, module variables 10 of 10), 1 hold Any items
+../../stdlib/_dyn_collections.py: 38 names without hints: 38 are Any (parameters 18 of 18, results 12 of 12, locals 6 of 6, fields 1 of 1, module variables 1 of 1), 0 hold Any items
+../../stdlib/_dyn_vars.py: 63 names without hints: 63 are Any (parameters 24 of 24, results 19 of 19, locals 18 of 18, fields 1 of 1, module variables 1 of 1), 0 hold Any items
+dynamic_argparse_types.py: 35 names without hints: 10 are Any (parameters 4 of 13, results 2 of 9, locals 3 of 11, fields 1 of 2), 0 hold Any items
+dynamic_argparse_types.py:83: vars() computes a name: it reaches no class of the program

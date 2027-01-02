@@ -17,67 +17,67 @@ f 24 30 56 __init__
 64 71 return V(self.x | n)
 f 47 65 70 __or__
 68 3 def main():
-73 4 s = {1, 2}
-77 5 a = s
-82 6 s |= {3}
-83 7 s &= {2, 3, 4}
-84 8 s -= {4}
-85 9 s ^= {9}
-86 10 print(a == s, sorted(a), sorted(s))
-87 11 d = {1: 2}
-89 12 e = d
-91 13 d |= {3: 4}
-94 14 print(e, d)
-95 15 xs = [1]
-96 16 ys = xs
-97 17 xs += [2]
-99 18 xs *= 2
-100 19 print(xs, ys)
-101 20 q = [{1}]
-102 21 r = q[0]
-104 22 q[0] |= {5}
-107 23 print(q, r)
-108 24 h = Holder()
-109 25 h.s |= {4}
-110 26 h.xs += [2]
-111 27 print(h.s, h.xs, h.first == h.xs)
-113 28 q[pick()] |= {6}
-120 29 n = 5
-121 30 n -= 2
-122 31 n *= 3
-123 32 n |= 8
-124 33 n ^= 1
-125 34 n &= 13
-126 35 print(q, n)
-127 36 v = V(1)
-128 37 w = v
-129 38 v -= 2
-130 39 v |= 7
-131 40 print(v.x, w.x)
-132 41 for bad in [1, "a", None]:
-136 42 try:
-138 43 t = {1}
-142 44 t |= bad
-145 45 print(t)
-l 137 146
-147 46 except TypeError as e:
-149 47 print("TypeError")
-l 148 150
-151 46 except TypeError as e:
-l 151 152
-l 147 153
-f 69 156 3 main
-159 50 def pick():
-163 51 print("pick")
-164 52 return 0
-f 160 165 50 pick
-168 74 main()
-f 169 173 1 <module>
-g 243
-244 74 main()
-g 263
-264 74 main()
-g 267
-268 74 main()
-g 271
-272 74 main()
+74 4 s = {1, 2}
+78 5 a = s
+83 6 s |= {3}
+84 7 s &= {2, 3, 4}
+85 8 s -= {4}
+86 9 s ^= {9}
+87 10 print(a == s, sorted(a), sorted(s))
+88 11 d = {1: 2}
+90 12 e = d
+92 13 d |= {3: 4}
+95 14 print(e, d)
+96 15 xs = [1]
+97 16 ys = xs
+98 17 xs += [2]
+100 18 xs *= 2
+101 19 print(xs, ys)
+102 20 q = [{1}]
+103 21 r = q[0]
+105 22 q[0] |= {5}
+108 23 print(q, r)
+109 24 h = Holder()
+110 25 h.s |= {4}
+111 26 h.xs += [2]
+112 27 print(h.s, h.xs, h.first == h.xs)
+114 28 q[pick()] |= {6}
+121 29 n = 5
+122 30 n -= 2
+123 31 n *= 3
+124 32 n |= 8
+125 33 n ^= 1
+126 34 n &= 13
+127 35 print(q, n)
+128 36 v = V(1)
+129 37 w = v
+130 38 v -= 2
+131 39 v |= 7
+132 40 print(v.x, w.x)
+133 41 for bad in [1, "a", None]:
+137 42 try:
+139 43 t = {1}
+143 44 t |= bad
+146 45 print(t)
+l 138 147
+148 46 except TypeError as e:
+150 47 print("TypeError")
+l 149 151
+152 46 except TypeError as e:
+l 152 153
+l 148 154
+f 69 157 3 main
+160 50 def pick():
+164 51 print("pick")
+165 52 return 0
+f 161 166 50 pick
+169 74 main()
+f 170 174 1 <module>
+g 244
+245 74 main()
+g 264
+265 74 main()
+g 268
+269 74 main()
+g 272
+273 74 main()

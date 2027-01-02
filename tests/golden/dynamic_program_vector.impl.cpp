@@ -24,8 +24,8 @@ import operator_;
 namespace snk::dynamic_program_vector {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Generator, py::Int, py::Object, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::AttributeError, py::Generator, py::Int, py::Iterator, py::Object, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_program_vector.py";
 
@@ -58,7 +58,6 @@ bool Vec_ZuZuiter_Zu::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
         out = self->y;  SNK_KEEP(out);
         state = 2;
         return true;
@@ -68,7 +67,6 @@ bool Vec_ZuZuiter_Zu::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
@@ -106,9 +104,9 @@ void Vec::init_(Any x, Any y)
 }
 
 // L8: def __iter__(self):
-Generator<Any, Any, Any>* Vec::snk_u_ZuZuiter_Zu()
+Iterator<Any>* Vec::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 8, Generator<Any, Any, Any>*);
+    SNK_DEF("__iter__", 8, Iterator<Any>*);
 
     return py::make<dynamic_program_vector::Vec_ZuZuiter_Zu>(this);
 }
@@ -118,6 +116,7 @@ bool Vec::eq_(Any o)
 {
     SNK_DEF_RECURSIVE("__eq__", 9, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L9: return tuple(self) == tuple(o)
     Any tmp_1 = py::box(this);  SNK_CHECK(9); SNK_GC_WITH(this, o, tmp_1);
@@ -134,6 +133,7 @@ str Vec::repr_()
 {
     SNK_DEF("__repr__", 10, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
     // L10: return "Vec(%s, %s)" % tuple(self)
     Any snk_u = py::box(str("Vec(%s, %s)"));  SNK_KEEP(snk_u); SNK_GC();
@@ -174,6 +174,7 @@ Vec* Vec::operator/(Any k)
     static constexpr py::Function fn_{"__truediv__", snk_file_, 12};
     SNK_FRAME(Vec*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, k, (Any) tmp_1);
     // L12: return Vec(self.x / k, self.y / k)
     Any tmp_1 = py::dyn::truediv(this->x, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
@@ -184,8 +185,9 @@ Vec* Vec::operator/(Any k)
 // L13: def __abs__(self):
 Any Vec::snk_u_ZuZuabs_Zu()
 {
-    SNK_DEF("__abs__", 13, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3);
+    SNK_DEF("__abs__", 13, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3);
     // L13: return (self.x ** 2 + self.y ** 2) ** .5
     Any tmp_1 = py::dyn::power(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_CHECK(13); SNK_GC_WITH(tmp_2);
@@ -198,8 +200,9 @@ Any Vec::snk_u_ZuZuabs_Zu()
 // L14: def __matmul__(self, o):
 Any Vec::snk_u_ZuZumatmul_Zu(Any o)
 {
-    SNK_DEF("__matmul__", 14, Any);  SNK_ROOTS(this, o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("__matmul__", 14, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L14: return sum(map(operator.mul, self, o))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::mul>,
@@ -220,8 +223,9 @@ Any Vec::snk_u_ZuZumatmul_Zu(Any o)
 // L15: def __round__(self, n=None):
 Vec* Vec::snk_u_ZuZuround_Zu(Any n)
 {
-    SNK_DEF("__round__", 15, Vec*);  SNK_ROOTS(this, n, (Any) tmp_1);
+    SNK_DEF("__round__", 15, Vec*);
 
+    const py::call_level level_;  SNK_ROOTS(this, n, (Any) tmp_1);
     // L15: return Vec(round(self.x, n), round(self.y, n))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round", {this->x, n});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
@@ -258,6 +262,7 @@ Any Vec::operator+(Any a0)
 {
     SNK_DEF("__add__", 11, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_add_1{"_snk_special___add__"};
     // L11: __add__ = lambda s, o: Vec(*map(operator.add, s, o))
@@ -270,6 +275,7 @@ Any lambda_closure_0::operator()(Any s, Any o)
 {
     SNK_DEF_RECURSIVE("<lambda>", 11, Any);
 
+    const py::call_level level_;
     // L11: Vec(*map(operator.add, s, o))
     Any snk_u = py::box(&Vec::descriptor);  SNK_GC_WITH(s, o, snk_u);
             SNK_ROOTS(s, o, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
@@ -295,6 +301,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_z_1{"z"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) print_arg0, (Any) tmp_4,
                     (Any) print_arg1, (Any) tmp_5, (Any) tmp_6, (Any) print_arg2, (Vec*) _truediv_1,
@@ -485,7 +492,7 @@ static const bool Vec_repr_registered_ =
 
 void Vec_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
 }
 
@@ -512,7 +519,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
         if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a0_, a1_); return Any(); }},
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Vec*>(o)->snk_u_ZuZuiter_Zu()); }},
+         return py::dyn::from_iterator(static_cast<Vec*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__eq__", snk_dyn_Vec_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Vec*>(o)->eq_(a[0])); }},

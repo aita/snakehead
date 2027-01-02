@@ -218,17 +218,9 @@ void main()
 {
     SNK_DEF("main", 49, void);
 
+    py::sys::setrecursionlimit(10000);  SNK_CHECK_GC(50);
     SNK_TRY {
-        // L51: print(total(nested(1050)))
-        std::variant<Leaf, Sum*> nested_1 = recursion_limit_deep::nested(1050);  SNK_CHECK(51);
-        Int total_1 = recursion_limit_deep::total(nested_1);  SNK_CHECK(51);
-        py::print(total_1);  SNK_CHECK_GC(51);
-    } SNK_EXCEPT(RecursionError) {
-        py::print("past the default");  SNK_GC();
-    } SNK_END_TRY
-    py::sys::setrecursionlimit(10000);  SNK_CHECK_GC(54);
-    SNK_TRY {
-        recursion_limit_deep::deep();  SNK_CHECK(56);
+        recursion_limit_deep::deep();  SNK_CHECK(52);
     } SNK_EXCEPT(RecursionError) {
         py::print("past what this target holds");  SNK_GC();
     } SNK_END_TRY

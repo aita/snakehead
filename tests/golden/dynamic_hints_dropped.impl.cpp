@@ -38,8 +38,9 @@ void Row::init_(str name, Any spans, Any seen, list<Any> notes)
 // L21: def __init__(self, xs: list[int]) -> None:
 SNK_SMALL void Tray::init_(list<Int> xs)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, xs);
+    SNK_DEF("__init__", 21, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, xs);
     // L22: self.span: range = range(len(xs))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(py::len(xs))});
             SNK_CHECK(22); SNK_GC_WITH(tmp_1);
@@ -52,6 +53,7 @@ bool Tray::any_big(Any xs)
 {
     SNK_DEF("any_big", 25, bool);
 
+    const py::call_level level_;
     // L26: return any(x > 3 for x in xs if x)
     bool comp = false;
     bool part_running = false;  SNK_ROOTS(this, (Any) x, (py::dyn::Loop) loop_1);
@@ -138,8 +140,9 @@ bool gen::next(Optional<Int>& out)
 // L8: def half(xs: range) -> range:
 SNK_SMALL Any half(Any xs)
 {
-    SNK_DEF("half", 8, Any);  SNK_ROOTS(xs, (Any) snk_u, (Any) snk_u_1);
+    SNK_DEF("half", 8, Any);
 
+    const py::call_level level_;  SNK_ROOTS(xs, (Any) snk_u, (Any) snk_u_1);
     // L9: return xs[: len(xs) // 2]
     Any snk_u = Any();  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(9);
@@ -160,6 +163,7 @@ Any grouped(list<Int> xs)
 {
     SNK_DEF("grouped", 38, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any out_ = py::dyn::unbound();
@@ -205,20 +209,24 @@ Any grouped(list<Int> xs)
 }
 
 // L59: def again(y, *rest, k=2):
-SNK_SMALL std::tuple<Int, tuple_of<Int>, Int> again(Int y, tuple_of<Int> rest, Int k)
+SNK_SMALL Any again(Any y, tuple_of<Any> _dyn_rest, Any k)
 {
-    return {y, rest, k};
+    SNK_DEF("again", 59, Any);
+
+    Any rest = py::box(_dyn_rest);  SNK_GC_WITH(y, k, rest);
+    return py::box(std::tuple<Any, Any, Any>{y, rest, k});
 }
 
 // dynamic_hints_dropped.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held48, (Any) held48_2, (Any) tmp_1, (Any) half_1, (Any) tmp_2, (Any) snk_u_1,
-            (Any) snk_u, (Any) tmp_3, (Any) snk_u_2, (Tray*) tray_1, (Any) snk_u_3,
-            (list<Optional<Int>>) comp, (Optional<Int>) elt, (dynamic_hints_dropped::gen*) gen_1,
-            (Optional<Int>) tmp_7);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held48, (Any) held48_2, (Any) tmp_1, (Any) half_1, (Any) tmp_2,
+                    (Any) snk_u_1, (Any) snk_u, (Any) tmp_3, (Any) snk_u_2, (Tray*) tray_1,
+                    (Any) snk_u_3, (list<Optional<Int>>) comp, (Optional<Int>) elt,
+                    (dynamic_hints_dropped::gen*) gen_1, (Optional<Int>) tmp_7, (Any) again_1);
     // L48: print(grouped([1, 2]), grouped([1, 2, 3, 4]))
 
     Any held48 = dynamic_hints_dropped::grouped(list<Int>{1, 2});  SNK_KEEP(held48); SNK_CHECK(48);
@@ -281,8 +289,12 @@ void snk_h_top()
     py::print(snk_u_4, comp, dynamic_hints_dropped::union_text_(tmp_7));
             SNK_DROP(comp, tmp_7); SNK_CHECK_GC(55);
 
-    py::print(dynamic_hints_dropped::again(5, tuple_of<Int>(), 2),
-            dynamic_hints_dropped::again(6, tuple_of<Int>{7}, 8));  SNK_CHECK_GC(66);
+    // L66: print(again(5), again(6, 7, k=8))
+    Any again_1 = dynamic_hints_dropped::again(py::box(Int(5)), tuple_of<Any>(), py::box(Int(2)));
+            SNK_KEEP(again_1); SNK_CHECK_GC(66);
+    Any again_2 = dynamic_hints_dropped::again(py::box(Int(6)), tuple_of<Any>{py::box(Int(7))},
+            py::box(Int(8)));  SNK_CHECK(66); SNK_GC_WITH(again_2);
+    py::print(again_1, again_2);  SNK_DROP(again_1); SNK_CHECK_GC(66);
 }
 
 // The module's initialisation (dynamic_hints_dropped.py's top): it runs once, at the first import

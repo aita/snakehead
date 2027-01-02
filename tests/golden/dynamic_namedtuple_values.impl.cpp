@@ -36,6 +36,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3);
     // L8: NamedTuple
 
@@ -81,6 +82,7 @@ SNK_SMALL Q* Q::snk_u_ZuZuiadd_Zu(Any o)
     static constexpr py::Function fn_{"__iadd__", snk_file_, 18};
     SNK_FRAME(Q*);
     SNK_ENTER();
+    const py::call_level level_;
     Any aug_item19_8 = this->items;  SNK_ROOTS(this);
     aug_item19_8 = py::dyn::iadd(aug_item19_8, o);  SNK_CHECK(19); SNK_GC_WITH(aug_item19_8);
     this->items = py::stored<Any>(this, aug_item19_8);
@@ -102,7 +104,8 @@ SNK_SMALL bool Q::snk_u_ZuZucontains_Zu(Any x)
     }
     static constexpr py::Function fn_{"__contains__", snk_file_, 22};
     SNK_FRAME(bool);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L23: return x in self.items
     bool tmp_1 = py::dyn::is_in(x, this->items);  SNK_CHECK_GC(23);
     return tmp_1;
@@ -130,7 +133,8 @@ SNK_SMALL Any Q::snk_u_ZuZugetitem_Zu(Any i)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 25};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L26: return self.items[i]
     Any tmp_1 = py::dyn::getitem(this->items, i);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -151,7 +155,8 @@ SNK_SMALL Int Q::snk_u_ZuZulen_Zu()
     }
     static constexpr py::Function fn_{"__len__", snk_file_, 28};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L29: return len(self.items)
     Int tmp_1 = py::dyn::len(this->items);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -443,6 +448,7 @@ Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("tryit", 32, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
 
     Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);
@@ -465,8 +471,9 @@ Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 59, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L59: mk(1)[2]
     Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(2)));
@@ -478,6 +485,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 60, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_c_1{"c"};
     // L60: mk(1).c
     Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_CHECK(60); SNK_GC_WITH(tmp_1);
@@ -487,8 +495,9 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 61, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L61: mk(1) + [1]
     Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(list<Any>{py::box(Int(1))}));
@@ -498,8 +507,9 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 62, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L62: mk(1) < 3
     Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     bool tmp_2 = py::dyn::lt(tmp_1, py::box(Int(3)));  SNK_DROP(tmp_1); SNK_CHECK_GC(62);
@@ -510,6 +520,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 63, Any);
 
+    const py::call_level level_;
     // L63: q["a"]
     Any tmp_1 = py::dyn::getitem(q, py::box(str("a")));  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -517,8 +528,9 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 64, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L64: mq(1, []) < mk(1)
     Any tmp_1 = py::dyn::call(mq, {py::box(Int(1)), py::box(list<Any>::to_fill())});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
@@ -531,6 +543,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 65, Any);
 
+    const py::call_level level_;
     // L65: hash(q)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {q});  SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -540,6 +553,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 71, Any);
 
+    const py::call_level level_;
     // L71: isinstance(mk(1), tuple)
     Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::is_tuple_value(tmp_1);  SNK_CHECK(71);
@@ -552,6 +566,7 @@ void main()
     SNK_LARGE_FRAME_DEV(277064, void);
     SNK_DEF("main", 41, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_a_1{"a"};
@@ -931,6 +946,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(4);
     dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

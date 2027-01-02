@@ -305,7 +305,7 @@ let any_size = [ "statistics"; "ipaddress" ]
 let rec check_any_size (body : A.stmt list) =
   let one loc n =
     if List.mem n any_size then
-      Syntax.Diag.error loc "import of %s: it needs ints of any size, and int has %d bits (--int %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
+      Syntax.Diag.error loc "import of %s: it needs ints of any size, and int has %d bits (int = %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
   if not !Syntax.Int_mode.bigint then
     List.iter (fun (s : A.stmt) ->
         (match s.s with

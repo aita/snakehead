@@ -38,6 +38,7 @@ SNK_SMALL Int Loud::hash_()
 {
     SNK_DEF("__hash__", 12, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (list<str>) snk_u);
     py::dyn::own_list(this->log);  SNK_CHECK_GC(13);
     // L13: self.log.append(f"hash {self.n}")
@@ -52,6 +53,7 @@ SNK_SMALL bool Loud::eq_(Any other)
 {
     SNK_DEF("__eq__", 16, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (list<str>) snk_u);
     py::dyn::own_list(this->log);  SNK_CHECK_GC(17);
@@ -74,15 +76,14 @@ void plain()
 {
     SNK_DEF("plain", 21, void);
 
+    const py::call_level level_;
     py::set<std::pair<Int, Int>> comp;
             SNK_ROOTS(comp, (py::set<std::pair<Int, Int>>) s,
                     (dict<std::pair<Int, str>, Int>) comp_2, (dict<std::pair<Int, str>, Int>) d,
                     (Int) item_1, (std::pair<Int, str>) target_1, (Int) item_3, (Int) item_4,
-                    (Any) deep, (Any) tmp_1,
-                    (
-                    dict<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>>,
-                    str>) deeper, (str) item_5, (py::set<std::pair<Int, double>>) order,
-                    (list<Any>) comp_3, (Any) x_2, (py::dyn::Loop) loop_1, (Any) snk_u);
+                    (Any) deep, (Any) tmp_1, (Any) deeper, (Any) tmp_3,
+                    (py::set<std::pair<Int, double>>) order, (list<Any>) comp_3, (Any) x_2,
+                    (py::dyn::Loop) loop_1, (Any) snk_u);
     for (std::int64_t i = 0; i < 100; i++) {  SNK_GC();
         comp.add(std::pair<Int, Int>{i, i * 7});
     }
@@ -171,28 +172,38 @@ void plain()
             std::pair<Int, Int>{1, 2}, std::pair<Int, std::pair<Any, Any>>{3,
             std::pair<Any, Any>{py::box(str("c")), Any()}}}), deep);  SNK_CHECK_GC(32);
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(32);
-    dict<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>>, str> deeper =
-            dict<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>>, str>{
-            {std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>>{
-            std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>{
-            std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>{
-            std::tuple<std::tuple<std::tuple<Int>>>{
-            std::tuple<std::tuple<Int>>{std::tuple<Int>{1}}}}}}, "x"}};  SNK_KEEP(deeper);
+    Any deeper = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {
+            py::box(
+            std::tuple<Any>{
+            py::box(
+            std::tuple<Any>{
+            py::box(
+            std::tuple<Any>{
+            py::box(
+            std::tuple<Any>{
+            py::box(std::tuple<Any>{py::box(std::tuple<Any>{py::box(Int(1))})})})})})}),
+            py::box(str("x"))});  SNK_KEEP(deeper); SNK_CHECK_GC(33);
     // L34: print(deeper[((((((1,),),),),),)], ((((((2,),),),),),) in deeper)
-    str item_5{};
-    SNK_REQUIRE(
-            deeper.item(std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>>{
+    Any tmp_3 = py::dyn::getitem(deeper,
+            py::box(
+            std::tuple<Any>{
+            py::box(
+            std::tuple<Any>{
+            py::box(
+            std::tuple<Any>{
+            py::box(
+            std::tuple<Any>{
+            py::box(std::tuple<Any>{py::box(std::tuple<Any>{py::box(Int(1))})})})})})}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
+    bool tmp_4 =
+            py::dyn::is_in(
+            py::box(std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>>{
             std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>{
             std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>{
             std::tuple<std::tuple<std::tuple<Int>>>{
-            std::tuple<std::tuple<Int>>{std::tuple<Int>{1}}}}}}, item_5), 34);  SNK_KEEP(item_5);
-    py::print(item_5,
-            deeper.contains(
-            std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>>{
-            std::tuple<std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>>{
-            std::tuple<std::tuple<std::tuple<std::tuple<Int>>>>{
-            std::tuple<std::tuple<std::tuple<Int>>>{
-            std::tuple<std::tuple<Int>>{std::tuple<Int>{2}}}}}}));  SNK_CHECK_GC(34);
+            std::tuple<std::tuple<Int>>{std::tuple<Int>{2}}}}}}), deeper);  SNK_CHECK_GC(34);
+    py::print(tmp_3, tmp_4);  SNK_CHECK_GC(34);
     py::set<std::pair<Int, double>> order =
             py::set_constant<std::pair<Int, double>>(
             {std::pair<Int, double>{3, 1.5}, std::pair<Int, double>{1, 2.5},
@@ -201,10 +212,10 @@ void plain()
     // L36: print([x for x in order], (2, -0.0) in order)
     list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     Any x_2;  SNK_KEEP(x_2);
-    Any tmp_3 = py::dyn::boxed(order);
-            SNK_DROP(deep, deeper, item_5, s, comp, comp_2, target_1, tmp_1); SNK_CHECK(36);
-            SNK_GC_WITH(tmp_3);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(36);
+    Any tmp_5 = py::dyn::boxed(order);
+            SNK_DROP(deep, deeper, s, comp, comp_2, target_1, tmp_1, tmp_3); SNK_CHECK(36);
+            SNK_GC_WITH(tmp_5);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_1); SNK_CHECK_GC(36);
     while (loop_1.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(36);
         comp_3.append(x_2);  SNK_CHECK(36);
     }
@@ -214,9 +225,9 @@ void plain()
             SNK_DROP(order, snk_u); SNK_CHECK_GC(36);
     SNK_TRY {
         // L38: print(d[(77, "none")])
-        Int item_6{};
-        SNK_REQUIRE(d.item(std::pair<Int, str>{77, "none"}, item_6), 38);
-        py::print(item_6);  SNK_CHECK_GC(38);
+        Int item_5{};
+        SNK_REQUIRE(d.item(std::pair<Int, str>{77, "none"}, item_5), 38);
+        py::print(item_5);  SNK_CHECK_GC(38);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(40);
     } SNK_END_TRY
@@ -227,6 +238,7 @@ void mixed()
 {
     SNK_DEF("mixed", 43, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_get_3{"get"};
@@ -237,13 +249,17 @@ void mixed()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
-            SNK_ROOTS((Any) d, (Any) held46, (Any) held46_2, (Any) held46_3, (Any) held46_4,
-                    (Any) held46_5, (Any) held46_6, (Any) held46_7, (Int) tmp_1, (Any) s,
-                    (Int) tmp_8, (Any) tmp_10, (py::shadow::ErasedWide) held, (Any) bad);
-    double nan = py::parse_float("nan");  SNK_CHECK_GC(44);
+    Any nan = py::dyn::unbound();
+            SNK_ROOTS(nan, (Any) d, (Any) held46, (Any) held46_2, (Any) held46_3, (Any) held46_4,
+                    (Any) held46_5, (Any) held46_6, (Any) held46_7, (Int) tmp_2, (Any) s,
+                    (Int) tmp_9, (Any) tmp_11, (Any) tmp_12, (py::shadow::ErasedWide) held,
+                    (Any) bad);
+    // L44: nan = float("nan")
+    double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(44);
+    nan = py::box(tmp_1);  SNK_KEEP(nan); SNK_GC();
     Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}), py::box(str("ints")),
-            py::box(std::pair<Any, Any>{py::box(nan), py::box(Int(1))}), py::box(str("nan")),
+            py::box(std::pair<Any, Any>{nan, py::box(Int(1))}), py::box(str("nan")),
             py::box(std::pair<Any, Any>{Any(), py::box(true)}), py::box(str("none")),
             py::box(std::pair<Any, Any>{py::box(str("a")), py::box(1.0)}), py::box(str("str"))});
             SNK_KEEP(d); SNK_CHECK_GC(45);
@@ -256,7 +272,7 @@ void mixed()
             {py::box(std::pair<Any, Any>{py::box(true), py::box(2.0)})});
             SNK_KEEP(held46_2); SNK_CHECK_GC(46);
     Any held46_3 = py::dyn::callmethod(site_get_3, d,
-            {py::box(std::pair<Any, Any>{py::box(nan), py::box(Int(1))})});
+            {py::box(std::pair<Any, Any>{nan, py::box(Int(1))})});
             SNK_KEEP(held46_3); SNK_CHECK_GC(46);
     Any held46_4 = py::dyn::callmethod(site_get_4, d,
             {py::box(std::pair<Any, Any>{Any(), py::box(Int(1))})});
@@ -275,26 +291,25 @@ void mixed()
     py::dyn::setitem(d, py::box(std::pair<Any, Any>{py::box(1.0), py::box(2.0)}),
             py::box(str("changed")));  SNK_CHECK_GC(47);
     // L48: print(d, len(d))
-    Int tmp_1 = py::dyn::len(d);  SNK_KEEP(tmp_1); SNK_CHECK(48);
-    py::print(d, tmp_1);  SNK_CHECK_GC(48);
+    Int tmp_2 = py::dyn::len(d);  SNK_KEEP(tmp_2); SNK_CHECK(48);
+    py::print(d, tmp_2);  SNK_CHECK_GC(48);
     Any s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}), py::box(1.0),
             py::box(std::pair<Any, Any>{py::box(Int(1)),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))})})});
-            SNK_KEEP(s);
-            SNK_DROP(d, held46_6, held46, held46_7, held46_2, held46_3, held46_4, held46_5);
-            SNK_CHECK_GC(49);
+            SNK_KEEP(s); SNK_DROP(d, nan, held46_6, held46, held46_7, held46_2, held46_3, held46_4);
+            SNK_DROP(held46_5); SNK_CHECK_GC(49);
     // L50: print((True, 2) in s, 1 in s, True in s, (1, (2.0, 3)) in s, "1" in s, None in s)
-    bool tmp_2 = py::dyn::is_in(py::box(std::pair<bool, Int>{true, 2}), s);  SNK_CHECK_GC(50);
-    bool tmp_3 = py::dyn::is_in(py::box(Int(1)), s);  SNK_CHECK_GC(50);
-    bool tmp_4 = py::dyn::is_in(py::box(true), s);  SNK_CHECK_GC(50);
-    bool tmp_5 =
+    bool tmp_3 = py::dyn::is_in(py::box(std::pair<bool, Int>{true, 2}), s);  SNK_CHECK_GC(50);
+    bool tmp_4 = py::dyn::is_in(py::box(Int(1)), s);  SNK_CHECK_GC(50);
+    bool tmp_5 = py::dyn::is_in(py::box(true), s);  SNK_CHECK_GC(50);
+    bool tmp_6 =
             py::dyn::is_in(
             py::box(std::pair<Int, std::pair<double, Int>>{1, std::pair<double, Int>{2.0, 3}}), s);
             SNK_CHECK_GC(50);
-    bool tmp_6 = py::dyn::is_in(py::box(str("1")), s);  SNK_CHECK_GC(50);
-    bool tmp_7 = py::dyn::is_in(Any(), s);  SNK_CHECK_GC(50);
-    py::print(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);  SNK_GC();
+    bool tmp_7 = py::dyn::is_in(py::box(str("1")), s);  SNK_CHECK_GC(50);
+    bool tmp_8 = py::dyn::is_in(Any(), s);  SNK_CHECK_GC(50);
+    py::print(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);  SNK_GC();
     py::dyn::callmethod(site_add_1, s, {py::box(std::pair<Any, Any>{py::box(1.0), py::box(2.0)})});
             SNK_CHECK_GC(51);
     py::dyn::callmethod(site_add_2, s,
@@ -304,23 +319,24 @@ void mixed()
     py::dyn::callmethod(site_discard_1, s,
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});  SNK_CHECK_GC(53);
     // L54: print(len(s), (1, 2) in s)
-    Int tmp_8 = py::dyn::len(s);  SNK_KEEP(tmp_8); SNK_CHECK(54);
-    bool tmp_9 = py::dyn::is_in(py::box(std::pair<Int, Int>{1, 2}), s);  SNK_CHECK_GC(54);
-    py::print(tmp_8, tmp_9);  SNK_CHECK_GC(54);
+    Int tmp_9 = py::dyn::len(s);  SNK_KEEP(tmp_9); SNK_CHECK(54);
+    bool tmp_10 = py::dyn::is_in(py::box(std::pair<Int, Int>{1, 2}), s);  SNK_CHECK_GC(54);
+    py::print(tmp_9, tmp_10);  SNK_CHECK_GC(54);
     // L55: for bad in ([1], ([1], 2)):
     //          try:
     //              print(bad in s)
     //          except TypeError as e:
     //              print("TypeError", e)
-    Any tmp_10 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_10); SNK_CHECK_GC(55);
+    Any tmp_11 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_11); SNK_CHECK_GC(55);
+    Any tmp_12 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_12); SNK_CHECK_GC(55);
     {
-        auto&& held = list<Any>{tmp_10, py::dyn::boxed(std::pair<list<Int>, Int>{list<Int>{1}, 2})};
+        auto&& held = list<Any>{tmp_11, py::box(std::pair<Any, Any>{tmp_12, py::box(Int(2))})};
                 SNK_KEEP(held); SNK_GC();
         for (Any bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(55);
             SNK_TRY {
                 // L57: print(bad in s)
-                bool tmp_11 = py::dyn::is_in(bad, s);  SNK_CHECK(57);
-                py::print(tmp_11);
+                bool tmp_13 = py::dyn::is_in(bad, s);  SNK_CHECK(57);
+                py::print(tmp_13);
             } SNK_EXCEPT(TypeError, e) {
                 py::print("TypeError", py::text_of_exception(e));  SNK_CHECK(59);
             } SNK_END_TRY
@@ -333,60 +349,49 @@ void loud()
 {
     SNK_DEF("loud", 62, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
     list<str> log = list<str>::to_fill();
-    Loud* a = py::init(py::make<Loud>(), 1, log);
-    Loud* b = py::init(py::make<Loud>(), 2, log);
-    Loud* c = py::init(py::make<Loud>(), 1, log);
-    // L65: d: dict[Any, int] = {(1, a): 1, (1, b): 2}
-    Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(log, a, b, c, tmp_1);
-    Any tmp_2 = py::box(a);  SNK_CHECK(65); SNK_GC_WITH(log, a, b, c, tmp_1, tmp_2);
-    Any snk_u = py::box(std::pair<Any, Any>{tmp_1, tmp_2});
-            SNK_GC_WITH(log, a, b, c, tmp_1, tmp_2, snk_u);
-    Any snk_u_1 = py::box(Int(1));  SNK_GC_WITH(log, a, b, c, tmp_1, tmp_2, snk_u, snk_u_1);
-    Any tmp_3 = py::box(Int(1));  SNK_GC_WITH(log, a, b, c, tmp_1, tmp_2, snk_u, snk_u_1, tmp_3);
-    Any tmp_4 = py::box(b);
-            SNK_CHECK(65); SNK_GC_WITH(log, a, b, c, tmp_1, tmp_2, snk_u, snk_u_1, tmp_3, tmp_4);
-    Any snk_u_2 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
-            SNK_GC_WITH(log, a, b, c, tmp_1, tmp_2, snk_u, snk_u_1, tmp_3, tmp_4, snk_u_2);
-            SNK_ROOTS(log, a, b, c, tmp_1, tmp_2, snk_u, snk_u_1, tmp_3, tmp_4, snk_u_2, (Any) d,
-                    (Any) tmp_5, (Any) tmp_6, (Any) held66, (Any) tmp_7, (Any) tmp_8,
-                    (Any) held66_2, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) snk_u_3,
-                    (Any) tmp_12, (Any) tmp_13, (Any) snk_u_4, (Any) s);
-    Any d = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, snk_u_1, snk_u_2, py::box(Int(2))});
+    // L64: a, b, c = Loud(1, log), Loud(2, log), Loud(1, log)
+    Any tmp_1 =
+            py::box(std::tuple<Loud*, Loud*, Loud*>{py::init(py::make<Loud>(), 1, log),
+            py::init(py::make<Loud>(), 2, log), py::init(py::make<Loud>(), 1, log)});
+            SNK_CHECK(64); SNK_GC_WITH(a, b, log, tmp_1);
+            SNK_ROOTS(a, b, log, tmp_1, (std::tuple<Any, Any, Any>) values_1, (Any) c, (Any) d,
+                    (Any) held66, (Any) held66_2, (Any) s);
+    std::tuple<Any, Any, Any> values_1 =
+            [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+            py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_1, 3));
+            SNK_KEEP(values_1); SNK_CHECK_GC(64);
+    a = std::get<0>(values_1);  SNK_KEEP(a);
+    b = std::get<1>(values_1);  SNK_KEEP(b);
+    Any c = std::get<2>(values_1);  SNK_KEEP(c);
+    Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(std::pair<Any, Any>{py::box(Int(1)), a}), py::box(Int(1)),
+            py::box(std::pair<Any, Any>{py::box(Int(1)), b}), py::box(Int(2))});
             SNK_KEEP(d); SNK_CHECK_GC(65);
     // L66: print(d.get((1, c)), d.get((1, a)), (1, c) in d, log)
-    Any tmp_5 = py::box(Int(1));  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::box(c);  SNK_KEEP(tmp_6); SNK_CHECK_GC(66);
-    Any held66 = py::dyn::callmethod(site_get_1, d, {py::box(std::pair<Any, Any>{tmp_5, tmp_6})});
+    Any held66 = py::dyn::callmethod(site_get_1, d,
+            {py::box(std::pair<Any, Any>{py::box(Int(1)), c})});
             SNK_KEEP(held66); SNK_CHECK_GC(66);
-    Any tmp_7 = py::box(Int(1));  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::box(a);  SNK_KEEP(tmp_8); SNK_CHECK_GC(66);
-    Any held66_2 = py::dyn::callmethod(site_get_2, d, {py::box(std::pair<Any, Any>{tmp_7, tmp_8})});
+    Any held66_2 = py::dyn::callmethod(site_get_2, d,
+            {py::box(std::pair<Any, Any>{py::box(Int(1)), a})});
             SNK_KEEP(held66_2); SNK_CHECK_GC(66);
-    Any tmp_9 = py::box(std::pair<Int, Loud*>{1, c});  SNK_KEEP(tmp_9); SNK_CHECK_GC(66);
-    bool held66_3 = py::dyn::is_in(tmp_9, d);  SNK_CHECK(66);
+    bool held66_3 = py::dyn::is_in(py::box(std::pair<Int, Any>{1, c}), d);  SNK_CHECK_GC(66);
     py::print_in_turn(held66, held66_2, held66_3, log);  SNK_CHECK_GC(66);
     log.clear();  SNK_GC();
-    // L68: s: set[Any] = {(1, a), (2, b)}
-    Any tmp_10 = py::box(Int(1));  SNK_KEEP(tmp_10); SNK_GC();
-    Any tmp_11 = py::box(a);  SNK_KEEP(tmp_11); SNK_CHECK_GC(68);
-    Any snk_u_3 = py::box(std::pair<Any, Any>{tmp_10, tmp_11});  SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_12 = py::box(Int(2));  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::box(b);  SNK_KEEP(tmp_13); SNK_CHECK_GC(68);
-    Any snk_u_4 = py::box(std::pair<Any, Any>{tmp_12, tmp_13});  SNK_KEEP(snk_u_4); SNK_GC();
-    Any s = py::dyn::run(py::dyn::Op(49), "set_of", {snk_u_3, snk_u_4});
-            SNK_KEEP(s); SNK_DROP(a, b, d, held66, held66_2, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(snk_u_3, snk_u_4, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(68);
+    Any s = py::dyn::run(py::dyn::Op(49), "set_of",
+            {py::box(std::pair<Any, Any>{py::box(Int(1)), a}),
+            py::box(std::pair<Any, Any>{py::box(Int(2)), b})});
+            SNK_KEEP(s); SNK_DROP(a, b, d, held66, held66_2, tmp_1, values_1); SNK_CHECK_GC(68);
     // L69: print((1, c) in s, (2, c) in s, log)
-    Any tmp_14 = py::box(std::pair<Int, Loud*>{1, c});  SNK_CHECK(69); SNK_GC_WITH(tmp_14);
-    bool tmp_15 = py::dyn::is_in(tmp_14, s);  SNK_CHECK(69);
-    Any tmp_16 = py::box(std::pair<Int, Loud*>{2, c});
-            SNK_DROP(c); SNK_CHECK(69); SNK_GC_WITH(tmp_16);
-    bool tmp_17 = py::dyn::is_in(tmp_16, s);  SNK_DROP(s); SNK_CHECK(69);
-    py::print(tmp_15, tmp_17, log);  SNK_DROP(log); SNK_CHECK_GC(69);
+    bool tmp_2 = py::dyn::is_in(py::box(std::pair<Int, Any>{1, c}), s);  SNK_CHECK_GC(69);
+    bool tmp_3 = py::dyn::is_in(py::box(std::pair<Int, Any>{2, c}), s);
+            SNK_DROP(c, s); SNK_CHECK_GC(69);
+    py::print(tmp_2, tmp_3, log);  SNK_DROP(log); SNK_CHECK_GC(69);
 }
 
 // L72: def pairs() -> None:
@@ -394,6 +399,7 @@ void pairs()
 {
     SNK_DEF("pairs", 72, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     dict<Int, Int> comp;
     for (std::int64_t i = 0; i < 12; i++) {  SNK_GC_WITH(comp);

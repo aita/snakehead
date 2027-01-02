@@ -2756,26 +2756,26 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: mode=python
-29 0 
-43 25 
-85 26 
-105 27 
-125 28 
-145 29 
-172 32 
-180 33 
-199 34 
-218 35 
-236 36 
-254 37 
-274 38 
-294 39 
-312 315 
-315 310 
-337 319 
-f 26 393 1 <module>
-397 1 # snakehead: mode=python
+25 1 # snakehead: dynamic
+30 0 
+44 25 
+86 26 
+106 27 
+126 28 
+146 29 
+173 32 
+181 33 
+200 34 
+219 35 
+237 36 
+255 37 
+275 38 
+295 39 
+313 315 
+316 310 
+338 319 
+f 26 394 1 <module>
+398 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -3992,21 +3992,21 @@ l 40 48
 50 8 with conn:
 f 32 51 6 serve
 54 2 import socket
-67 16 srv = socket.create_server(("127.0.0.1", 0))
-74 17 t = threading.Thread(target=serve, args=(srv,))
-81 18 t.start()
-83 19 name = srv.getsockname()
-85 20 assert isinstance(name, tuple)
-90 21 port = name[1]
-95 22 assert isinstance(port, int)
-100 23 c = socket.create_connection(("127.0.0.1", port), timeout=5)
-107 24 c.sendall(b"hello")
-110 25 print(c.recv(100))
-112 26 c.shutdown(socket.SHUT_WR)
-115 27 print(c.recv(100), c.family, repr(c.family), repr(c.type), c.gettimeout())
-127 28 t.join()
-128 29 c.close()
-129 30 srv.close()
-131 31 print(repr(c))
-f 55 134 1 <module>
-138 2 import socket
+68 16 srv = socket.create_server(("127.0.0.1", 0))
+75 17 t = threading.Thread(target=serve, args=(srv,))
+82 18 t.start()
+84 19 name = srv.getsockname()
+86 20 assert isinstance(name, tuple)
+91 21 port = name[1]
+96 22 assert isinstance(port, int)
+101 23 c = socket.create_connection(("127.0.0.1", port), timeout=5)
+108 24 c.sendall(b"hello")
+111 25 print(c.recv(100))
+113 26 c.shutdown(socket.SHUT_WR)
+116 27 print(c.recv(100), c.family, repr(c.family), repr(c.type), c.gettimeout())
+128 28 t.join()
+129 29 c.close()
+130 30 srv.close()
+132 31 print(repr(c))
+f 55 135 1 <module>
+139 2 import socket

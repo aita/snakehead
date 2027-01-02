@@ -62,7 +62,7 @@ inline std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, st
 
 // L19: def numbers():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
+struct numbers final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -71,14 +71,14 @@ struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
     numbers();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(Any& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -91,6 +91,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str,
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, str> taken24_22 = names;
@@ -137,6 +138,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str>
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str, str> taken24_22 = names;
@@ -178,6 +180,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str>>(Any o,
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str> taken24_22 = names;
@@ -217,6 +220,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str>>(Any
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str> taken24_22 = names;
@@ -256,6 +260,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str>>(Any o,
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str> taken24_22 = names;
@@ -293,6 +298,7 @@ template <> inline void shown<std::tuple<str, str, str>>(Any o, std::tuple<str, 
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str> taken24_22 = names;

@@ -37,9 +37,13 @@ SNK_SMALL void A::init_()
 {
     SNK_DEF("__init__", 17, void);
 
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_setup_1{"setup"};
     this->p2 = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this);
     this->p1 = py::stored<Any>(this, py::box(Int(2)));  SNK_GC_WITH(this);  SNK_ROOTS(this);
-    setup();  SNK_CHECK(17);
+    static_cast<void>(py::dyn::is_a_plainly<A>(py::box(this))
+            ? (py::dyn::as_a<A>(py::box(this))->setup() , Any())
+            : py::dyn::callmethod(site_setup_1, py::box(this), {}));  SNK_CHECK_GC(17);
 }
 
 // L18: def setup(self):
@@ -47,6 +51,7 @@ void A::setup()
 {
     SNK_DEF("setup", 18, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this);
     py::dyn::setattr(site_late_1, py::box(this), py::box(Int(0)));  SNK_CHECK_GC(18);
 }
@@ -56,6 +61,7 @@ SNK_SMALL void B::setup()
 {
     SNK_DEF("setup", 20, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};
     static constinit const py::dyn::Site site_other_1{"other"};  SNK_ROOTS(this);
     py::dyn::setattr(site_late_1, py::box(this), py::box(Int(2)));  SNK_CHECK_GC(20);
@@ -83,7 +89,7 @@ SNK_SMALL void Child::init_()
     if (py::quick_room(2)) {
         while (true) {
             py::quick_store<Any>(this, this->a, py::box(Int(1)));
-            py::quick_store<Any>(this, this->c, py::box(Int(2)));
+            py::quick_store<Int>(this, this->c, Int(2));
             return;
         }
     }
@@ -91,7 +97,7 @@ SNK_SMALL void Child::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     SL::init_();  SNK_CHECK(28);
-    this->c = py::stored<Any>(this, py::box(Int(2)));
+    this->c = 2;
 }
 
 // dynamic_object_dict_kinds.py's top, which the initialisation runs.
@@ -99,6 +105,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_a_1{"a"};
             SNK_ROOTS((Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_4, (Any) held14,
@@ -351,7 +358,9 @@ static const py::dyn::ClassTable snk_dyn_SL_{&SL::descriptor, snk_dyn_SL_fields_
 static const bool snk_dyn_SL_registered_ = py::dyn::register_class(&snk_dyn_SL_);
 // the names of class Child for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Child_fields_[] = {
-    py::dyn::any_field("c", [](Object* o) -> Any* { return &static_cast<Child*>(o)->c; }),
+    {"c", [](Object* o) -> Any { return py::box(static_cast<Child*>(o)->c); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Child*>(o)->c = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Method snk_dyn_Child_methods_[] = {
     {"__init__", nullptr, 0,

@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_hint_guarded {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -49,68 +49,68 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dynamic_hint_guarded {
 
-str f(str n);
+Optional<Int> f(Optional<Int> n);
 
 // L93: class Holder:
 struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<Int, str> x{};
-    str v{};
+    Int x{};
+    Any v{};
     bool ok{};
 
     // L96: def __init__(self, v):
-    SNK_SMALL void init_(str v);
+    SNK_SMALL void init_(Any v);
 
     // L101: def go(self):
-    SNK_SMALL Any go();
+    Any go();
 
     // L106: def take(self, n: int) -> int:
-    SNK_SMALL str take(str n);
+    SNK_SMALL Int take(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline str word{};
+inline Any word{};
 
 // L7: def f(n: int) -> int:
-SNK_SMALL str f(str n);
+SNK_SMALL Optional<Int> f(Optional<Int> n);
 
 // L11: def is_int(x):
 SNK_SMALL bool is_int(str x);
 
 // L15: def tests(v):
-Any tests(str v);
+Any tests(Any v);
 
 // L46: def flag(v):
-SNK_SMALL Any flag(str v);
+Any flag(Any v);
 
 // L53: def early(v):
-SNK_SMALL Any early(str v);
+Any early(Any v);
 
 // L60: def alias(raw):
-SNK_SMALL Any alias(str raw);
+Any alias(Any raw);
 
 // L67: def guard(v):
-SNK_SMALL Any guard(str v);
+Any guard(str v);
 
 // L75: def tried(v):
-Any tried(str v);
+Any tried(Any v);
 
 // L83: def inner(x):
-SNK_SMALL Any inner(str x);
+SNK_SMALL Optional<Int> inner(Any x);
 
 // L87: def caller(v):
-SNK_SMALL Any caller(str v);
+Any caller(Any v);
 
 // L110: def by_name(o, v):
-SNK_SMALL std::variant<Int, str> by_name(Holder* o, str v);
+SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v);
 
 // L120: def reads():
-SNK_SMALL Any reads();
+SNK_SMALL Optional<Int> reads();
 
 // L124: def asks():
-SNK_SMALL Any asks();
+Any asks();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -125,7 +125,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L117: word = "a" def reads():
+// L0: def f(n: int) -> int:
 void snk_h_start();
 
 }  // namespace snk::dynamic_hint_guarded

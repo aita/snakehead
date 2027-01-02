@@ -34,8 +34,8 @@ a process that has nothing of the compiler but its file.
 
 The VM's runtime and the compiler's differ in how they are compiled (the collector, the dynamic code), so both are there:
 `--embed` compiles shvm's in the namespace `snakehead_vm`, and the C names with `vm_` before them, by macros alone. It is the same
-VM otherwise, JIT included. `hashlib` is the one C library it has. A program that needs another, or a VM of other options (`--gc`,
-`[vm]`), gets one built for it as before, and `--shvm` and `SNAKEHEAD_SHVM` name one. A bundle (`--vm --standalone`) is not made of
+VM otherwise, JIT included. `hashlib` is the one C library it has. A program that needs another, or a VM of other options (`gc`,
+`[vm]`), gets one built for it as before, and `path` in `[vm]` or `SNAKEHEAD_SHVM` names one. A bundle (`--vm --standalone`) is not made of
 this executable but of a small shvm: a release's `lib/shvm`, or one that is built.
 
 The OCaml compiler has no VM in it: `Host_unix.vm_inside` says which it is.
@@ -105,9 +105,28 @@ With the files of the standard modules there (the 493 programs that every sixth 
 Where they are not there yet they are made on the spot, which costs the first program that imports such modules twice to three times its
 time, by either compiler: so a release brings them.
 
-The build (four processors, 16 GB): 12 to 20 minutes; 59 MB by clang 18, 69 by GCC 13 (of an earlier state). The OCaml compiler is 32 MB.
+### The moving collector
+
+It is built with `gc = "generational"` ([memory.md](../memory.md); `tools/self_host.py --gc incremental` has the other, which the tables above are of).
+Measured 2027-01-02 at the state that 0.5 began to freeze in, whose inference takes more than that of the day before: the 496 programs that every
+sixth is, two at once, the OCaml being 1; the peaks are of all 2,974:
+
+| | `check` | `emit cpp` | peak, `check` | peak, `emit cpp` |
+|---|---:|---:|---:|---:|
+| incremental | 1.21 | 1.31 | 847 MiB | 1053 MiB |
+| generational | 1.18 | 1.21 | 672 MiB | 848 MiB |
+
+So the other collector would take one program, `std_urllib_request`, past the gigabyte. Small programs are a little slower with the moving one (those
+below 0.1 s, at the state before: 1.00 for 0.93 of the OCaml's time in `check`, 1.07 for 1.02 in `emit cpp`).
+
+A function that `Moves` (`lower/shadow.ml`) finds a reference in that no slot holds runs without collections, with all that it calls: one that wrote
+every module's C++ took the peak from 345 to 1470 MiB. `SNAKEHEAD_MOVE_AUDIT=1` and `emit cpp` of the translated compiler list them: look there first
+when a peak has grown.
+
+The build (four processors, 16 GB): 12 to 20 minutes; 69 MB by clang 18. The OCaml compiler is 32 MB.
 
 ## What is not done
 
 - **Link-time optimisation**: the build turns it off (`SNAKEHEAD_LTO=0`), for its link was not tried.
-- **Profile-guided optimisation**: 7 to 9% of an earlier state's checker (checker-speed.md).
+- **Profile-guided optimisation**: the build by a run of `emit cpp` gives the same output and takes 1.13 for 1.23 of the OCaml's time in `check`, 1.07 for
+  1.20 in `emit cpp` (247 programs, the moving collector). A release does not do it yet: the build takes twice as long.

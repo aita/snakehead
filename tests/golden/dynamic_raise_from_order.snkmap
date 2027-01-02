@@ -11,39 +11,39 @@ f 27 32 7 __init__
 40 14 return x
 f 36 41 12 f
 44 17 def g(x, y):
-50 18 try:
-52 19 raise f(x) from f(y)
-l 51 65
-67 21 print(type(e).__name__, e, repr(e.__cause__))
-l 66 72
-f 45 73 17 g
-76 29 def h(y):
-80 30 try:
-82 31 raise E("s") from f(y)
-l 81 89
-91 33 print(type(e).__name__, e, repr(e.__cause__))
-l 90 96
-f 77 97 29 h
-100 36 def k(y):
-105 37 try:
-107 38 raise E from f(y)
-l 106 115
-117 40 print(type(e).__name__, e, repr(e.__cause__))
-l 116 122
-f 101 123 36 k
-126 43 def m(x):
-131 44 try:
-133 45 raise f(x) from E
-l 132 141
-143 47 print(type(e).__name__, e, repr(e.__cause__))
-l 142 148
-f 127 149 43 m
-152 24 for x in (1, E("a"), None, KeyError("k")):
-178 25 for y in (2, None, E("b"), "s"):
-189 26 g(x, y)
-201 50 for y in (2, None, KeyError(1)):
-214 51 h(y)
-217 52 k(y)
-220 53 m(y)
-f 153 224 1 <module>
-228 24 for x in (1, E("a"), None, KeyError("k")):
+51 18 try:
+53 19 raise f(x) from f(y)
+l 52 66
+68 21 print(type(e).__name__, e, repr(e.__cause__))
+l 67 73
+f 45 74 17 g
+77 29 def h(y):
+83 30 try:
+85 31 raise E("s") from f(y)
+l 84 92
+94 33 print(type(e).__name__, e, repr(e.__cause__))
+l 93 99
+f 78 100 29 h
+103 36 def k(y):
+109 37 try:
+111 38 raise E from f(y)
+l 110 119
+121 40 print(type(e).__name__, e, repr(e.__cause__))
+l 120 126
+f 104 127 36 k
+130 43 def m(x):
+137 44 try:
+139 45 raise f(x) from E
+l 138 147
+149 47 print(type(e).__name__, e, repr(e.__cause__))
+l 148 154
+f 131 155 43 m
+158 24 for x in (1, E("a"), None, KeyError("k")):
+184 25 for y in (2, None, E("b"), "s"):
+195 26 g(x, y)
+207 50 for y in (2, None, KeyError(1)):
+220 51 h(y)
+223 52 k(y)
+226 53 m(y)
+f 159 230 1 <module>
+234 24 for x in (1, E("a"), None, KeyError("k")):

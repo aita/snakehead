@@ -26,8 +26,9 @@ constexpr const char* snk_file_ = "std_struct_dynamic_formats.py";
 // L7: def into(f):
 Any into(Any f)
 {
-    SNK_DEF("into", 7, Any);  SNK_ROOTS(f, (bytearray) b, (std::variant<bytes, str>) tmp_1);
+    SNK_DEF("into", 7, Any);
 
+    const py::call_level level_;  SNK_ROOTS(f, (bytearray) b, (std::variant<bytes, str>) tmp_1);
     bytearray b = bytearray::of_count(9);  SNK_KEEP(b); SNK_CHECK_GC(8);
     // L9: struct.pack_into(f, b, 1, 7)
     std::variant<bytes, str> tmp_1 = py::dyn::to_union<std::variant<bytes, str>>(f, "bytes | str");
@@ -39,8 +40,9 @@ Any into(Any f)
 
 Any lambda_closure_0::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((std::variant<bytes, str>) tmp_1);
+    SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS((std::variant<bytes, str>) tmp_1);
     // L15: struct.unpack(f, b"1234")
     std::variant<bytes, str> tmp_1 = py::dyn::to_union<std::variant<bytes, str>>(f, "bytes | str");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
@@ -52,8 +54,9 @@ Any lambda_closure_0::operator()(Any f)
 
 Any lambda_closure_1::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((std::variant<bytes, str>) tmp_1);
+    SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS((std::variant<bytes, str>) tmp_1);
     // L15: struct.pack(f, 5)
     std::variant<bytes, str> tmp_1 = py::dyn::to_union<std::variant<bytes, str>>(f, "bytes | str");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
@@ -64,8 +67,9 @@ Any lambda_closure_1::operator()(Any f)
 
 Any lambda_closure_2::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((std::variant<bytes, str>) tmp_1);
+    SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS((std::variant<bytes, str>) tmp_1);
     // L15: struct.unpack_from(f, bytearray(b"12345678"), 1)
     std::variant<bytes, str> tmp_1 = py::dyn::to_union<std::variant<bytes, str>>(f, "bytes | str");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
@@ -80,6 +84,7 @@ Any lambda_closure_3::operator()(Any f)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: list(struct.iter_unpack(f, b"12345678"))
     list<tuple_of<Any>> comp = list<tuple_of<Any>>::to_fill();
     tuple_of<Any> elt = py::unset<tuple_of<Any>>();
@@ -107,6 +112,7 @@ Any lambda_closure_4::operator()(Any f)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     py::stack<::snk::struct_::Struct> struct_obj;
             SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj,
                     (std::variant<bytes, str>) tmp_1);
@@ -126,12 +132,12 @@ void main()
 {
     SNK_DEF("main", 13, void);
 
-    Any g = py::dyn::unbound();
+    const py::call_level level_;
     {
-                SNK_ROOTS(g, (py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
                         (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                        (Any) tmp_8, (py::shadow::ErasedWide) held_2, (str) tmp_9, (Any) tmp_10,
-                        (str) print_arg0, (str) print_arg1);
+                        (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) g, (str) tmp_9,
+                        (Any) tmp_10, (str) print_arg0, (str) print_arg1);
         auto&& held = list<Any>{py::box(py::bytes_literal<"<i">()),
                 py::box(str(std::string_view("<i\000", 3))),
                 py::box(str(std::string_view("\000", 1))), py::box(str("é")),
@@ -209,8 +215,7 @@ void main()
             {
                 auto&& held_2 = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};
                         SNK_KEEP(held_2);
-                for (Any _dyn_g_15_8 : held_2) {  SNK_GC_WITH(_dyn_g_15_8); SNK_POLL(15);
-                    g = _dyn_g_15_8;  SNK_KEEP(g);
+                for (Any g : held_2) {  SNK_KEEP(g); SNK_GC_POLL(15);
                     SNK_TRY {
                         // L18: print(repr(f), repr(g(f)))
                         str tmp_9 = py::dyn::as_str(py::dyn::repr_text(f));

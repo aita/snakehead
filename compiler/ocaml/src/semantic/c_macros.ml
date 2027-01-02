@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The preprocessor macros the generated C++ meets, one name each: written by
-   tools/gen_c_macros.sh (Linux, the MSVC CRT with the Windows SDK and Emscripten; not macOS); do not edit.
+   tools/gen_c_macros.sh (Linux, the MSVC CRT with the Windows SDK and Emscripten; of macOS a few by hand); do not edit.
    Names.cpp escapes a Python name found here. *)
 
 let names = [
@@ -22374,6 +22374,9 @@ let names = [
   "htole16";
   "htole32";
   "htole64";
+  "htonl";
+  "htonll";
+  "htons";
   "ino64_t";
   "isascii";
   "iscsym";
@@ -22405,6 +22408,9 @@ let names = [
   "mkstemps64";
   "mmap64";
   "near";
+  "ntohl";
+  "ntohll";
+  "ntohs";
   "off64_t";
   "offsetof";
   "onexit_t";

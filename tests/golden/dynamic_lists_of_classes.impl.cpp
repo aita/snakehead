@@ -35,6 +35,7 @@ SNK_SMALL void H::init_(Any ks)
 {
     SNK_DEF("__init__", 27, void);
 
+    const py::call_level level_;
     this->ks = py::stored<Any>(this, ks);
     this->one = py::stored<Any>(this, py::box(list<Any>{py::box(&A::descriptor)}));
             SNK_GC_WITH(this, ks);  SNK_ROOTS(this, ks);
@@ -50,6 +51,7 @@ Any H::mk(Int i)
 {
     SNK_DEF("mk", 28, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     // L28: return self.ks[i % len(self.ks)](i).n + self.one[0](1).n
@@ -111,7 +113,8 @@ SNK_SMALL Any RB::go()
     }
     static constexpr py::Function fn_{"go", snk_file_, 35};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L35: return self.n + 1
     Any tmp_1 = py::dyn::add(this->n, py::box(Int(1)));  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -146,7 +149,8 @@ Any RD::go()
     }
     static constexpr py::Function fn_{"go", snk_file_, 38};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L38: return self.n + 2
     Any tmp_1 = py::dyn::add(this->n, py::box(Int(2)));  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -181,7 +185,8 @@ SNK_SMALL Any RE::go()
     }
     static constexpr py::Function fn_{"go", snk_file_, 42};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L42: return self.p + 3
     Any tmp_1 = py::dyn::add(p(), py::box(Int(3)));  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -192,6 +197,7 @@ void show(Any x)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     // L7: print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
     Any held7 = x;
             SNK_ROOTS(x, held7, (Any) value_1, (list<str>) comp, (Any) y, (py::dyn::Loop) loop_1);
@@ -224,6 +230,7 @@ void snk_h_ov200_show(Any x)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     // L7: print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
     Any held7 = x;
     list<Any> comp = list<Any>::to_fill();
@@ -243,6 +250,7 @@ void snk_h_ov250_show(Any x)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     // L7: print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
     Any held7 = x;
     list<Any> comp = list<Any>::to_fill();
@@ -262,6 +270,7 @@ list<Any> make(Any k, Int v)
 {
     SNK_DEF("make", 8, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     list<Any> comp = list<Any>::to_fill();
     Any c;  SNK_ROOTS(v, comp, c, (py::dyn::Loop) loop_1);
@@ -282,6 +291,7 @@ SNK_SMALL Any grow(Any l, Any c)
 {
     SNK_DEF("grow", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(l);
     py::dyn::callmethod(site_append_1, l, {c});  SNK_CHECK(15);
     return l;
@@ -292,6 +302,7 @@ str pick(Any excs)
 {
     SNK_DEF("pick", 17, str);
 
+    const py::call_level level_;
     str result = {};
     bool returning = false;
     Any e = py::dyn::unbound();  SNK_ROOTS(excs, result, e, (Any) snk_u, (Any) tmp_1);
@@ -330,6 +341,7 @@ Any types(Any l)
 {
     SNK_DEF("types", 21, Any);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     Any t;  SNK_ROOTS(comp, t, (py::dyn::Loop) loop_1);
     // L21: [t("3") for t in l]
@@ -365,6 +377,7 @@ SNK_SMALL Any look(Any x, Any k)
     static constexpr py::Function fn_{"look", snk_file_, 23};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L23: return x[k]
     Any tmp_1 = py::dyn::getitem(x, k);  SNK_CHECK(23);
     return tmp_1;
@@ -375,6 +388,7 @@ Any ring(Any kinds)
 {
     SNK_DEF("ring", 43, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};
     static constinit const py::dyn::Site site_go_2{"go"};
             SNK_ROOTS(kinds, (Any) tmp_1, (Any) first, (Any) t, (Int) mod_1, (Any) tmp_3,
@@ -410,6 +424,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -421,11 +436,12 @@ void snk_h_top()
                     (Any) held14, (Any) k_6, (Any) held16, (Any) held16_2, (Any) l, (Any) tmp_12,
                     (Any) held16_3, (str) pick_1, (str) pick_2, (Any) tmp_13, (Any) held22,
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) held22_2, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (py::shadow::ErasedWide) held_2,
-                    (Any) item25_4, (Any) held25, (Any) x_2, (H*) h_1, (H*) h_2,
-                    (py::shadow::ErasedWide) held_3, (H*) h_3, (Any) held29, (H*) h_4,
-                    (Any) held29_2, (H*) h_5, (Any) held29_3, (H*) h_6, (Any) held29_4,
-                    (Any) tmp_22, (py::shadow::ErasedWide) held_4);
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) tmp_30, (py::shadow::ErasedWide) held_2, (Any) item25_4, (Any) held25,
+                    (Any) x_2, (H*) h_1, (H*) h_2, (py::shadow::ErasedWide) held_3, (H*) h_3,
+                    (Any) held29, (H*) h_4, (Any) held29_2, (H*) h_5, (Any) held29_3, (H*) h_6,
+                    (Any) held29_4, (Any) tmp_31, (py::shadow::ErasedWide) held_4);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_lists_of_classes::one = py::stored_global<Any>(py::dyn::unbound());
     dynamic_lists_of_classes::two = py::stored_global<Any>(py::dyn::unbound());
@@ -606,20 +622,29 @@ void snk_h_top()
             SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20);
             SNK_DROP(tmp_3, tmp_4); SNK_CHECK(24); SNK_GC_WITH(tmp_21);
     dynamic_lists_of_classes::d5 = py::stored_global<Any>(tmp_21);  SNK_CHECK(24);
+    // L25: for x, k in ((t1, 0), (t2, 1), (d1, "a"), (d2, 1), (d3, "k"), (d4, "k"), (d5, A),
+    //         ([None, A], 1)): print(look(x, k), x)
+    Any tmp_22 = py::box(std::pair<Any, Any>{dynamic_lists_of_classes::t1, py::box(Int(0))});
+            SNK_KEEP(tmp_22); SNK_GC();
+    Any tmp_23 = py::box(std::pair<Any, Any>{dynamic_lists_of_classes::t2, py::box(Int(1))});
+            SNK_KEEP(tmp_23); SNK_GC();
+    Any tmp_24 = py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d1, py::box(str("a"))});
+            SNK_KEEP(tmp_24); SNK_GC();
+    Any tmp_25 = py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d2, py::box(Int(1))});
+            SNK_KEEP(tmp_25); SNK_GC();
+    Any tmp_26 = py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d3, py::box(str("k"))});
+            SNK_KEEP(tmp_26); SNK_GC();
+    Any tmp_27 = py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d4, py::box(str("k"))});
+            SNK_KEEP(tmp_27); SNK_GC();
+    Any tmp_28 =
+            py::box(std::pair<Any, const py::Descriptor*>{dynamic_lists_of_classes::d5,
+            &A::descriptor});  SNK_KEEP(tmp_28); SNK_GC();
+    Any tmp_29 = py::dyn::box_copy(list<const py::Descriptor*>{nullptr, &A::descriptor});
+            SNK_CHECK(25); SNK_GC_WITH(tmp_29);
+    Any tmp_30 = py::box(std::pair<Any, Any>{tmp_29, py::box(Int(1))});  SNK_KEEP(tmp_30); SNK_GC();
     {
-        auto&& held_2 =
-                list<Any>{
-                py::box(std::pair<Any, Any>{dynamic_lists_of_classes::t1, py::box(Int(0))}),
-                py::box(std::pair<Any, Any>{dynamic_lists_of_classes::t2, py::box(Int(1))}),
-                py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d1, py::box(str("a"))}),
-                py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d2, py::box(Int(1))}),
-                py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d3, py::box(str("k"))}),
-                py::box(std::pair<Any, Any>{dynamic_lists_of_classes::d4, py::box(str("k"))}),
-                py::box(std::pair<Any, const py::Descriptor*>{dynamic_lists_of_classes::d5,
-                &A::descriptor}),
-                py::dyn::boxed(std::pair<list<const py::Descriptor*>, Int>{
-                list<const py::Descriptor*>{nullptr, &A::descriptor}, 1})};
-                SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = list<Any>{tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_30};
+                SNK_KEEP(held_2);
         for (Any item25_4 : held_2) {  SNK_KEEP(item25_4); SNK_GC_POLL(25);
             // L25: for x, k in ((t1, 0), (t2, 1), (d1, "a"), (d2, 1), (d3, "k"), (d4, "k"), (d5,
             //         A), ([None, A], 1)): print(look(x, k), x)
@@ -668,10 +693,10 @@ void snk_h_top()
     }
     // L49: for kinds in ([RA], [RA, RB], [RA, RD, RE]):
     //          print(ring(kinds))
-    Any tmp_22 = py::dyn::box_copy(list<const py::Descriptor*>{&RA::descriptor});
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(49);
+    Any tmp_31 = py::dyn::box_copy(list<const py::Descriptor*>{&RA::descriptor});
+            SNK_KEEP(tmp_31); SNK_CHECK_GC(49);
     {
-        auto&& held_4 = list<Any>{tmp_22,
+        auto&& held_4 = list<Any>{tmp_31,
                 py::box(list<Any>{py::box(&RA::descriptor), py::box(&RB::descriptor)}),
                 py::box(list<Any>{py::box(&RA::descriptor), py::box(&RD::descriptor),
                 py::box(&RE::descriptor)})};  SNK_KEEP(held_4); SNK_GC();

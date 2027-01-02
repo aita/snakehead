@@ -437,6 +437,8 @@ let rec holds_dict t = match t with TDict _ -> true | TList e | TTupleOf e | TOp
 let any_list_item (x : expr) = match x.e with
   | Call (Builtin { bk = Dyn "getitem"; _ }, [ o; { e = Call (Builtin { bk = AnyBox; _ }, [ i ], _); _ } ], ([] | [ 0; 1 ])) when o.ty = TAny && i.ty = TInt -> Some (o, i)
   | _ -> None
+(* `T | None` of an int, a float, a bool or a str *)
+let scalar_union = function [ (TInt | TFloat | TBool | TStr); TNone ] | [ TNone; (TInt | TFloat | TBool | TStr) ] -> true | _ -> false
 let any_list_set op args =
   let at_hand (x : expr) = match x.e with Local _ | Int _ | Float _ -> true | _ -> false in
   match op, args with
@@ -783,7 +785,9 @@ let rec param_type loc (t : ty) =
     | TVar n when List.mem_assoc n !tsubst && not (equal_ty (resolve t) t) -> flat (resolve t)
     | t -> [ t ] in
   (* (a host's object, or any value: nothing to check) *)
+  let shared t = !shared_dicts && is_adict t in
   let opaque t = match base_ty t with
+    | TAny when shared t -> false
     | TAny | TJob _ | TExecutor | TTraceback | TArray _ -> true
     | TClass c -> is_host_class c
     | _ -> false in
@@ -792,7 +796,8 @@ let rec param_type loc (t : ty) =
     let ts = flat (base_ty t) in
     if List.exists opaque ts then type_index loc t
     else begin
-      let member m = match base_ty m with TClass c when is_protocol c -> param_type loc m | _ -> member_kind loc m in
+      (* (a dict of a program that loads modules has its type there, by which one of a module compiled to C++ comes over: dynamic.inc, shared_dict_to) *)
+      let member m = match base_ty m with TClass c when is_protocol c -> param_type loc m | _ when shared m -> type_index loc m | _ -> member_kind loc m in
       let ms = List.map member ts in
       intern !img.types ("U" ^ String.concat "," (List.map string_of_int ms)) (fun () -> DUnion ms)
     end
@@ -2913,6 +2918,17 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let ro = expr fc o in
     let ri = expr fc i in
     abc fc "LGETV" d ro ri; word fc (0x80000000 lor read_type loc t)
+  (* (a union of a number or a bool and None: DYNTO asks the kind of the value as builtin:union does, without an object for each of the types) *)
+  | DynTo (TUnion ts as t, lent) when scalar_union ts && (match (arg 0).e with Call (Builtin { bk = Dyn "builtin:union"; _ }, _ :: _, _) -> true | _ -> false) ->
+    let x = match (arg 0).e with Call (_, x :: _, _) -> x | _ -> assert false in
+    (match if !Semantic.Dropped_hints.lists_dropped && List.mem TInt ts then any_list_item x else None with
+     | Some (o, i) ->
+       let ro = expr fc o in
+       let ri = expr fc i in
+       abc fc "LGETV" d ro ri; word fc (0x80000000 lor param_type loc t)
+     | None ->
+       let r = expr fc x in
+       abc fc "DYNTO" d r (lent_number lent); word fc (param_type loc t))
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r (lent_number lent); word fc (read_type loc t)

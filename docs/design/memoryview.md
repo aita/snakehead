@@ -70,7 +70,7 @@ length   bytes
 - **Escapes.** A view holds its owner: the escape analysis must follow a view (and a slice of it) to the owner as it
   follows a field.
 - **Threads.** The bytes are immutable and need no lock. The view itself is three words: in a field another thread
-  stores to, it must be read and stored whole, which SPEC.md 5.3 T7 asks of every field. Under `--threads=racy` a torn
+  stores to, it must be read and stored whole, which SPEC.md 5.3 T7 asks of every field. Under `threads = "racy"` a torn
   view could read outside its owner. That is T2's rule for any value of several words, and no new one.
 
 ## 3. Bounds checks

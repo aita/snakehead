@@ -15,7 +15,6 @@ _reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyEr
 replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 340 runs a dynamic operation, which may do anything
 $init: noraise; may allocate: line 140 allocates a _Nothing object (it escapes: stored in a module variable at line 140)
 [dynamic_copy_frozen.py]
-P._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 9 runs a dynamic operation, which may do anything
 P.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 9 allocates a str
 Box.__init__: noraise; noalloc
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, BaseException; may allocate: line 30 allocates a list

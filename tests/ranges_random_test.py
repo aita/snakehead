@@ -232,7 +232,7 @@ def main() -> int:
             return None
         for flags in ([] if args.no_assert else [["-X", "assert-ranges"]]) + [["--release"] if args.release else []]:
             out = build / f"out{slot}{''.join(flags)}"
-            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), "-j", "1", "--always-raises-warnings=off", *flags],
+            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), "-j", "1", '--config=lints.always-raises="off"', *flags],
                                capture_output=True, text=True, check=False)
             if b.returncode != 0:
                 return f"seed {seed} {flags}: not built\n{b.stderr[-1500:]}"

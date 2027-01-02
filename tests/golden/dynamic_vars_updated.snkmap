@@ -288,34 +288,34 @@ file dynamic_vars_updated.cppm dynamic_vars_updated.py
 57 13 class Told:
 file dynamic_vars_updated.impl.cpp dynamic_vars_updated.py
 32 9 def __init__(self, **k):
-39 10 self.__dict__.update(k)
-f 33 42 9 __init__
-45 16 def __init__(self, k):
-50 17 self.held = k
-56 18 for name in list(k):
-60 19 setattr(self, name, k[name])
-68 20 self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
-f 46 80 16 __init__
-83 23 def level(self):
-89 24 return self._level
-f 84 91 23 level
-94 27 def level(self, v):
-101 28 gc.collect()
-103 29 Told.seen.append([v] * 50)
-108 30 self._level = v
-f 95 109 27 level
-112 5 import gc
-131 0 
-133 14 seen = []
-136 33 for n in range(3):
-144 34 r = Rec(a=[n] * 5, b=str(n) * 30, c={"x": n}, d=n + 0.5)
-163 35 print(r.a, r.b, r.c, r.d, sorted(vars(r)))
-186 36 t = Told({"level": "high", "other": (1, "two")})
-194 37 print(t.level, t.other, t.z19, len(Told.seen))
-206 38 print(sorted(vars(Rec(**{f"k{i}": "v" * i for i in range(12)})).items()))
-f 113 226 1 <module>
-230 5 import gc
-g 286
-287 5 import gc
-g 306
-307 5 import gc
+40 10 self.__dict__.update(k)
+f 33 43 9 __init__
+46 16 def __init__(self, k):
+52 17 self.held = k
+58 18 for name in list(k):
+62 19 setattr(self, name, k[name])
+70 20 self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
+f 47 82 16 __init__
+85 23 def level(self):
+92 24 return self._level
+f 86 94 23 level
+97 27 def level(self, v):
+105 28 gc.collect()
+107 29 Told.seen.append([v] * 50)
+112 30 self._level = v
+f 98 113 27 level
+116 5 import gc
+136 0 
+138 14 seen = []
+141 33 for n in range(3):
+149 34 r = Rec(a=[n] * 5, b=str(n) * 30, c={"x": n}, d=n + 0.5)
+168 35 print(r.a, r.b, r.c, r.d, sorted(vars(r)))
+191 36 t = Told({"level": "high", "other": (1, "two")})
+199 37 print(t.level, t.other, t.z19, len(Told.seen))
+211 38 print(sorted(vars(Rec(**{f"k{i}": "v" * i for i in range(12)})).items()))
+f 117 231 1 <module>
+235 5 import gc
+g 291
+292 5 import gc
+g 311
+312 5 import gc

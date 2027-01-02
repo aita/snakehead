@@ -927,6 +927,7 @@ bool Namespace::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) _attributes_1);
     if (!py::any_is_object<Namespace>(other)) {
         // L1396: return NotImplemented
@@ -3254,6 +3255,7 @@ Any HelpFormatter::_format_action(Any action)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_help_1{"help"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
     static constinit const py::dyn::Site site_help_2{"help"};
@@ -3516,6 +3518,7 @@ Any HelpFormatter::_format_action_invocation(Any action)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_option_strings_1{"option_strings"};
     static constinit const py::dyn::Site site_action_1{"action"};
     static constinit const py::dyn::Site site_reset_1{"reset"};
@@ -3681,6 +3684,7 @@ Any HelpFormatter::_metavar_formatter(Any action, Any default_metavar)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_metavar_1{"metavar"};
     static constinit const py::dyn::Site site_metavar_2{"metavar"};
     static constinit const py::dyn::Site site_choices_1{"choices"};
@@ -3743,6 +3747,7 @@ Any HelpFormatter::_format_args(Any action, Any default_metavar)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_nargs_1{"nargs"};
     static constinit const py::dyn::Site site_nargs_2{"nargs"};
     static constinit const py::dyn::Site site_nargs_3{"nargs"};
@@ -4217,6 +4222,7 @@ Any lambda_closure_0::operator()(Any x)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     // L282: self._decolor(self._format_action_invocation(x))
     Any snk_u = self_->_decolor;  SNK_ROOTS(x, snk_u);
     Any _format_action_invocation_1 = self_->_format_action_invocation(x);
@@ -7992,6 +7998,7 @@ Any ArgumentParser::_read_args_from_files(Any arg_strings)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_splitlines_1{"splitlines"};
@@ -10958,6 +10965,7 @@ Any _attributes(AttributeHolder_* obj)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any found = py::dyn::unbound();
     Any name = py::dyn::unbound();

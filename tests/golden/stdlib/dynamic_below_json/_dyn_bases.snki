@@ -57,4 +57,4 @@ class ListObject: heap
   def reverse() -> None: may raise AttributeError, TypeError; noalloc
   def copy() -> Any: may raise AttributeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-cpp-interface faf6727a73d442ecf79c3456770fa686
+cpp-interface 870bf775d4e14e9a0760a4920904edee

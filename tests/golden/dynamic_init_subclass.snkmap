@@ -55,59 +55,58 @@ file dynamic_init_subclass.cppm dynamic_init_subclass.py
 137 51 class T3(T2, tag="three"):
 file dynamic_init_subclass.impl.cpp dynamic_init_subclass.py
 27 11 def run(self): return "b!"
-f 28 32 11 run
-35 18 def __init_subclass__(cls):
-42 19 cls.kinds[cls.kind] = cls
-f 36 49 18 __init_subclass__
-52 22 def __init__(self, s): self.s = s
-58 23 def area(self): return self.s ** 2
-f 59 86 23 area
+33 18 def __init_subclass__(cls):
+41 19 cls.kinds[cls.kind] = cls
+f 34 48 18 __init_subclass__
+51 22 def __init__(self, s): self.s = s
+57 23 def area(self): return self.s ** 2
+f 58 86 23 area
 89 26 def __init__(self, r): self.r = r
 95 27 def area(self): return 3 * self.r
-f 96 121 27 area
-124 46 def __init_subclass__(cls, /, **kw):
-132 47 super().__init_subclass__(**kw)
-156 48 print("below T2", cls.__name__, sorted(kw))
-f 125 163 46 __init_subclass__
-166 5 def __init_subclass__(cls, **kwargs):
-175 6 super().__init_subclass__(**kwargs)
-189 7 registry[cls.__name__] = cls
-f 167 193 5 __init_subclass__
-196 8 def run(self): return type(self).__name__
-f 197 201 8 run
-204 36 def __init_subclass__(cls, tag=None, **kw):
-216 37 super().__init_subclass__(**kw)
-229 38 Tagged.tags.append((cls.__name__, tag))
-f 205 235 36 __init_subclass__
-238 28 def make(k, *a): return Shape.kinds[k](*a)
-f 239 252 28 make
-255 0 
-272 3 registry = {}
-277 9 class RA(Runner): pass
-279 10 class RB(Runner):
-281 12 class RC(RB): pass
-284 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
-302 17 kinds = {}
-305 21 kind = "sq"
-307 20 class Sq(Shape):
-308 25 kind = "ci"
-311 24 class Ci(Shape):
-313 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
-329 34 tags = []
-331 42 x = 1
-334 41 class T1(Tagged, tag="one"):
-337 45 class T2(Tagged):
-340 51 class T3(T2, tag="three"):
-343 55 print(Tagged.tags)
-f 256 344 1 <module>
-348 0 
-g 488
-g 493
-g 512
-g 530
-g 553
-g 556
-g 580
-g 583
-g 604
-g 639
+f 96 122 27 area
+125 46 def __init_subclass__(cls, /, **kw):
+134 47 super().__init_subclass__(**kw)
+158 48 print("below T2", cls.__name__, sorted(kw))
+f 126 165 46 __init_subclass__
+168 5 def __init_subclass__(cls, **kwargs):
+174 6 super().__init_subclass__(**kwargs)
+184 7 registry[cls.__name__] = cls
+f 169 186 5 __init_subclass__
+189 8 def run(self): return type(self).__name__
+f 190 194 8 run
+197 36 def __init_subclass__(cls, tag=None, **kw):
+210 37 super().__init_subclass__(**kw)
+223 38 Tagged.tags.append((cls.__name__, tag))
+f 198 229 36 __init_subclass__
+232 28 def make(k, *a): return Shape.kinds[k](*a)
+f 233 246 28 make
+249 0 
+273 3 registry = {}
+276 9 class RA(Runner): pass
+278 10 class RB(Runner):
+280 12 class RC(RB): pass
+282 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
+316 17 kinds = {}
+319 21 kind = "sq"
+321 20 class Sq(Shape):
+322 25 kind = "ci"
+325 24 class Ci(Shape):
+327 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
+342 34 tags = []
+344 42 x = 1
+347 41 class T1(Tagged, tag="one"):
+350 45 class T2(Tagged):
+353 51 class T3(T2, tag="three"):
+356 55 print(Tagged.tags)
+f 250 357 1 <module>
+361 0 
+g 501
+g 506
+g 525
+g 544
+g 567
+g 570
+g 594
+g 597
+g 618
+g 653

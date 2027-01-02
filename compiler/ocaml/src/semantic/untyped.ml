@@ -143,6 +143,10 @@ let by_name (e : A.expr) = match e.desc with
   | A.Call ({ desc = A.Name ("globals" | "locals" | "vars" | "eval" | "exec"); _ }, _, _) -> true
   | _ -> false
 
+(* What takes the most types of the program, the worst first (add_warnings), and whether it is asked for. Lifetime: a check *)
+let worst : string list ref = ref []
+let asked = ref false
+
 (* [left_out]: the functions of dynamic modules that nothing calls and that are not compiled: file, place, name; true
    where the whole program is seen and nothing that runs has the name (Unreached) *)
 let add_warnings ~left_out (p : program) =
@@ -204,7 +208,7 @@ let add_warnings ~left_out (p : program) =
     fn.f.decorators = [] && not (Lazy.force computed) && not (Hashtbl.mem (Lazy.force mentioned) fn.f.fname)
     && not (String.starts_with ~prefix:"__" fn.f.fname) in
   let function_at path l = List.find_opt (fun ((_, fn) : source * Anys.fn) -> fn.path = path && Anys.at fn.sloc = l) functions in
-  let mem r = Hashtbl.mem Anys.reached r in
+  let mem = Anys.is_reached in
   (* a function that nothing calls, not even an operation on an Any: one report for it *)
   let uncalled path l = match function_at path l with
     | None -> false
@@ -295,9 +299,9 @@ let add_warnings ~left_out (p : program) =
     | Some (By (Set n)) -> Because (Set_by_name n)
     | Some (By (Read n | Called n | Result_of n)) -> unseen n
     | Some (By (Value n)) -> Because (Unseen n)
-    | Some (By (Any_read | Given_read | Read_known)) -> Because Any_method
-    | Some (By (Any_set | Given_set | Set_known)) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
-    | Some (By (Any_set | Given_set | Set_known)) | None -> of_operation k gs
+    | Some (By (Any_read | Class_asked)) -> Because Any_method
+    | Some (By Any_set) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
+    | Some (By Any_set) | None -> of_operation k gs
   and of_operation k gs =
     match of_values gs with
     | Because _ | Written as a -> a
@@ -441,6 +445,25 @@ let add_warnings ~left_out (p : program) =
           (why { f with file = display } c)
       end) (List.rev !order);
   Syntax.Diag.file := file;
+  (* the causes that take the most types, for `--report=types`: the line that is worth a look first *)
+  let total = List.length all in
+  let counted = List.map (fun c -> (List.length (Hashtbl.find_all groups c), c)) (List.rev !order) in
+  let most = List.stable_sort (fun (a, _) (b, _) -> compare b a) (List.filter (fun (n, _) -> n >= 2) counted) in
+  worst := List.filteri (fun i _ -> i < 3) most |> List.mapi (fun i (n, c) ->
+      let names = List.sort by_place (Hashtbl.find_all groups c) in
+      let f = List.hd names in
+      let named f = let t = shown f in if String.starts_with ~prefix:"the " t then String.sub t 4 (String.length t - 4) else t in
+      let some = String.concat ", " (List.map named (List.filteri (fun i _ -> i < 3) names)) ^ (if n > 3 then ", ..." else "") in
+      let display, line, text = match c with
+        | Error (file, l, msg) when l <> A.no_loc -> (file, l.line, msg)
+        | Value (file, l, text, items) -> (file, l.line, if items then Printf.sprintf "the items of `%s` have no one type known when compiling" (short text)
+                                                         else Printf.sprintf "what `%s` gives has no type known when compiling" (short text))
+        | Every w -> (match String.split_on_char ':' w with
+            | file :: line :: _ :: msg when int_of_string_opt line <> None -> (file, int_of_string line, String.trim (String.concat ":" msg))
+            | _ -> (f.file, f.place.line, w))
+        | c -> (f.file, f.place.line, why f c) in
+      Printf.sprintf "%s %d of the %d Anys%s: %s:%d: %s (%s)" (if i = 0 then "most types are lost here," else "then here,") n total
+        (match c with Every _ -> ", every name without a hint" | _ -> "") display line text some);
   let contains (a : A.loc) (b : A.loc) = (a.line, a.col) <= (b.line, b.col) && (b.end_line, b.end_col) <= (a.end_line, a.end_col) in
   (* whether the value of the expression at a place comes from one of the names reported, or is what such a report names *)
   fun display (l : A.loc) ->
@@ -499,4 +522,4 @@ let add_warnings ~left_out (p : program) =
         | None -> false
 
 (* What it gives says of a place whether the Any there was reported *)
-let warn ~left_out p = if Syntax.Diag.anywhere Syntax.Diag.Untyped then add_warnings ~left_out p else fun _ _ -> false
+let warn ~left_out p = if !asked || Syntax.Diag.anywhere Syntax.Diag.Untyped then add_warnings ~left_out p else fun _ _ -> false

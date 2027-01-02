@@ -27,6 +27,7 @@ void f(Any o, Int k)
 {
     SNK_DEF("f", 5, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_p_1{"p"};
     static constinit const py::dyn::Site site_q_1{"q"};
     static constinit const py::dyn::Site site_p_2{"p"};
@@ -95,6 +96,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};

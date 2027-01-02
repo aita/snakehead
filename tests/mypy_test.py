@@ -69,7 +69,8 @@ def main() -> int:
         ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "types.py", ROOT / "cpython-compat" / "snakehead" / "runtime.py", ROOT / "cpython-compat" / "snakehead" / "pragma.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
-                                      ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
+                                      ROOT / "cpython-compat" / "snakehead" / "_startup.py",
+                                      ROOT / "cpython-compat" / "snakehead" / "stubs.py"], ROOT, []),
         ("corpus", sorted(p for p in (ROOT / "tests" / "corpus").glob("*.py") if not is_dynamic(p)), ROOT, []),
         # not the modules of dynamic code (`# snakehead: mode=python`, SPEC.md 3.2): their unannotated
         # names are Any on purpose, which --strict rejects; the compiler and the corpus check them
@@ -107,9 +108,9 @@ def main() -> int:
     # and one written without hints, with those inference writes
     groups.append(("tests/ffi/untyped", [ffi_dir / "untyped" / "annotated.py"], ffi_dir / "untyped", [ffi_dir / "stubs"]))
     # the programs that must stop with a fault: valid programs too, each from its own directory,
-    # against the stubs their .snkstub files write (which may be another test's)
+    # against the stubs their NAME.stubgen.py files write (which may be another test's)
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
-        stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
+        stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.stubgen.py")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
         groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "vars_set_later.py", "class_attributes_refused.py", "function_class_twice.py")], d, [d, *stubs]))   # (without hints)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):

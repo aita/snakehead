@@ -140,7 +140,7 @@ def main() -> int:
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1, metavar="J", help="programs at once (default: the processors)")
     args = ap.parse_args()
     failed = 0
-    runs = [(source, ["--cxx-modules"], GOLDEN, True) for source in PROGRAMS]
+    runs = [(source, ["--config=build.cxx-modules=true"], GOLDEN, True) for source in PROGRAMS]
     runs += [(source, [], GOLDEN / "headers", False) for source in HEADER_PROGRAMS]
     if args.programs:
         names = set(shard.named(args.programs))

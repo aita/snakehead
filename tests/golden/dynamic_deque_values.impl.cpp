@@ -28,11 +28,11 @@ using py::Any, py::Exception, py::Int, py::Object, py::fn, py::list, py::str, py
 constexpr const char* snk_file_ = "dynamic_deque_values.py";
 
 // L25: def __init__(self, n):
-SNK_SMALL void Hist::init_(Any n)
+SNK_SMALL void Hist::init_(Int n)
 {
     SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, n);
 
-    ::snk::_dyn_collections::deque::init_(py::box(list<Any>::to_fill()), n);
+    ::snk::_dyn_collections::deque::init_(py::box(list<Any>::to_fill()), py::box(n));
             SNK_DROP(n); SNK_CHECK_GC(25);
     py::set_field(this, &Hist::k, &Hist::fields_set_, 0) = 0;
 }
@@ -55,6 +55,7 @@ void show(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("show", 6, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
     Any r = py::dyn::unbound();  SNK_ROOTS(f, _dyn_a, a, r, (Any) tmp_1, (str) tmp_4, (str) tmp_5);
     SNK_TRY {
@@ -77,6 +78,7 @@ SNK_SMALL Any ext()
 {
     SNK_DEF("ext", 12, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(dynamic_deque_values::d)
             ? (py::dyn::as_a<::snk::_dyn_collections::deque>(dynamic_deque_values::d)->extend(
@@ -91,6 +93,7 @@ void mut()
 {
     SNK_DEF("mut", 14, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any x;  SNK_ROOTS(x, (py::dyn::Loop) loop_1);
     // L15: for x in d: d.append(x)
@@ -109,8 +112,9 @@ void mut()
 // L19: def m(x):
 Any m(Any x)
 {
-    SNK_DEF("m", 19, Any);  SNK_ROOTS(x, (Any) a);
+    SNK_DEF("m", 19, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) a);
     // L21: [a, b]
     bool or_1 = py::any_is_list(x);  SNK_GC();
     if (!or_1) {
@@ -142,6 +146,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: d + deque([1])
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
@@ -155,6 +160,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: d + [1]
     Any tmp_1 = py::dyn::add(dynamic_deque_values::d, py::box(list<Any>{py::box(Int(1))}));
             SNK_CHECK(10); SNK_GC_WITH(tmp_1);
@@ -165,6 +171,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: d * 2
     Any tmp_1 = py::dyn::mul(dynamic_deque_values::d, py::box(Int(2)));
             SNK_CHECK(10); SNK_GC_WITH(tmp_1);
@@ -175,6 +182,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: 2 * d
     Any tmp_1 = py::dyn::mul(py::box(Int(2)), dynamic_deque_values::d);
             SNK_CHECK(10); SNK_GC_WITH(tmp_1);
@@ -185,6 +193,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: d < deque([1, 3])
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
@@ -199,6 +208,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: d == [1, 2, 3]
     bool tmp_1 = py::dyn::eq(dynamic_deque_values::d,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
@@ -210,6 +220,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: d != deque([1, 2, 3])
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
@@ -224,6 +235,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 11, Any);
 
+    const py::call_level level_;
     // L11: d["a"]
     Any tmp_1 = py::dyn::getitem(dynamic_deque_values::d, py::box(str("a")));
             SNK_CHECK(11); SNK_GC_WITH(tmp_1);
@@ -234,6 +246,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 11, Any);
 
+    const py::call_level level_;
     // L11: d[9]
     Any tmp_1 = py::dyn::getitem(dynamic_deque_values::d, py::box(Int(9)));
             SNK_CHECK(11); SNK_GC_WITH(tmp_1);
@@ -244,6 +257,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 11, Any);
 
+    const py::call_level level_;
     // L11: d[-1]
     Any tmp_1 = py::dyn::getitem(dynamic_deque_values::d, py::box(Int(-1)));
             SNK_CHECK(11); SNK_GC_WITH(tmp_1);
@@ -265,8 +279,9 @@ Any lambda_closure_10::operator()()
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 13, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L13: list(reversed(d))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "reversed", {dynamic_deque_values::d});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
@@ -279,6 +294,7 @@ Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_insert_1{"insert"};  SNK_ROOTS((Any) boolop);
     // L13: d.insert(1, "x") or d
     Any boolop = py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(dynamic_deque_values::d)
@@ -298,6 +314,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_remove_1{"remove"};
     // L13: d.remove(9)
     Any tmp_1 = py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(dynamic_deque_values::d)
@@ -311,6 +328,7 @@ Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_remove_1{"remove"};  SNK_ROOTS((Any) boolop);
     // L13: d.remove(2) or d
     Any boolop = py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(dynamic_deque_values::d)
@@ -329,6 +347,7 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_reverse_1{"reverse"};  SNK_ROOTS((Any) boolop);
     // L13: d.reverse() or d
     Any boolop = py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(dynamic_deque_values::d)
@@ -347,6 +366,7 @@ Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rotate_1{"rotate"};  SNK_ROOTS((Any) boolop);
     // L13: d.rotate(-2) or d
     Any boolop = py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(dynamic_deque_values::d)
@@ -389,6 +409,7 @@ Any lambda_closure_19::operator()()
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     // L16: d.index(77)
     Any tmp_1 = py::dyn::callmethod(site_index_1, dynamic_deque_values::d, {py::box(Int(77))});
@@ -398,8 +419,9 @@ Any lambda_closure_19::operator()()
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L16: repr(type(d))
     Any tmp_1 = py::dyn::type_of(dynamic_deque_values::d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_CHECK(16);
@@ -408,8 +430,9 @@ Any lambda_closure_20::operator()()
 
 Any lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
+    SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
     // L16: (3 in d, "q" in d, len(d), bool(deque()))
     bool tmp_1 = py::dyn::is_in(py::box(Int(3)), dynamic_deque_values::d);  SNK_CHECK_GC(16);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
@@ -431,6 +454,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS_GROUPS(((::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
@@ -694,8 +718,7 @@ void snk_h_top()
             SNK_KEEP(held23_2); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L27: h = Hist(2)
-    Hist* hist_1 = py::init_rooted(py::make<Hist>(), py::box(Int(2)));
-            SNK_KEEP(hist_1); SNK_CHECK_GC(27);
+    Hist* hist_1 = py::init_rooted(py::make<Hist>(), 2);  SNK_KEEP(hist_1); SNK_CHECK(27);
     dynamic_deque_values::h = py::stored_global<Hist*>(hist_1);  SNK_CHECK(27);
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; ) {  SNK_GC_POLL(28);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 4, 1);
@@ -881,8 +904,9 @@ static const py::dyn::Param snk_dyn_Hist_params0_[] = {{"n", 0, false}};
 static const py::dyn::Param snk_dyn_Hist_params1_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_Hist_methods_[] = {
     {"__init__", snk_dyn_Hist_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Hist*>(o)->init_(a0_); return Any(); }},
     {"append", snk_dyn_Hist_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->append(a[0]);
         return Any(); }},
@@ -890,8 +914,9 @@ static const py::dyn::Method snk_dyn_Hist_methods_[] = {
 static const py::dyn::Param snk_dyn_Hist_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Hist_{&Hist::descriptor, snk_dyn_Hist_fields_, 1,
         snk_dyn_Hist_methods_, 2, nullptr, 0, nullptr, snk_dyn_Hist_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hist>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hist>(), a0_))); },
         "Hist.__init__", 0, nullptr, 0, &py::dyn::clone_object<Hist>};
 static const bool snk_dyn_Hist_registered_ = py::dyn::register_class(&snk_dyn_Hist_);
 

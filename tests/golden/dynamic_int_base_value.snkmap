@@ -61,20 +61,20 @@ file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py
 30 4 def f(t, *a, **k): return t(*a, **k)
-f 31 40 4 f
-43 5 def e(g):
-48 6 try: return g()
-l 49 52
-54 7 except (TypeError, ValueError) as x: return type(x).__name__, str(x)
-l 53 58
-59 6 try: return g()
-f 44 60 5 e
-62 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 63 72 9 <lambda>
-f 75 84 9 <lambda>
-f 87 96 9 <lambda>
-99 3 import functools
-108 8 b = functools.partial(int, base=2)
-118 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 100 153 1 <module>
-157 3 import functools
+f 31 41 4 f
+44 5 def e(g):
+49 6 try: return g()
+l 50 53
+55 7 except (TypeError, ValueError) as x: return type(x).__name__, str(x)
+l 54 59
+60 6 try: return g()
+f 45 61 5 e
+63 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 64 74 9 <lambda>
+f 77 87 9 <lambda>
+f 90 100 9 <lambda>
+103 3 import functools
+114 8 b = functools.partial(int, base=2)
+124 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 104 159 1 <module>
+163 3 import functools

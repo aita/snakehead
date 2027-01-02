@@ -26,7 +26,7 @@ let any_size = [
   "pathlib"; "pickle"; "posixpath"; "pprint"; "quopri"; "random"; "re"; "shlex"; "shutil"; "stat"; "statistics"; "string"; "struct"; "subprocess"; "tempfile";
   "textwrap"; "time"; "tomllib"; "traceback"; "urllib"; "urllib.parse"; "xml"; "xml.etree"; "xml.etree.ElementTree"; "xml.etree.ElementPath" ]
 let with_library = [ "bz2"; "lzma"; "zlib"; "gzip"; "sqlite3"; "compression"; "compression.zstd" ]
-(* Those that need ints of any size (Stdmods): not there in a program whose int has a fixed one, --int 64 *)
+(* Those that need ints of any size (Stdmods): not there in a program whose int has a fixed one, int = 64 *)
 let too_large = [ "decimal"; "ipaddress"; "statistics" ]
 (* (whether the image that is being made is for such a program: Cli.Main) *)
 let for_fixed = ref false

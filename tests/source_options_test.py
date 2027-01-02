@@ -51,17 +51,17 @@ if __name__ == "__main__":
 
 # The words of the comment, and the command line's options that say the same: the C++ is that of the latter
 SAME_CPP = [
-    ("int=64", ["--int", "64"]),
-    ("int=32", ["--int=32"]),
-    ("int=native", ["--int", "native"]),
-    ("threads=racy", ["--threads=racy"]),
-    ("cxx-modules", ["--cxx-modules"]),
+    ("int=64", ["--config=build.int=64"]),
+    ("int=32", ["--config=build.int=32"]),
+    ("int=native", ['--config=build.int="native"']),
+    ("threads=racy", ['--config=build.threads="racy"']),
+    ("cxx-modules", ["--config=build.cxx-modules=true"]),
     ("no-eager-free", ["-X", "no-eager-free"]),
     ("assert-ranges", ["-X", "assert-ranges"]),
     ("host-threads", ["-X", "host-threads"]),
     ("host-shares", ["-X", "host-shares"]),
     ("host-enters", ["-X", "host-enters"]),
-    ("int=native, cxx-modules,assert-ranges", ["--int=native", "--cxx-modules", "-X", "assert-ranges"]),
+    ("int=native, cxx-modules,assert-ranges", ['--config=build.int="native"', "--config=build.cxx-modules=true", "-X", "assert-ranges"]),
     ("mode=python", ["--mode=python"]),
 ]
 
@@ -82,14 +82,14 @@ SAID = [
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nthreads = "racy"\ngc = "mini"'], "threads=racy                 snakehead.toml\ngc=mini                      snakehead.toml\n"),
     ("# snakehead: something\n", [], "1:14: error: there is no option something\n"),
     ("# snakehead: mode=python, --pedantic\n", [], "1:27: error: an option has no dashes in this comment: write pedantic"),
-    ("# snakehead: gc=big\n", [], "1:14: error: gc takes mini, incremental or default, not big"),
-    ("# snakehead: gc\n", [], "1:14: error: gc takes a value: gc=mini, gc=incremental or gc=default"),
+    ("# snakehead: gc=big\n", [], "1:14: error: gc takes mini, incremental, generational or default, not big"),
+    ("# snakehead: gc\n", [], "1:14: error: gc takes a value: gc=mini, gc=incremental, gc=generational or gc=default"),
     ("# snakehead: threads=always\n", [], "1:14: error: threads takes racy or atomic, not always"),
     ("# snakehead: hash-seed=x\n", [], "1:14: error: hash-seed takes a number, 0 to 4294967295, not x"),
     ("# snakehead: hash-seed=4294967296\n", [], "1:14: error: hash-seed takes a number, 0 to 4294967295, not 4294967296"),
     ("# snakehead: hash-seed\n", [], "1:14: error: hash-seed takes a value: hash-seed=N, a number, 0 to 4294967295"),
     ("# snakehead: hash-seed=5\n", ["--report=options"], "hash-seed=5                  program.py:1\n"),
-    ("# snakehead: hash-seed=5\n", ["--report=options", "--hash-seed", "6"], "hash-seed=6                  the command line\n"),
+    ("# snakehead: hash-seed=5\n", ["--report=options", "--config=build.hash-seed=6"], "hash-seed=6                  --config\n"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nhash-seed = 7'], "hash-seed=7                  snakehead.toml\n"),
     ("x = 1\n", ["PROJECT", '[build]\nhash-seed = "random"'], "hash-seed in [build] takes a number, 0 to 4294967295"),
     ("# snakehead: cxx-modules=yes\n", [], "1:14: error: cxx-modules takes on or off, not yes"),
@@ -129,24 +129,24 @@ SAID = [
     ("# snakehead: ignore[cpython-diff]\n", [], "ok"),
     # the command line, then the comment, then the project file
     ("# snakehead: int=64\n", ["--report=options"], "int=64                       program.py:1\n"),
-    ("# snakehead: int=64\n", ["--report=options", "--int", "32"], "int=32                       the command line\n"),
+    ("# snakehead: int=64\n", ["--report=options", "--config=build.int=32"], "int=32                       --config\n"),
     ("# snakehead: int=big\nassert 2**64 > 0\n", ["--report=options", "PROJECT", '[build]\nint = 32\nstatic-cxx = true'], "static-cxx                   snakehead.toml\n"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nprofile = "release"\n[profile.release]\nseparate-methods = true'], "separate-methods             the profile release\n"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nint = 32'], "int=32                       snakehead.toml\n"),
     ("# snakehead: mode=python, pedantic\nimport json\nd = json.loads('1')\nprint(d)\n", [], "[untyped]"),
     # the warnings' levels are the module's
     ("# snakehead: cpython-diff-warnings=error, int=64\nprint(2**64)\n", [], "error: differs from CPython"),
-    ("# snakehead: cpython-diff-warnings=error, int=64\nprint(2**64)\n", ["--cpython-diff-warnings=warn"], "warning: differs from CPython"),
+    ("# snakehead: cpython-diff-warnings=error, int=64\nprint(2**64)\n", ['--config=lints.cpython-diff="warn"'], "warning: differs from CPython"),
     ("# snakehead: cpython-diff-warnings=off, int=64\nprint(2**64)\n", ["PROJECT", '[lints]\ncpython-diff = "error"'], "ok"),
 ]
 
 # What the main file says, options, what the module it imports says, and the answer
 IMPORTED = [
     ("", [], "int=64", "lib.py:1:14: error: this module is written for int=64, and the program is compiled with an int of any size"),
-    ("", ["--int", "64"], "int=64", "ok"),
+    ("", ["--config=build.int=64"], "int=64", "ok"),
     ("int=64", [], "int=64", "ok"),
     ("int=native", [], "int=64", "ok"),   # (the machine's int has 64 bits)
-    ("int=64", ["--int", "big"], "int=64", "this module is written for int=64"),
+    ("int=64", ['--config=build.int="big"'], "int=64", "this module is written for int=64"),
     ("int=64", [], "int=big", "this module is written for int=big, and the program is compiled with an int of 64 bits"),
     ("", [], "int=big", "ok"),
     ("", [], "threads=racy", "this module is written for threads=racy"),
@@ -216,7 +216,7 @@ def builds(snakehead: Path, tmp: Path) -> list[str]:
     out = []
     body = 'print("hi", 2**70)\n'
     for name, first, options in (("comment", "# snakehead: gc=mini, static-cxx, c-libs=system, vm, standalone", []),
-                                 ("options", "# (no option)", ["--gc", "mini", "--c-libs=system", "--vm", "--standalone"])):
+                                 ("options", "# (no option)", ['--config=build.gc="mini"', '--config=build.c-libs="system"', "--vm", "--standalone"])):
         d = tmp / f"build_{name}"
         d.mkdir()
         (d / "program.py").write_text(f"{first}\n{body}", encoding="utf-8")
@@ -255,7 +255,7 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
     text = "def r(n: int) -> int:\n    return 0 if n == 0 else r(n - 1)\n"
     (d / "alone.py").write_text(text, encoding="utf-8")
     (d / "levels.py").write_text("# snakehead: cpython-may-diff-warnings=error\n" + text, encoding="utf-8")
-    for argv, want in ((["build", "--lib", "--vm", "alone.py", "--cpython-may-diff-warnings=error"], "error: may differ from CPython"),
+    for argv, want in ((["build", "--lib", "--vm", "alone.py", '--config=lints.cpython-may-diff="error"'], "error: may differ from CPython"),
                        (["build", "--lib", "--vm", "levels.py"], "error: may differ from CPython"),
                        (["repl", "--pedantic", "main.py"], "--pedantic: the REPL gives no warnings")):
         r = run(snakehead, *argv, cwd=d)

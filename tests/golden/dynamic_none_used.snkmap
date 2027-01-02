@@ -1,0 +1,141 @@
+snakehead-sourcemap 1
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+32 38 def group_size(exc: BaseException, /) -> int:
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+26 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
+31 50 return _rest[0](group, taken)
+38 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
+file contextlib.cppm ../../stdlib/contextlib.py
+60 277 class suppress:
+file contextlib.impl.cpp ../../stdlib/contextlib.py
+49 293 def __init__(self, *exceptions: type[BaseException]) -> None:
+51 294 self._exceptions = exceptions
+55 296 def __enter__(self) -> None:
+59 299 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+64 301 if exctype is None:
+65 302 return False
+68 303 for e in self._exceptions:
+71 304 if issubclass(exctype, e):
+72 305 return True
+76 306 if excinst is not None and group_size(excinst) >= 0:
+77 307 rest = rest_of(excinst, self._takes)
+79 308 if rest is None:
+80 309 return True
+83 310 raise rest
+85 311 return False
+89 313 def _takes(self, exc: BaseException) -> bool:
+91 314 for e in self._exceptions:
+92 315 if issubclass(type(exc), e):
+93 316 return True
+96 317 return False
+100 34 from snakehead_group_parts import group_size, rest_of
+g 144
+145 34 from snakehead_group_parts import group_size, rest_of
+g 147
+148 34 from snakehead_group_parts import group_size, rest_of
+file dynamic_none_used.cppm dynamic_none_used.py
+26 9 class P:
+64 72 def drop() -> None:
+81 95 tried(lambda: handled(pick(i)))
+89 99 tried(lambda: changed(pick(i)))
+97 102 tried(lambda: until(chain))
+file dynamic_none_used.impl.cpp dynamic_none_used.py
+26 10 def __init__(self, n: int, next: P | None = None) -> None:
+28 11 self.n = n
+29 12 self.next = next
+33 14 def more(self) -> int:
+35 15 return self.n + 1
+39 18 def pick(i: int) -> P | None:
+56 19 return P(i) if i > 0 else None
+f 40 57 18 pick
+60 22 def handled(p: P) -> None:
+64 23 try:
+66 24 print(p.n)
+69 25 print(p.more(), p is None)
+l 65 71
+73 27 print(e, p is None)
+l 72 75
+76 28 print(p is None)
+77 29 try:
+79 30 print(p.n)
+l 78 81
+82 32 print("finally", p is None)
+l 82 83
+f 61 84 22 handled
+87 35 def swallowed(p: P) -> None:
+91 36 with suppress(AttributeError):
+93 37 print(p.n)
+l 92 95
+l 96 96
+97 38 print("after", p is None, p == None)  # noqa: E711
+f 88 98 35 swallowed
+101 41 def walked(p: P) -> int:
+105 42 total = 0
+106 43 for _ in range(4):
+107 44 if p is None:
+108 45 print("none in the loop")
+109 46 break
+111 47 total += p.n
+112 48 p = p.next
+114 49 print(p is None)
+115 50 return total
+f 102 116 41 walked
+119 53 def until(p: P) -> int:
+123 54 k = 0
+124 55 while k < 5:
+126 56 k += p.n
+128 57 print(p is None)
+130 58 p = p.next
+133 59 return k
+f 120 134 53 until
+137 62 def branched(p: P, flag: bool) -> None:
+141 63 if flag:
+143 64 print(p.n)
+146 65 print(p is None)
+147 66 q: P = pick(0)
+149 67 ok = flag and p.n > 0
+155 68 print(ok, p is None, q is None)
+f 138 156 62 branched
+158 72 def drop() -> None:
+163 74 p = pick(0)
+f 159 165 72 drop
+168 71 def changed(p: P) -> None:
+175 72 def drop() -> None:
+178 76 print(p.n)
+180 77 drop()
+181 78 print(p is None)
+f 169 182 71 changed
+185 81 def named(p: P) -> None:
+192 82 print(p.__class__.__name__)
+195 83 print(p is None)
+f 186 196 81 named
+199 86 def tried(f) -> None:
+203 87 try:
+204 88 f()
+l 204 205
+206 90 print("AttributeError", e)
+l 206 207
+f 200 208 86 tried
+210 95 tried(lambda: handled(pick(i)))
+f 211 225 95 <lambda>
+227 99 tried(lambda: changed(pick(i)))
+f 228 242 99 <lambda>
+244 102 tried(lambda: until(chain))
+f 245 252 102 <lambda>
+255 6 from contextlib import suppress
+264 93 chain = P(1, P(2, None))
+266 94 for i in (0, 3):
+271 95 tried(lambda: handled(pick(i)))
+273 96 swallowed(pick(i))
+277 97 branched(pick(i), i > 0)
+282 98 branched(pick(i), False)
+285 99 tried(lambda: changed(pick(i)))
+288 100 named(pick(i))
+294 101 print(walked(chain), walked(pick(0)))
+299 102 tried(lambda: until(chain))
+f 256 301 1 <module>
+305 6 from contextlib import suppress
+g 364
+365 6 from contextlib import suppress
+g 370
+371 6 from contextlib import suppress

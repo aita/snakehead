@@ -102,6 +102,7 @@ bool Version::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 26, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
@@ -120,6 +121,7 @@ bool Version::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 30, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     // L31: print("gt", self.n, other.n)
@@ -146,6 +148,7 @@ SNK_SMALL bool Dev::snk_u_ZuZult_Zu(Any other)
     static constexpr py::Function fn_{"__lt__", snk_file_, 36};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L37: return not isinstance(other, Dev) or self.n < other.n
@@ -172,6 +175,7 @@ SNK_SMALL bool Dev::snk_u_ZuZugt_Zu(Any other)
     static constexpr py::Function fn_{"__gt__", snk_file_, 39};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L40: return isinstance(other, Dev) and self.n > other.n
     bool and_1 = py::any_is_object<Dev>(other);  SNK_GC();
@@ -218,6 +222,7 @@ bool Job::snk_u_ZuZult_Zu(Any other)
     static constexpr py::Function fn_{"__lt__", snk_file_, 65};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_pri_1{"pri"};
     static constinit const py::dyn::Site site_pri_2{"pri"};
@@ -253,6 +258,7 @@ bool Grows::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 88, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     if (py::len(dynamic_sort_calls::held) < 8) {
@@ -275,6 +281,7 @@ bool C::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 140, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
@@ -304,6 +311,7 @@ str shown(Any vs)
 {
     SNK_DEF("shown", 43, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L44: return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
     list<str> comp = list<str>::to_fill();
@@ -370,6 +378,7 @@ Any lambda_closure_3::operator()(Any x)
 {
     SNK_DEF("<lambda>", 113, Any);
 
+    const py::call_level level_;
     // L113: -x
     Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(113); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -422,6 +431,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_n_3{"n"};

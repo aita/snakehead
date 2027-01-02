@@ -1405,17 +1405,28 @@ void missing_attribute(const Any& a, std::string_view name, const char* more)
     });
 }
 void attribute_error(const Any& a, std::string_view name) { missing_attribute(a, name, ""); }
+// Whether the type is one of CPython's whose objects have no __dict__
+bool of_built_in_type(std::string_view type)
+{
+    for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "array", "list", "tuple", "dict", "set", "frozenset", "range", "object"})
+        if (type == plain)
+            return true;
+    return false;
+}
 // ... for a store: a value of a built-in type has no __dict__ to take it
 void attribute_store_error(const Any& a, std::string_view name)
 {
     const std::string_view type = type_name(a);
-    for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "array", "list", "tuple", "dict", "set", "frozenset", "range"})
-        if (type == plain) {
-            const bool data = a.kind() == Kind::Int || a.kind() == Kind::Bool || a.kind() == Kind::Float || type == "range" || is_array(a);   // (n.real and the like: other words)
-            if (!data && has_builtin_method(type, name))
-                return raise_built(FaultKind::AttributeError, [&] { return quoted(a) + " object attribute '" + std::string(name) + "' is read-only"; });
-            return missing_attribute(a, name, " and no __dict__ for setting new attributes");
-        }
+    if (of_built_in_type(type)) {
+        const bool whole = a.kind() == Kind::Int || a.kind() == Kind::Bool;
+        if (name == "real" || name == "imag" || name == "numerator" || name == "denominator")
+            if (whole || (a.kind() == Kind::Float && name.size() == 4))
+                return raise_built(FaultKind::AttributeError, [&] { return "attribute '" + std::string(name) + "' of '" + (whole ? "int" : "float") + "' objects is not writable"; });
+        const bool data = a.kind() == Kind::Int || a.kind() == Kind::Bool || a.kind() == Kind::Float || type == "range" || is_array(a);   // (n.real and the like: other words)
+        if (!data && has_builtin_method(type, name))
+            return raise_built(FaultKind::AttributeError, [&] { return quoted(a) + " object attribute '" + std::string(name) + "' is read-only"; });
+        return missing_attribute(a, name, " and no __dict__ for setting new attributes");
+    }
     missing_attribute(a, name, "");
 }
 
@@ -3264,7 +3275,9 @@ void delete_attribute(const Any& v, const std::string& name)
     } else if (const Any own = function_dict(v, false); !own.is_none()) {
         if (dict_find(own, of_str(str(name))))
             return (void)eval(Op::DelItem, "", {own, of_str(str(name))});
-    } else if (v.kind() == Kind::Type || v.object() != nullptr)
+    } else if (of_built_in_type(type_name(v)))
+        return attribute_store_error(v, name);   // (CPython's words for both)
+    else if (v.kind() == Kind::Type || v.object() != nullptr)
         return refusal("deleting an attribute of a " + quoted(v) + " is not supported in dynamic code yet");
     return raise_built(FaultKind::AttributeError, [&] { return quoted(v) + " object has no attribute '" + name + "'"; });
 }
@@ -6149,7 +6162,7 @@ bool contains_any(const Any& c, const Any& x)
             if (item_equal(v, x) || raised())
                 return !raised();
             if (polls)
-                shadow::safe_point();
+                shadow::safe_point_with(c, x);
         }
         return false;
     }
@@ -8019,6 +8032,17 @@ bool type_question(std::string_view name, int number, const Any* x, std::size_t 
     return true;
 }
 
+// (reflect::vars_into: a field as dynamic code reads it)
+static bool read_field(const Object* o, std::string_view name, Any* out)
+{
+    for (const Descriptor* d = descriptor_of(o); d != nullptr; d = d->base)
+        if (const ClassTable* const t = table_of(d))
+            for (std::uint16_t i = 0; i < t->nfields; i++)
+                if (t->fields[i].name == name)
+                    return *out = field_get(&t->fields[i], const_cast<Object*>(o)), !raised();
+    return false;
+}
+
 // vars(x): a dict of x's attributes, a copy (CPython's is x's own); names: the classes whose attributes' order is not known
 // (Dynamic.unordered), each " " after it
 Any vars_dict(const Any& x, std::string_view names)
@@ -8038,7 +8062,7 @@ Any vars_dict(const Any& x, std::string_view names)
         return refusal(std::string("vars() of a '") + type_name(x) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Any();
     // (a value in its box: reflection's offsets are from the value, not from the box; its fields below, all set by __init__)
     if (x.kind() != Kind::Value) {
-        if (reflect::vars_into(x.object(), [](void* to, const str& k, const Any& v) { dict_set(*static_cast<Any*>(to), of_str(k), v); }, &out) == reflect::Status::ok)
+        if (reflect::vars_into(x.object(), [](void* to, const str& k, const Any& v) { dict_set(*static_cast<Any*>(to), of_str(k), v); }, &out, read_field) == reflect::Status::ok)
             return out;
         out = box_adict(ADict());   // (it may have given some of them, before one that it can not read)
     }
@@ -8264,16 +8288,14 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[1].kind() != Kind::Str)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         if (npos == 4)   // (__put__(y, name, x, True): x, and what is in it, is to be y's alone: pickle)
-            hand_list(nullptr, -100, ctx().depth_left);
+            hand_list(nullptr, -100, ctx().level);
         const bool there = object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__");
         if (npos == 4)
             snakehead::handed_now = 0;
         if (there)
             return Any();
-        if (x[0].kind() == Kind::Type)
+        if (!has_table(x[0]))   // (as the statement, which says what is wrong)
             return eval(Op::SetAttr, str_of(x[1]).view(), {x[0], x[2]});
-        if (!has_table(x[0]))
-            return not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'"), Any();
         note_fixed(x[0], str_of(x[1]).view());
         return attribute_store_error(x[0], str_of(x[1]).view()), Any();
     }
@@ -8496,7 +8518,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         for (Any v; !raised() && next_of(it, v);) {
             if (polls)
-                shadow::safe_point_with(acc, v);
+                shadow::safe_point_with(acc, v, it);   // (it: walked()'s list keeps it alive, not in its place)
             if (stage == SumStage::Floats) {
                 if (v.type() == &float_type) {
                     floats.add(v.float_value());
@@ -8550,7 +8572,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const bool polls = std::exchange(above_rooted, false) && npos == 1;   // (of several arguments `it` is new, and in no root)
         for (Any v; !raised() && next_of(it, v);) {   // (a step at a time: key may change what is walked)
             if (polls)
-                shadow::safe_point_with(best, best_key, v);
+                shadow::safe_point_with(best, best_key, v, it, key);
             const Any k = key_of(key, v);
             if (!raised() && (!any || order(is("min") ? Op::Lt : Op::Gt, k, best_key)) && !raised()) {
                 best = v;
@@ -10259,7 +10281,7 @@ int is_handed(const Object* list, std::int64_t at)
     }
     return 0;
 }
-int is_handed(const Any& a) { return is_handed(a.object(), ctx().depth_left); }
+int is_handed(const Any& a) { return is_handed(a.object(), ctx().level); }
 HandedItems::HandedItems(int levels) : before(handed_inside)
 {
     if (levels >= 0)
@@ -10319,7 +10341,7 @@ Any typed_list_of(Any x, Int items)
 Any hand(Any x, Int levels)
 {
     if (is_list(x) && !is_field_list(x))
-        hand_list(x.object(), static_cast<int>(levels.value()), ctx().depth_left);
+        hand_list(x.object(), static_cast<int>(levels.value()), ctx().level);
     return x;
 }
 Any handed_over(Any r)
@@ -11362,7 +11384,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             }), Any();
         if (has_table(x[0]) || is_func(x[0]))
             note_fixed(x[0], name);
-        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]))
+        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]) || of_built_in_type(type_name(x[0])))
             return attribute_store_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
     case Op::Call: {
@@ -13067,7 +13089,7 @@ Any known_vars(Any x)
         To& t = *static_cast<To*>(p);
         t.own = t.own || k.view().starts_with("_snk_");
         dict_set(t.dict, of_str(k), v);
-    }, &to);
+    }, &to, read_field);
     return status == reflect::Status::ok && !to.own ? to.dict : Any();
 }
 void note_ordered(Any x)
@@ -13103,7 +13125,10 @@ bool set_vars(Any of, Any d)
         const list<Any> keys = dict_list(d, 0);
         const Any held = list_any(keys);
         shadow::root<2>(roots, held);   // (setattr() may collect, and run a setter of the program's)
-        for (const Any& k : keys) {
+        // (by index: a collection in a setter may move the list's block, docs/design/moving_young.md)
+        const Int n = keys.size();
+        for (Int i = 0; i < n; i += 1) {
+            const Any k = keys[i];
             const std::optional<Any> value = dict_find(d, k);
             if (value)   // (a setter may have taken it out)
                 (void)run(Op::Builtin, "setattr", {of, k, *value});
@@ -14268,7 +14293,7 @@ std::optional<Any> plain_read(std::string_view data, std::string_view modules)
                 if ((*f)->slot == nullptr && !take(e.value))
                     return std::nullopt;
                 if (holds(e.value))
-                    hand_list(nullptr, -100, ctx().depth_left);
+                    hand_list(nullptr, -100, ctx().level);
                 field_set(*f, x.object(), e.value);
                 snakehead::handed_now = 0;
                 if (raised()) {   // (a value that the hint does not take)

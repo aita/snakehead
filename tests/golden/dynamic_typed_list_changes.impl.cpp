@@ -25,15 +25,12 @@ using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::Object, 
 constexpr const char* snk_file_ = "dynamic_typed_list_changes.py";
 
 // L7: def __init__(self):
-void T::init_()
+SNK_SMALL void T::init_()
 {
     SNK_DEF("__init__", 7, void);
 
-    this->xs = py::stored<Any>(this,
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
-            py::box(Int(5)), py::box(Int(6))}));  SNK_GC_WITH(this);
-    this->fs = py::stored<Any>(this, py::box(list<Any>{py::box(0.5), py::box(1.5)}));
-            SNK_GC_WITH(this);
+    this->xs = py::stored<list<Int>>(this, list<Int>{1, 2, 3, 4, 5, 6});
+    this->fs = py::stored<list<double>>(this, list<double>{0.5, 1.5});
     this->ps = py::stored<list<std::pair<Int, str>>>(this,
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"},
             std::pair<Int, str>{3, "c"}});
@@ -260,6 +257,7 @@ void tries(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tries", 18, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
             SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
@@ -288,6 +286,7 @@ void snk_h_ov200_change(Any l, Int n)
 {
     SNK_DEF("change", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_insert_2{"insert"};
     static constinit const py::dyn::Site site_insert_3{"insert"};
@@ -421,6 +420,7 @@ void snk_h_ov250_change(Any l, double n)
 {
     SNK_DEF("change", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_insert_2{"insert"};
     static constinit const py::dyn::Site site_insert_3{"insert"};
@@ -544,8 +544,9 @@ void snk_h_ov250_change(Any l, double n)
 // L61: def steps(l):
 SNK_SMALL void steps(Any l)
 {
-    SNK_DEF("steps", 61, void);  SNK_ROOTS(l);
+    SNK_DEF("steps", 61, void);
 
+    const py::call_level level_;  SNK_ROOTS(l);
     py::dyn::setslice(l, Any(), Any(), py::box(Int(2)), py::box(list<Any>{py::box(Int(1))}));
             SNK_DROP(l); SNK_CHECK_GC(62);
 }
@@ -555,6 +556,7 @@ void ends(list<std::pair<Int, str>> l)
 {
     SNK_DEF("ends", 65, void);
 
+    const py::call_level level_;
     // L66: print(l.pop(), l)
     list<std::pair<Int, str>> own66 = l;  SNK_ROOTS(l, own66);
     py::dyn::own_list(own66);  SNK_CHECK_GC(66);
@@ -572,37 +574,38 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_extend_1{"extend"};
-    dynamic_typed_list_changes::xs = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((T*) t_1);
+    const py::call_level level_;
+            SNK_ROOTS((T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L73: t = T()
 
     T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(73);
     dynamic_typed_list_changes::t = py::stored_global<T*>(t_1);  SNK_CHECK(73);
-    dynamic_typed_list_changes::xs = py::stored_global<Any>(dynamic_typed_list_changes::t->xs);
-    dynamic_typed_list_changes::snk_h_ov200_change(dynamic_typed_list_changes::t->xs, 7);
-            SNK_CHECK(75);
-    dynamic_typed_list_changes::snk_h_ov250_change(dynamic_typed_list_changes::t->fs, 2.5);
-            SNK_CHECK(76);
-    // L77: print(t.xs is xs)
-    bool tmp_1 = py::dyn::is_same(dynamic_typed_list_changes::t->xs,
-            dynamic_typed_list_changes::xs);  SNK_CHECK_GC(77);
-    py::print(tmp_1);  SNK_GC();
-    py::dyn::callmethod(site_extend_1, dynamic_typed_list_changes::t->xs,
-            {
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
-            py::box(Int(4))})});  SNK_CHECK_GC(78);
+    dynamic_typed_list_changes::xs =
+            py::stored_global<list<Int>>(dynamic_typed_list_changes::t->xs);
+    // L75: change(t.xs, 7)
+    Any tmp_1 = py::dyn::box_list(dynamic_typed_list_changes::t->xs, "list[int]");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    dynamic_typed_list_changes::snk_h_ov200_change(tmp_1, 7);  SNK_CHECK(75);
+    // L76: change(t.fs, 2.5)
+    Any tmp_2 = py::dyn::box_list(dynamic_typed_list_changes::t->fs, "list[float]");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
+    dynamic_typed_list_changes::snk_h_ov250_change(tmp_2, 2.5);  SNK_CHECK(76);
+    py::print(py::same_object(dynamic_typed_list_changes::t->xs, dynamic_typed_list_changes::xs));
+            SNK_GC();
+    dynamic_typed_list_changes::t->xs.extend(list<Int>{1, 2, 3, 4});  SNK_GC();
     // L79: tries(steps, t.xs)
-    Any tmp_2 =
+    Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_list_changes::steps>,
             fn<void(Any)>>(dynamic_typed_list_changes::steps,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"l", 0, false}};
             static constexpr py::dyn::FuncInfo info{"steps", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_DROP(t_1); SNK_CHECK(79); SNK_GC_WITH(tmp_2);
-    dynamic_typed_list_changes::tries(tmp_2, tuple_of<Any>{dynamic_typed_list_changes::t->xs});
-            SNK_CHECK(79);
+            return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(79);
+    Any tmp_4 = py::dyn::box_list(dynamic_typed_list_changes::t->xs, "list[int]");
+            SNK_KEEP(tmp_4); SNK_DROP(t_1, tmp_1, tmp_2); SNK_CHECK_GC(79);
+    dynamic_typed_list_changes::tries(tmp_3, tuple_of<Any>{tmp_4});
+            SNK_DROP(tmp_3, tmp_4); SNK_CHECK(79);
     dynamic_typed_list_changes::ends(dynamic_typed_list_changes::t->ps);  SNK_CHECK(80);
     py::print(dynamic_typed_list_changes::t->ps, dynamic_typed_list_changes::t->xs);
             SNK_CHECK_GC(81);
@@ -628,13 +631,13 @@ void snk_h_init()
     }
 }
 
-// L0: """Slices, insertions and removals of lists whose element type is written, by dynamic
-//         code.""" class T:
+// L73: t = T() xs = t.xs change(t.xs, 7) change(t.fs, 2.5) print(t.xs is xs) t.xs.extend([1, 2, 3,
+//         4]) tries(steps, t.xs) ends(t.ps) print(t.ps, t.xs)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_typed_list_changes::snk_h_init();  SNK_CHECK(0);
+    dynamic_typed_list_changes::snk_h_init();  SNK_CHECK(73);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -699,8 +702,21 @@ void _genexpr_47_25000012_closure_1::trace_fields(py::Tracer&) const {}
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_T_fields_[] = {
-    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<T*>(o)->xs; }),
-    py::dyn::any_field("fs", [](Object* o) -> Any* { return &static_cast<T*>(o)->fs; }),
+    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<T*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
+    {"fs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->fs, "list[float]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
+        if (py::raised()) return; static_cast<T*>(o)->fs = py::stored<list<double>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->fs, set, fill); }},
     {"ps",
         [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->ps,
         "list[tuple[int, str]]"); }, [](Object* o,
